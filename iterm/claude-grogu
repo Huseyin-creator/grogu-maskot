@@ -1,0 +1,14 @@
+#!/bin/bash
+# iTerm2'de: sağa dar bir Grogu paneli açar, bu panelde Claude Code'u başlatır.
+PANEL="$HOME/Desktop/maskot/iterm/grogu-panel.sh"
+if [ "$TERM_PROGRAM" = "iTerm.app" ]; then
+  osascript >/dev/null <<OSA
+tell application "iTerm2"
+  tell current session of current window
+    set g to (split vertically with same profile command "$PANEL")
+  end tell
+  tell g to set columns to 34
+end tell
+OSA
+fi
+exec claude "$@"

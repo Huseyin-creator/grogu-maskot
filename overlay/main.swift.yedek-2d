@@ -1,0 +1,743 @@
+// GroguOverlay: Claude Code durumuna göre animasyon oynatan, ekranın altında yürüyen
+// şeffaf masaüstü maskotu. Tek dosya; derleme için build.sh.
+import AppKit
+import ImageIO
+import QuartzCore
+
+// MARK: - Seçenekler
+
+struct Options {
+    var framesDir = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Desktop/maskot/grogu/overlay-frames")
+    var verbose = false
+}
+
+func parseOptions() -> Options {
+    var opts = Options()
+    var args = CommandLine.arguments.dropFirst()
+    while let arg = args.popFirst() {
+        switch arg {
+        case "--frames":
+            guard let path = args.popFirst() else { fail("--frames bir klasör yolu bekliyor.") }
+            opts.framesDir = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
+        case "--verbose":
+            opts.verbose = true
+        case "-h", "--help":
+            print("Kullanım: GroguOverlay [--frames <klasör>] [--verbose]")
+            exit(0)
+        default:
+            fail("Bilinmeyen argüman: \(arg). Kullanım: GroguOverlay [--frames <klasör>] [--verbose]")
+        }
+    }
+    return opts
+}
+
+func fail(_ message: String) -> Never {
+    FileHandle.standardError.write(Data("GroguOverlay: \(message)\n".utf8))
+    exit(1)
+}
+
+let options = parseOptions()
+
+private let logTime: DateFormatter = {
+    let f = DateFormatter()
+    f.dateFormat = "HH:mm:ss.SSS"
+    return f
+}()
+
+func log(_ message: String) {
+    guard options.verbose else { return }
+    FileHandle.standardError.write(Data("[\(logTime.string(from: Date()))] \(message)\n".utf8))
+}
+
+// MARK: - Manifest ve kareler
+
+struct Manifest: Decodable {
+    struct Canvas: Decodable { let width: Int; let height: Int }
+    struct StateSpec: Decodable { let frames: [String]; let durationsMs: [Int]?; let loop: Bool? }
+    let canvas: Canvas
+    let states: [String: StateSpec]
+    /// İsteğe bağlı: karelerdeki karakterin baktığı yön ("right" varsayılan). Yürürken çevirme buna göre.
+    let facing: String?
+}
+
+final class Animation {
+    let name: String
+    let frames: [CGImage]
+    let durations: [Double]
+    let loop: Bool
+    let total: Double
+
+    init(name: String, frames: [CGImage], durations: [Double], loop: Bool) {
+        self.name = name
+        self.frames = frames
+        self.durations = durations
+        self.loop = loop
+        self.total = durations.reduce(0, +)
+    }
+}
+
+/// Zorunlu durumlar açılışta bir kez yüklenir; gag-* ve gösteri durumları oynatılacağı zaman
+/// arka planda yüklenip oynadıktan sonra bırakılır (60+ durumun hepsini bellekte tutmamak için).
+let coreStates = ["idle", "walking", "thinking", "tool_running", "tool_success", "tool_failure",
+                  "question", "permission", "subagent_running", "done", "auth_success", "asleep"]
+
+func loadManifest(_ dir: URL) -> Manifest {
+    let url = dir.appendingPathComponent("manifest.json")
+    guard let data = try? Data(contentsOf: url) else {
+        fail("Manifest bulunamadı: \(url.path)\nKare klasörünü --frames <klasör> ile verin (içinde manifest.json ve <durum>/<NN>.png olmalı).")
+    }
+    do {
+        let manifest = try JSONDecoder().decode(Manifest.self, from: data)
+        guard manifest.canvas.width > 0, manifest.canvas.height > 0 else { fail("Manifest'te canvas boyutu geçersiz: \(url.path)") }
+        guard manifest.states["idle"] != nil else { fail("Manifest'te zorunlu \"idle\" durumu yok: \(url.path)") }
+        return manifest
+    } catch {
+        fail("Manifest okunamadı (\(url.path)): \(error.localizedDescription)")
+    }
+}
+
+/// Kareleri bir kez çözer. Hedef piksel yüksekliği karedekinden küçükse en yakın komşu ile
+/// küçültülmüş bitmap üretir (piksel sanat keskin kalır, bellek düşer); büyütmeyi CALayer .nearest yapar.
+func loadAnimation(name: String, spec: Manifest.StateSpec, dir: URL, targetHeightPx: Int) -> Animation? {
+    var frames: [CGImage] = []
+    var durations: [Double] = []
+    let decode = [kCGImageSourceShouldCacheImmediately: true] as CFDictionary
+    for (i, file) in spec.frames.enumerated() {
+        let url = dir.appendingPathComponent(name).appendingPathComponent(file)
+        guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let img = CGImageSourceCreateImageAtIndex(src, 0, decode) else {
+            log("uyarı: kare okunamadı \(url.path)")
+            continue
+        }
+        frames.append(scaledNearest(img, targetHeight: targetHeightPx) ?? img)
+        let ms = spec.durationsMs.flatMap { i < $0.count ? $0[i] : $0.last } ?? 100
+        durations.append(Double(max(16, ms)) / 1000)
+    }
+    guard !frames.isEmpty else { return nil }
+    return Animation(name: name, frames: frames, durations: durations, loop: spec.loop ?? true)
+}
+
+func scaledNearest(_ img: CGImage, targetHeight: Int) -> CGImage? {
+    guard targetHeight > 0, targetHeight < img.height else { return nil }
+    let width = max(1, Int((Double(img.width) * Double(targetHeight) / Double(img.height)).rounded()))
+    guard let ctx = CGContext(data: nil, width: width, height: targetHeight, bitsPerComponent: 8, bytesPerRow: 0,
+                              space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                              bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
+    else { return nil }
+    ctx.interpolationQuality = .none
+    ctx.draw(img, in: CGRect(x: 0, y: 0, width: width, height: targetHeight))
+    return ctx.makeImage()
+}
+
+// MARK: - Claude Code durumu
+
+struct SessionInfo {
+    let sessionId: String
+    let state: String
+    let changedAt: Date
+    let updatedAt: Date
+    let subagents: Int
+}
+
+/// Hook'ların yazdığı state klasörünü okur; yalnızca değişen dosyaları yeniden ayrıştırır.
+final class StateReader {
+    let dir = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".claude/plugins/claude-code-mascot-statusline/state")
+    private var cache: [String: (mtime: Date, info: SessionInfo?)] = [:]
+    private let iso: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+    private let isoPlain = ISO8601DateFormatter()
+
+    func latest() -> SessionInfo? {
+        let keys: [URLResourceKey] = [.contentModificationDateKey]
+        guard let urls = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: keys) else {
+            cache.removeAll()
+            return nil
+        }
+        var seen = Set<String>()
+        for url in urls where url.pathExtension == "json" {
+            let name = url.lastPathComponent
+            seen.insert(name)
+            let mtime = (try? url.resourceValues(forKeys: Set(keys)).contentModificationDate) ?? .distantPast
+            if let cached = cache[name], cached.mtime == mtime { continue }
+            // Ayrıştırma başarısızsa (yarım yazım) önceki bilgiyi koru.
+            if let info = parse(url) {
+                cache[name] = (mtime, info)
+            } else if cache[name] == nil {
+                cache[name] = (mtime, nil)
+            }
+        }
+        cache = cache.filter { seen.contains($0.key) }
+        return cache.values.compactMap(\.info).max { $0.updatedAt < $1.updatedAt }
+    }
+
+    private func parse(_ url: URL) -> SessionInfo? {
+        guard let data = try? Data(contentsOf: url),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let state = obj["currentState"] as? String,
+              let updated = (obj["lastUpdatedAt"] as? String).flatMap(date) else { return nil }
+        return SessionInfo(sessionId: obj["sessionId"] as? String ?? "?",
+                           state: state,
+                           changedAt: (obj["lastStateChangedAt"] as? String).flatMap(date) ?? updated,
+                           updatedAt: updated,
+                           subagents: obj["activeSubagentCount"] as? Int ?? 0)
+    }
+
+    private func date(_ s: String) -> Date? { iso.date(from: s) ?? isoPlain.date(from: s) }
+}
+
+/// Statusline'ın resolveEffectiveState kuralının aynısı + 2 saatlik bayatlık kuralı.
+func effectiveState(_ s: SessionInfo?, now: Date) -> String {
+    guard let s else { return "idle" }
+    if now.timeIntervalSince(s.updatedAt) > 2 * 3600 { return "idle" }
+    let holds: [String: Double] = ["done": 2.5, "tool_success": 1.2, "tool_failure": 1.8, "auth_success": 1.5]
+    if let hold = holds[s.state], now.timeIntervalSince(s.changedAt) >= hold {
+        return s.subagents > 0 ? "subagent_running" : "idle"
+    }
+    return s.state
+}
+
+// MARK: - Pencere
+
+final class OverlayWindow: NSWindow {
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
+}
+
+// MARK: - Denetleyici
+
+final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    enum Kind { case claude, idle, walk, asleep, extra }
+    struct Playing { let name: String; let kind: Kind; let startedAt: Date; let endsAt: Date?; let since: Date }
+
+    let manifest: Manifest
+    let framesDir: URL
+    let artFacesRight: Bool
+    let reader = StateReader()
+
+    let sizes: [(title: String, points: CGFloat)] = [("Küçük", 80), ("Orta", 110), ("Büyük", 150)]
+    var sizePt: CGFloat
+
+    var window: OverlayWindow!
+    let walker = CALayer()   // yatay konum + zıplama
+    let sprite = CALayer()   // kareler + yatay çevirme
+    var statusItem: NSStatusItem!
+    var timer: Timer?
+
+    var core: [String: Animation] = [:]
+    var current: Playing?
+    var generation = 0
+    var claudeState = "idle"
+    var claudeSince = Date()
+    var completedOneShot: (name: String, since: Date)?
+    var nextWalkAt = Date()
+    var nextGagAt = Date()
+    var loadingExtra = false
+    var paused = false
+    var hidden = false
+    var reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+
+    var spriteWidth: CGFloat { sizePt * CGFloat(manifest.canvas.width) / CGFloat(manifest.canvas.height) }
+    var headroom: CGFloat { (sizePt * 0.12).rounded() }
+
+    init(manifest: Manifest, framesDir: URL) {
+        self.manifest = manifest
+        self.framesDir = framesDir
+        self.artFacesRight = (manifest.facing ?? "right").lowercased() != "left"
+        let saved = CGFloat(UserDefaults.standard.double(forKey: "sizePt"))
+        self.sizePt = saved > 0 ? saved : 110
+        super.init()
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        reloadCore()
+        guard core["idle"] != nil else { fail("\"idle\" kareleri yüklenemedi: \(framesDir.appendingPathComponent("idle").path)") }
+        buildWindow()
+        buildStatusItem()
+        layout()
+        scheduleIdleTimers(Date())
+
+        NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.layout()
+        }
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
+            self.reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            log("hareketi azalt: \(self.reduceMotion)")
+            self.restartDisplay()
+        }
+        startTimer()
+        tick()
+    }
+
+    // MARK: Kurulum
+
+    func buildWindow() {
+        window = OverlayWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.hasShadow = false
+        window.level = .floating
+        window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        window.ignoresMouseEvents = true
+        window.isReleasedWhenClosed = false
+
+        let view = NSView()
+        view.wantsLayer = true
+        window.contentView = view
+        let root = view.layer!
+        let noActions: [String: CAAction] = ["position": NSNull(), "bounds": NSNull(), "contents": NSNull(), "transform": NSNull()]
+        walker.actions = noActions
+        walker.anchorPoint = CGPoint(x: 0.5, y: 0)
+        sprite.actions = noActions
+        sprite.contentsGravity = .resize
+        sprite.magnificationFilter = .nearest
+        sprite.minificationFilter = .nearest
+        walker.addSublayer(sprite)
+        root.addSublayer(walker)
+        window.orderFrontRegardless()
+    }
+
+    // MARK: Türkçe gösteri adları
+    static let groupOrder = ["Claude durumları", "Etkinlikler", "Uzun hikâyeler", "Grogu'ya özel", "Espriler", "Aksesuarlı", "Diğer"]
+    static let baseTR: [String: String] = [
+        "idle": "Bekliyor", "walking": "Yürüyor", "thinking": "Düşünüyor", "tool_running": "Araç çalıştırıyor",
+        "tool_success": "Araç başarılı", "tool_failure": "Araç hata verdi", "question": "Soru soruyor",
+        "permission": "İzin istiyor", "subagent_running": "Alt ajan çalışıyor", "done": "Bitti",
+        "auth_success": "Giriş yapıldı", "asleep": "Uyuyor",
+        "using-tool": "Alet kullanıyor", "directing-helpers": "Yardımcıları yönetiyor", "greeting": "Selam veriyor",
+        "reading": "Okuyor", "writing": "Yazıyor", "running-commands": "Komut çalıştırıyor",
+        "searching-web": "Web'de arıyor", "searching-code": "Kodda arıyor", "testing": "Test ediyor",
+        "committing": "Commit atıyor", "waiting-for-you": "Seni bekliyor", "error": "Hata",
+        "compacting": "Sıkıştırıyor", "context-nearly-full": "Bağlam doluyor", "plan-progress": "Plan ilerliyor",
+        "server-running": "Sunucu çalışıyor", "typing": "Klavyede yazıyor",
+        "gag-hallucinate": "Halüsinasyon görüyor", "gag-tokens": "Token'lar bitiyor", "gag-context": "Bağlam taşıyor",
+        "gag-prompt": "Prompt düşünüyor", "gag-robot": "Robotla oynuyor", "gag-nap": "Şekerleme",
+        "gag-coffee": "Kahve molası", "gag-soup": "Çorba içiyor", "gag-dance": "Dans ediyor",
+        "gag-buffering": "Yükleniyor…", "gag-deploy": "Deploy ediyor",
+        "gag-force": "Kuvvet'i kullanıyor", "gag-cookie": "Kurabiye yiyor"
+    ]
+    static let accessoryTR: [String: String] = [
+        "wizard-hat": "büyücü şapkalı", "sunglasses": "güneş gözlüklü", "crown": "taçlı",
+        "nightcap": "takkeli", "propeller-cap": "pervaneli şapkalı"
+    ]
+    static let trCoreStates: Set<String> = ["idle", "walking", "thinking", "tool_running", "tool_success", "tool_failure",
+                                          "question", "permission", "subagent_running", "done", "auth_success", "asleep"]
+
+    static func trLabel(_ name: String) -> (String, String) {
+        if Self.trCoreStates.contains(name) { return ("Claude durumları", baseTR[name]!) }
+        if name.hasPrefix("gag-") {
+            let grogu: Set<String> = ["gag-force", "gag-cookie", "gag-soup"]
+            return (grogu.contains(name) ? "Grogu'ya özel" : "Espriler", baseTR[name] ?? name)
+        }
+        if name.hasPrefix("grogu-") {
+            let key = "gag-" + name.dropFirst("grogu-".count)
+            return ("Grogu'ya özel", baseTR[key] ?? name)
+        }
+        if name.hasSuffix("-fluid") {
+            let base = String(name.dropLast("-fluid".count))
+            return ("Uzun hikâyeler", (baseTR[base] ?? base) + " (uzun)")
+        }
+        for (suffix, tr) in accessoryTR where name.hasSuffix("-" + suffix) {
+            let base = String(name.dropLast(suffix.count + 1))
+            return ("Aksesuarlı", "\(baseTR[base] ?? base), \(tr)")
+        }
+        if let tr = baseTR[name] { return ("Etkinlikler", tr) }
+        return ("Diğer", name)
+    }
+
+    func buildStatusItem() {
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        if let button = statusItem.button {
+            if let img = NSImage(systemSymbolName: "pawprint.fill", accessibilityDescription: "Grogu Overlay") {
+                img.isTemplate = true
+                button.image = img
+            } else {
+                button.title = "G"
+            }
+        }
+        let menu = NSMenu()
+        menu.delegate = self
+        menu.autoenablesItems = false
+        menuNeedsUpdate(menu)
+        statusItem.menu = menu
+    }
+
+    // Menü her açılışta güncel durumla yeniden kurulur.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        menu.addItem(item(paused ? "Sürdür" : "Duraklat", #selector(togglePause)))
+
+        let sizeMenu = NSMenu()
+        for (i, size) in sizes.enumerated() {
+            let it = item(size.title, #selector(chooseSize(_:)))
+            it.tag = i
+            it.state = size.points == sizePt ? .on : .off
+            sizeMenu.addItem(it)
+        }
+        let sizeItem = NSMenuItem(title: "Boyut", action: nil, keyEquivalent: "")
+        sizeItem.submenu = sizeMenu
+        menu.addItem(sizeItem)
+
+        let showMenu = NSMenu()
+        // Türkçe adlar, gruplu: her grup başlıklı, içi Türkçe ada göre sıralı.
+        var groups: [String: [(String, String)]] = [:]
+        for name in manifest.states.keys {
+            let (g, label) = Self.trLabel(name)
+            groups[g, default: []].append((label, name))
+        }
+        for g in Self.groupOrder where groups[g] != nil {
+            if showMenu.numberOfItems > 0 { showMenu.addItem(.separator()) }
+            let header = NSMenuItem(title: g, action: nil, keyEquivalent: "")
+            header.isEnabled = false
+            showMenu.addItem(header)
+            for (label, name) in groups[g]!.sorted(by: { $0.0.localizedCompare($1.0) == .orderedAscending }) {
+                let it = item(label, #selector(playShow(_:)))
+                it.representedObject = name
+                it.toolTip = name
+                showMenu.addItem(it)
+            }
+        }
+        let showItem = NSMenuItem(title: "Gösteri", action: nil, keyEquivalent: "")
+        showItem.submenu = showMenu
+        showItem.isEnabled = !paused && !hidden
+        menu.addItem(showItem)
+
+        menu.addItem(item(hidden ? "Göster" : "Gizle", #selector(toggleHidden)))
+        menu.addItem(.separator())
+        menu.addItem(item("Çıkış", #selector(quit), key: "q"))
+    }
+
+    func item(_ title: String, _ action: Selector, key: String = "") -> NSMenuItem {
+        let it = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        it.target = self
+        return it
+    }
+
+    // MARK: Menü eylemleri
+
+    @objc func togglePause() {
+        paused.toggle()
+        log(paused ? "duraklatıldı" : "sürdürüldü")
+        paused ? freeze() : resume()
+    }
+
+    @objc func toggleHidden() {
+        hidden.toggle()
+        log(hidden ? "gizlendi" : "gösterildi")
+        if hidden {
+            window.orderOut(nil)
+            freeze()
+        } else {
+            window.orderFrontRegardless()
+            if !paused { resume() }
+        }
+    }
+
+    @objc func chooseSize(_ sender: NSMenuItem) {
+        sizePt = sizes[sender.tag].points
+        UserDefaults.standard.set(Double(sizePt), forKey: "sizePt")
+        reloadCore()
+        layout()
+        restartDisplay()
+    }
+
+    @objc func playShow(_ sender: NSMenuItem) {
+        guard let name = sender.representedObject as? String, !paused, !hidden else { return }
+        withAnimation(name) { [weak self] anim in
+            self?.play(name, kind: .extra, anim: anim, once: true)
+        }
+    }
+
+    @objc func quit() { NSApp.terminate(nil) }
+
+    // MARK: Zamanlayıcı
+
+    func startTimer() {
+        guard timer == nil else { return }
+        let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
+        t.tolerance = 0.2
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
+    }
+
+    /// Duraklat/gizle: zamanlayıcı durur, tüm CA animasyonları kaldırılır, o anki kare kalır.
+    func freeze() {
+        timer?.invalidate()
+        timer = nil
+        generation += 1
+        freezeWalk()
+        let frame = sprite.presentation()?.contents
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        sprite.removeAllAnimations()
+        walker.removeAllAnimations()
+        if let frame { sprite.contents = frame }
+        CATransaction.commit()
+        current = nil
+    }
+
+    func resume() {
+        startTimer()
+        tick()
+    }
+
+    func restartDisplay() {
+        guard !paused, !hidden else { return }
+        freeze()
+        resume()
+    }
+
+    // MARK: Yükleme ve yerleşim
+
+    var targetHeightPx: Int {
+        Int((sizePt * (NSScreen.screens.first?.backingScaleFactor ?? 2)).rounded())
+    }
+
+    func reloadCore() {
+        core.removeAll()
+        let target = targetHeightPx
+        for name in coreStates {
+            guard let spec = manifest.states[name] else { continue }
+            if let anim = loadAnimation(name: name, spec: spec, dir: framesDir, targetHeightPx: target) {
+                core[name] = anim
+            }
+        }
+        log("çekirdek durumlar yüklendi: \(core.keys.sorted().joined(separator: ", "))")
+    }
+
+    /// Çekirdekte varsa hemen, yoksa arka planda yükleyip ana iş parçacığında döndürür.
+    func withAnimation(_ name: String, _ done: @escaping (Animation) -> Void) {
+        if let anim = core[name] { done(anim); return }
+        guard let spec = manifest.states[name], !loadingExtra else { return }
+        loadingExtra = true
+        let dir = framesDir, target = targetHeightPx
+        DispatchQueue.global(qos: .utility).async {
+            let anim = loadAnimation(name: name, spec: spec, dir: dir, targetHeightPx: target)
+            DispatchQueue.main.async { [weak self] in
+                self?.loadingExtra = false
+                if let anim { done(anim) }
+            }
+        }
+    }
+
+    func layout() {
+        guard let screen = NSScreen.screens.first, window != nil else { return }
+        let vf = screen.visibleFrame
+        window.setFrame(NSRect(x: vf.minX, y: vf.minY, width: vf.width, height: sizePt + headroom), display: false)
+        if current?.kind == .walk {
+            freezeWalk()
+            current = nil
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        walker.bounds = CGRect(x: 0, y: 0, width: spriteWidth, height: sizePt)
+        sprite.frame = walker.bounds
+        let x = walker.position.x == 0 ? vf.width * 0.8 : walker.position.x
+        walker.position = CGPoint(x: clampX(x), y: 0)
+        CATransaction.commit()
+    }
+
+    func clampX(_ x: CGFloat) -> CGFloat {
+        let half = spriteWidth / 2 + 4
+        let width = window.frame.width
+        return min(max(x, half), max(half, width - half))
+    }
+
+    // MARK: Durum makinesi
+
+    func tick() {
+        guard !paused, !hidden else { return }
+        let now = Date()
+        let session = reader.latest()
+        let state = effectiveState(session, now: now)
+        if state != claudeState {
+            log("claude: \(claudeState) -> \(state) (oturum \(session?.sessionId.prefix(12) ?? "yok"))")
+            claudeState = state
+            claudeSince = now
+            if state == "idle" { scheduleIdleTimers(now) }
+        }
+        updateDisplay(now)
+    }
+
+    func scheduleIdleTimers(_ now: Date) {
+        nextWalkAt = now.addingTimeInterval(.random(in: 10...30))
+        nextGagAt = now.addingTimeInterval(.random(in: 60...180))
+    }
+
+    func updateDisplay(_ now: Date) {
+        if let c = current, let end = c.endsAt {
+            if now < end {
+                let claudeIdle = claudeState == "idle"
+                switch c.kind {
+                case .extra:
+                    // Gösteri sonuna kadar oynar; gag ise Claude çalışmaya başlayınca kesilir.
+                    if !c.name.hasPrefix("gag-") || claudeIdle { return }
+                case .walk:
+                    if claudeIdle { return }
+                case .claude:
+                    // Tek seferlik tepkiyi bitir; yeni duruma geçmeden önce en az 0.8 sn göster.
+                    if claudeIdle || now.timeIntervalSince(c.startedAt) < 0.8 { return }
+                default:
+                    break
+                }
+            } else {
+                switch c.kind {
+                case .walk: nextWalkAt = now.addingTimeInterval(.random(in: 10...30))
+                case .claude: completedOneShot = (c.name, c.since)
+                default: break
+                }
+                current = nil
+            }
+        }
+
+        if claudeState != "idle" {
+            if let done = completedOneShot, done.name == claudeState, done.since == claudeSince {
+                play("idle", kind: .idle) // loop:false bitti -> idle
+            } else {
+                play(claudeState, kind: .claude)
+            }
+            return
+        }
+
+        if now.timeIntervalSince(claudeSince) >= 300 {
+            play("asleep", kind: .asleep)
+            return
+        }
+        if !reduceMotion, now >= nextWalkAt, core["walking"] != nil, !loadingExtra {
+            startWalk(now)
+            return
+        }
+        if now >= nextGagAt {
+            nextGagAt = now.addingTimeInterval(.random(in: 60...180))
+            startGag()
+        }
+        if current?.kind != .extra { play("idle", kind: .idle) }
+    }
+
+    func startGag() {
+        guard let name = manifest.states.keys.filter({ $0.hasPrefix("gag-") }).randomElement() else { return }
+        withAnimation(name) { [weak self] anim in
+            guard let self, !self.paused, !self.hidden, self.claudeState == "idle",
+                  self.current?.kind == .idle || self.current?.kind == .walk else { return }
+            self.play(name, kind: .extra, anim: anim, once: true)
+        }
+    }
+
+    // MARK: Çizim
+
+    func play(_ name: String, kind: Kind, anim: Animation? = nil, once: Bool? = nil) {
+        // Aynı animasyon zaten oynuyorsa yeniden başlatma; yeni bir Claude olayı (since değişti) tek seferliği baştan oynatır.
+        if let c = current, c.name == name, c.kind == kind, !(kind == .claude && c.endsAt != nil && c.since != claudeSince) { return }
+        guard let a = anim ?? core[name] ?? core["idle"] else { return }
+        let oneShot = once ?? !a.loop
+        applyFrames(a, once: oneShot)
+        if kind == .claude, name == "question" || name == "permission", !reduceMotion {
+            walker.add(bounceAnimation(), forKey: "bounce")
+        }
+        let now = Date()
+        current = Playing(name: name, kind: kind, startedAt: now, endsAt: oneShot ? now.addingTimeInterval(a.total) : nil, since: claudeSince)
+        if oneShot { tickAfter(a.total) }
+        log("oynat: \(name)\(a.name != name ? " (\(a.name) karesiyle)" : "") [\(kind)]\(oneShot ? " bir kez" : "")")
+    }
+
+    func startWalk(_ now: Date) {
+        guard let walk = core["walking"] else { return }
+        let from = walker.position.x
+        let lo = clampX(0), hi = clampX(.greatestFiniteMagnitude)
+        guard hi - lo > 40 else { nextWalkAt = now.addingTimeInterval(30); return }
+        var to = CGFloat.random(in: lo...hi)
+        if abs(to - from) < min(120, (hi - lo) / 3) { to = from - lo > hi - from ? lo + (from - lo) * 0.3 : hi - (hi - from) * 0.3 }
+        let speed = sizePt * 0.6
+        let duration = Double(abs(to - from) / speed)
+
+        applyFrames(walk, once: false)
+        let movingRight = to > from
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        sprite.setAffineTransform(movingRight == artFacesRight ? .identity : CGAffineTransform(scaleX: -1, y: 1))
+        let move = CABasicAnimation(keyPath: "position.x")
+        move.fromValue = from
+        move.toValue = to
+        move.duration = duration
+        move.timingFunction = CAMediaTimingFunction(name: .linear)
+        walker.position.x = to
+        walker.add(move, forKey: "walk")
+        CATransaction.commit()
+
+        current = Playing(name: "walking", kind: .walk, startedAt: now, endsAt: now.addingTimeInterval(duration), since: claudeSince)
+        tickAfter(duration)
+        log(String(format: "yürü: %.0f -> %.0f (%.1f sn)", from, to, duration))
+    }
+
+    /// Yürüme yarıda kesilirse o anki görünür konumda durdurur.
+    func freezeWalk() {
+        guard walker.animation(forKey: "walk") != nil else { return }
+        let x = walker.presentation()?.position.x ?? walker.position.x
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        walker.removeAnimation(forKey: "walk")
+        walker.position.x = x
+        CATransaction.commit()
+    }
+
+    /// Kare değişimini render sunucusuna bırakır: ayrık contents keyframe animasyonu, süreç CPU'su harcamaz.
+    func applyFrames(_ a: Animation, once: Bool) {
+        generation += 1
+        freezeWalk()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        walker.removeAnimation(forKey: "bounce")
+        sprite.removeAnimation(forKey: "frames")
+        sprite.contents = once ? a.frames.last : a.frames.first
+        if a.frames.count > 1 {
+            let k = CAKeyframeAnimation(keyPath: "contents")
+            k.values = a.frames
+            var t = 0.0
+            var times: [NSNumber] = [0]
+            for d in a.durations { t += d; times.append(NSNumber(value: t / a.total)) }
+            k.keyTimes = times // ayrık modda kare sayısı + 1 değer
+            k.calculationMode = .discrete
+            k.duration = a.total
+            k.repeatCount = once ? 1 : .infinity
+            k.isRemovedOnCompletion = false
+            k.fillMode = .forwards
+            sprite.add(k, forKey: "frames")
+        }
+        CATransaction.commit()
+    }
+
+    /// question/permission: ara verip tekrarlayan küçük zıplama (yerçekimi: çıkış ease-out, iniş ease-in).
+    func bounceAnimation() -> CAAnimation {
+        let b = CAKeyframeAnimation(keyPath: "transform.translation.y")
+        let h = headroom * 0.8
+        b.values = [0, h, 0, 0]
+        b.keyTimes = [0, 0.16, 0.32, 1]
+        b.timingFunctions = [CAMediaTimingFunction(name: .easeOut), CAMediaTimingFunction(name: .easeIn),
+                             CAMediaTimingFunction(name: .linear)]
+        b.duration = 1.4
+        b.repeatCount = .infinity
+        b.isAdditive = true
+        return b
+    }
+
+    func tickAfter(_ seconds: Double) {
+        let gen = generation
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds + 0.02) { [weak self] in
+            guard let self, self.generation == gen else { return }
+            self.tick()
+        }
+    }
+}
+
+// MARK: - Başlat
+
+let manifest = loadManifest(options.framesDir)
+let app = NSApplication.shared
+app.setActivationPolicy(.accessory)
+let controller = Controller(manifest: manifest, framesDir: options.framesDir)
+app.delegate = controller
+log("kareler: \(options.framesDir.path) (\(manifest.states.count) durum)")
+app.run()

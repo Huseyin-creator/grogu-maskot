@@ -1,0 +1,24 @@
+.DS_Store
+node_modules/
+.crew-chief/
+# İç içe klonların kendi geçmişi (upstream), dışarıda tutulur
+.git-upstream/
+
+# Lisanslı 3D model (CGTrader) ve ondan üretilenler: repoya girmez
+*.rar
+blender/kaynak/
+blender/*.blend
+blender/*.blend1
+blender/render/
+grogu/overlay-frames-3d/
+iterm/gif/
+
+# Üçüncü parti görseller
+fux-melikov-aaa.gif
+grogu/refs/
+
+# Derleme çıktıları (yeniden üretilebilir)
+overlay/build/
+*.log
+mascot-studio/public/mascot/grogu/
+mascot-studio/public/mascot/grogu.html

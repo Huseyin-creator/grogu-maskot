@@ -1,0 +1,312 @@
+// Grogu is a separate pixel character. It reuses every Clawd story, prop and
+// frame time: the Clawd actor blocks are tagged during the build, then replaced
+// with Grogu's ears, head, robe, sleeves and feet anchored to the same pose.
+import { buildStates, drawMascot, setActorFill } from './mascot-pixel-art.mjs';
+import { setStoryActorFill } from './mascot-story-kit.mjs';
+import { buildGroguStories } from './grogu-gag-stories.mjs';
+
+const TAG = '#DD775A';
+const CORAL = '#DD775B';
+export const GROGU = {
+  skin: '#8DB36B', shade: '#6B8F4E', ear: '#D99A8E', robe: '#9A8F80', robeDark: '#6F6558',
+  collar: '#CFC6B4', sleeve: '#ADA392', ink: '#000000', shine: '#FFFDF5', cookie: '#5EC4C0', cookieDark: '#3E9C98',
+};
+const VIEW = [-20, -40, 240, 220];
+const rect = (x, y, w, h, fill) => ({ x, y, w, h, fill });
+const isInk = fill => ['#000', '#000000', 'black'].includes(String(fill).toLowerCase());
+const isCoral = fill => String(fill).toUpperCase() === CORAL;
+function bounds(shape) {
+  if (!shape.points) return { x: shape.x, y: shape.y, w: shape.w, h: shape.h };
+  const xs = shape.points.map(p => p[0]), ys = shape.points.map(p => p[1]);
+  const x = Math.round(Math.min(...xs)), y = Math.round(Math.min(...ys));
+  return { x, y, w: Math.round(Math.max(...xs)) - x, h: Math.round(Math.max(...ys)) - y };
+}
+function union(boxes) {
+  const x = Math.min(...boxes.map(b => b.x)), y = Math.min(...boxes.map(b => b.y));
+  return { x, y, w: Math.max(...boxes.map(b => b.x + b.w)) - x, h: Math.max(...boxes.map(b => b.y + b.h)) - y };
+}
+
+// Ears: tapering 5px blocks per side; each side lifts or droops on its own.
+const EAR_LIFT = { rest: [0, 0], up: [-5, -10], down: [5, 10] };
+function ears(hx, hy, hw, [leftPose, rightPose]) {
+  const side = pose => {
+    const [mid, tip] = EAR_LIFT[pose] || EAR_LIFT.rest;
+    return [
+      rect(hx - 15, hy, 15, 20, GROGU.skin), rect(hx - 30, hy + mid, 15, 15, GROGU.skin),
+      rect(hx - 40, hy - 5 + tip, 10, 10, GROGU.skin), rect(hx - 50, hy - 5 + tip, 10, 5, GROGU.skin),
+      rect(hx - 10, hy + 5, 10, 10, GROGU.ear), rect(hx - 25, hy + 5 + mid, 10, 5, GROGU.ear),
+      rect(hx - 35, hy + tip, 5, 5, GROGU.ear),
+    ];
+  };
+  const mirror = s => ({ ...s, x: 2 * hx + hw - s.x - s.w });
+  return [...side(leftPose), ...side(rightPose).map(mirror)];
+}
+
+function body({ hx, hy, hw, rx, rw, robeBottom, feet, earPose }) {
+  const robeTop = hy + 30;
+  const lower = Math.max(robeTop + 16, robeBottom);
+  return [
+    ...feet,
+    ...ears(hx, hy, hw, earPose),
+    rect(rx + 6, robeTop, rw - 12, 16, GROGU.robe),
+    rect(rx + 2, robeTop + 16, rw - 4, lower - robeTop - 16, GROGU.robe),
+    rect(rx + 40, robeTop + 12, 5, lower - robeTop - 16, GROGU.robeDark),
+    rect(rx + 2, lower - 4, rw - 4, 4, GROGU.robeDark),
+    rect(hx + 15, hy - 10, hw - 30, 5, GROGU.skin), rect(hx + 5, hy - 5, hw - 10, 5, GROGU.skin),
+    rect(hx, hy, hw, 28, GROGU.skin), rect(hx + 4, hy + 28, hw - 8, 4, GROGU.skin),
+    rect(hx + 2, hy + 29, hw - 4, 9, GROGU.collar),
+    rect(hx + Math.round(hw / 2) - 6, hy + 23, 11, 4, GROGU.shade),
+  ];
+}
+
+// A small three-finger hand on the ~5px block scale: a palm plus a fingertip band split
+// by two shade lines, with the middle finger a little longer. `dir` is where the
+// fingers point: 'left', 'right' or 'up'.
+export function hand(x, y, dir) {
+  if (dir === 'up') return [rect(x, y + 1, 12, 14, GROGU.skin), rect(x + 4, y - 1, 4, 2, GROGU.skin),
+    rect(x + 3, y + 1, 1, 4, GROGU.shade), rect(x + 8, y + 1, 1, 4, GROGU.shade)];
+  const tip = dir === 'right' ? x + 10 : x;
+  return [rect(x, y, 15, 12, GROGU.skin), rect(dir === 'right' ? x + 15 : x - 2, y + 4, 2, 4, GROGU.skin),
+    rect(tip, y + 3, 5, 1, GROGU.shade), rect(tip, y + 8, 5, 1, GROGU.shade)];
+}
+// Where the wrist meets a hand, so a sleeve can be run up to it.
+const wrist = (x, y, dir) => dir === 'up' ? [x + 6, y + 14] : dir === 'right' ? [x + 2, y + 6] : [x + 13, y + 6];
+const flip = dir => dir === 'right' ? 'left' : dir === 'left' ? 'right' : dir;
+
+// One arm in robe coordinates (robe left edge rx, robe top ry, centre cx). Arms are
+// authored for the left side and mirrored. `spec` is 'rest' (sleeve down the side,
+// forearm across the front, hand at the belly) or { hand: [x, y], dir } in left-side
+// coordinates for the default robe (rx 55, ry 100); the sleeve steps out to it in
+// 14px blocks. Returns { sleeve, hand } so props can sit between the two.
+export function arm(side, spec, { rx = 55, ry = 100, cx = 97.5 } = {}) {
+  const ox = rx - 55, oy = ry - 100;
+  let sleeve = [rect(48, 103, 14, 20, GROGU.robe)], palm;
+  if (spec === 'rest') {
+    sleeve.push(rect(51, 116, 30, 13, GROGU.sleeve), rect(54, 129, 26, 3, GROGU.robeDark));
+    palm = hand(77, 117, 'right');
+  } else {
+    const [hx, hy] = spec.hand, [wx, wy] = wrist(hx, hy, spec.dir);
+    const steps = Math.max(1, Math.ceil(Math.hypot(wx - 55, wy - 122) / 9));
+    for (let i = 0; i <= steps; i++) {
+      const px = Math.round(55 + (wx - 55) * i / steps), py = Math.round(122 + (wy - 122) * i / steps);
+      sleeve.push(rect(px - 7, py - 7, 14, 14, GROGU.sleeve));
+    }
+    palm = hand(hx, hy, spec.dir);
+  }
+  const move = s => ({ ...s, x: s.x + ox, y: s.y + oy });
+  const mirror = s => ({ ...s, x: Math.round(2 * cx - s.x - s.w) });
+  sleeve = sleeve.map(move); palm = palm.map(move);
+  if (side === 'right') { sleeve = sleeve.map(mirror); palm = palm.map(mirror); }
+  return { sleeve, hand: palm };
+}
+
+function eyeStyle(eyes) {
+  if (eyes.some(e => e.w === 10 && e.h === 6)) return 'happy';
+  if (eyes.some(e => e.w >= 10 && e.h <= 6)) return 'closed';
+  return 'open';
+}
+
+// Split one Clawd frame into actor parts and props, then rebuild it as Grogu.
+function analyse(shapes) {
+  const tagTorso = shapes.some(s => s.fill === TAG && !s.points && s.w >= 80);
+  const actorish = s => s.fill === TAG || (isCoral(s.fill)
+    && (!tagTorso || (!s.points && s.w === 11 && s.y >= 125)));
+  const actor = shapes.map((shape, index) => ({ shape, index, b: bounds(shape) })).filter(o => actorish(o.shape));
+  let torso = actor.filter(o => o.b.w >= 80);
+  if (!torso.length) torso = actor.filter(o => o.b.w * o.b.h >= 1500);
+  if (!torso.length) return null;
+  const tb = union(torso.map(o => o.b));
+  const legs = actor.filter(o => !torso.includes(o) && o.b.y >= tb.y + tb.h - 12 && o.b.w <= 28 && o.b.h <= 35);
+  const arms = actor.filter(o => !torso.includes(o) && !legs.includes(o));
+  const eyes = shapes.map((shape, index) => ({ shape, index, b: bounds(shape) })).filter(o => isInk(o.shape.fill)
+    && o.b.w <= 12 && o.b.h <= 12 && o.b.x >= tb.x - 3 && o.b.x + o.b.w <= tb.x + tb.w + 3
+    && o.b.y >= tb.y && o.b.y + o.b.h <= tb.y + 35);
+  const cx = tb.x + tb.w / 2;
+  const leftLegs = legs.map(o => o.b).filter(b => b.x + b.w / 2 < cx), rightLegs = legs.map(o => o.b).filter(b => b.x + b.w / 2 >= cx);
+  const outer = { left: leftLegs.sort((a, b) => a.x - b.x)[0], right: rightLegs.sort((a, b) => b.x + b.w - a.x - a.w)[0] };
+  const floor = legs.length ? Math.max(...legs.map(o => o.b.y + o.b.h)) : 0;
+  const lift = side => outer[side] ? floor - outer[side].y - outer[side].h : 0;
+  const ordered = [...torso].sort((a, b) => a.b.y - b.b.y);
+  const lean = torso.every(o => o.b.w >= 80) ? ordered[0].b.x - ordered[ordered.length - 1].b.x : 0;
+  return { torso, tb, legs, arms, eyes, actor, outer, lift: { left: lift('left'), right: lift('right') }, lean };
+}
+
+function reskin(shapes, info, earPose) {
+  if (!info) return shapes.map(s => isCoral(s.fill) || s.fill === TAG ? { ...s, fill: GROGU.shade } : s);
+  const { torso, tb, legs, arms, eyes } = info;
+  const sorted = [...torso].sort((a, b) => a.b.y - b.b.y);
+  const wide = torso.every(o => o.b.w >= 80);
+  const top = wide ? sorted[0].b : tb, bottom = wide ? sorted[sorted.length - 1].b : tb;
+  const cx = tb.x + tb.w / 2;
+  const floor = legs.length ? Math.max(...legs.map(o => o.b.y + o.b.h)) : tb.y + tb.h + 21;
+  const feet = [];
+  for (const [side, outer] of [[-1, info.outer.left], [1, info.outer.right]]) {
+    if (!outer) continue;
+    const lift = Math.round((floor - outer.y - outer.h) / 5) * 5;
+    const center = side < 0 ? Math.min(outer.x + outer.w / 2, cx - 14) : Math.max(outer.x + outer.w / 2, cx + 14);
+    feet.push(rect(Math.round(center - 9), floor - 7 - lift, 18, 7, GROGU.skin));
+  }
+  const parts = body({ hx: top.x, hy: top.y, hw: top.w, rx: bottom.x, rw: bottom.w,
+    robeBottom: floor - 6, feet, earPose });
+  // Sleeves keep the Clawd arm blocks; the outermost block ends in a small hand.
+  const armShapes = new Map();
+  for (const side of [-1, 1]) {
+    const group = arms.filter(o => Math.sign(o.b.x + o.b.w / 2 - cx) === side || (o.b.x + o.b.w / 2 === cx && side === 1));
+    const shoulderY = tb.y + 35;
+    const far = group.reduce((best, o) => {
+      const d = Math.hypot(o.b.x + o.b.w / 2 - cx, o.b.y + o.b.h / 2 - shoulderY);
+      return !best || d > best.d ? { o, d } : best;
+    }, null);
+    // A resting Clawd arm (one 22x23 block) becomes a sleeve down the robe side
+    // with the hand in front of the belly.
+    if (group.length === 1 && group[0].b.w === 22 && group[0].b.h === 23) {
+      const a = arm(side < 0 ? 'left' : 'right', 'rest', { rx: bottom.x, ry: top.y + 30, cx: bottom.x + bottom.w / 2 });
+      armShapes.set(group[0].index, [...a.sleeve, ...a.hand]);
+      continue;
+    }
+    for (const o of group) {
+      const out = [rect(o.b.x, o.b.y, o.b.w, o.b.h, GROGU.robe)];
+      if (far && far.o === o) {
+        const up = o.b.y + o.b.h / 2 < shoulderY;
+        const x = side > 0 ? o.b.x + o.b.w - 12 : o.b.x - (up ? 0 : 3);
+        out.push(...(up ? hand(x, o.b.y - 2, 'up') : hand(x, o.b.y + o.b.h - 12, side > 0 ? 'right' : 'left')));
+      }
+      armShapes.set(o.index, out);
+    }
+  }
+  const eyeIndex = new Set(eyes.map(o => o.index));
+  const actorIndex = new Set(info.actor.map(o => o.index));
+  const out = [];
+  let placed = false;
+  shapes.forEach((shape, index) => {
+    if (actorIndex.has(index)) {
+      if (!placed) { out.push(...parts); placed = true; }
+      if (armShapes.has(index)) out.push(...armShapes.get(index));
+      return;
+    }
+    if (eyeIndex.has(index)) {
+      const b = bounds(shape);
+      if (b.w >= 10 && b.h >= 10) out.push(rect(b.x - 3, b.y - 3, 17, 16, GROGU.ink), rect(b.x, b.y, 5, 5, GROGU.shine));
+      else if (b.w >= 10 && b.h <= 6 && !(b.w === 10 && b.h === 6)) out.push(rect(b.x - 3, b.y + 1, 17, 4, GROGU.ink));
+      else out.push(shape);
+      return;
+    }
+    out.push(isCoral(shape.fill) || shape.fill === TAG ? { ...shape, fill: GROGU.shade } : shape);
+  });
+  const [vx, vy, vw, vh] = VIEW;
+  return out.flatMap(s => {
+    if (s.points) return [s];
+    const x = Math.max(vx, s.x), y = Math.max(vy, s.y), r = Math.min(vx + vw, s.x + s.w), b = Math.min(vy + vh, s.y + s.h);
+    return r > x && b > y ? [{ ...s, x, y, w: r - x, h: b - y }] : [];
+  });
+}
+
+// Ears follow the body one beat behind: they drag when Grogu rises, lift when
+// he settles, droop with closed eyes and perk up with happy eyes.
+function reskinFrames(frames) {
+  const infos = frames.map(f => analyse(f.shapes));
+  return frames.map((frame, i) => {
+    const info = infos[i];
+    let pose = ['rest', 'rest'];
+    if (info) {
+      const style = eyeStyle(info.eyes.map(o => o.b));
+      const prev = infos[(i - 1 + frames.length) % frames.length];
+      const dy = prev ? info.tb.y - prev.tb.y : 0, dx = prev ? info.tb.x - prev.tb.x : 0;
+      const both = p => [p, p];
+      if (style === 'closed') pose = both('down');
+      else if (style === 'happy') pose = both('up');
+      else if (dy <= -4) pose = both('down');
+      else if (dy >= 4) pose = both('up');
+      else if (info.lean) pose = info.lean > 0 ? ['up', 'down'] : ['down', 'up'];
+      else if (Math.abs(dx) >= 4) pose = dx > 0 ? ['down', 'up'] : ['up', 'down'];
+      else if (info.lift.left >= 5 || info.lift.right >= 5) pose = [info.lift.left >= 5 ? 'up' : 'rest', info.lift.right >= 5 ? 'up' : 'rest'];
+    }
+    return { ...frame, shapes: reskin(frame.shapes, info, pose) };
+  });
+}
+
+// A round turquoise cookie on a 7x7 grid of 3px cells; `bites` (0-3) eat it from the
+// upper right, 4 means gone.
+const COOKIE = ['..###..', '.#####.', '##o####', '#####o#', '###o###', '.#####.', '..###..'];
+const BITES = [[], [[0, 4], [0, 5], [1, 5], [1, 6], [2, 6], [0, 3], [1, 4]], null, null];
+export function cookie(x, y, bites = 0) {
+  if (bites >= 4) return [];
+  const eaten = (r, c) => bites === 1 ? BITES[1].some(([a, b]) => a === r && b === c)
+    : bites === 2 ? c >= 4 || (r <= 1 && c >= 3) : bites === 3 ? c >= 3 || r <= 1 || r >= 6 : false;
+  return COOKIE.flatMap((row, r) => [...row].flatMap((ch, c) => ch === '.' || eaten(r, c) ? []
+    : [rect(x + c * 3, y + r * 3, 3, 3, ch === 'o' ? GROGU.cookieDark : GROGU.cookie)]));
+}
+
+// Grogu's Done: the confetti burst, then a blue cookie, then the resting pose.
+function groguDone(frames, draw) {
+  // The measured confetti frames squash and split the Clawd torso; Grogu keeps
+  // their jump height and confetti but uses his own block pose for the hop.
+  const keep = frames.filter(f => f.time < 3).map((frame, i) => {
+    const body = frame.shapes.filter(s => isCoral(s.fill));
+    const props = frame.shapes.filter(s => !isCoral(s.fill) && !(isInk(s.fill) && s.w <= 12 && s.h <= 12 && s.y > 40));
+    const floor = Math.max(...body.map(s => bounds(s).y + bounds(s).h));
+    const dy = Math.max(-30, Math.min(0, Math.round((floor - 156) / 5) * 5));
+    const arm = dy < 0 ? (i % 2 ? 'wave-out' : 'wave') : 'half-wave';
+    return { ...frame, shapes: [...draw({ dy, eyes: 'happy', left: arm, right: arm, planted: dy === 0 }), ...props] };
+  });
+  const beats = [[3, 'open', 0], [3.4, 'happy', 1], [3.8, 'closed', 2], [4.2, 'happy', 3], [4.6, 'happy', 4]];
+  const snack = beats.map(([time, eyes, bites]) => ({ time, shapes: [
+    ...draw({ eyes, right: bites < 4 ? 'half-head' : 'rest' }), ...cookie(124, 70, bites),
+  ] }));
+  return [...keep, ...snack, frames[frames.length - 1]];
+}
+
+// Grogu drawn directly (no Clawd source) for his own stories. Feet stay planted;
+// dy lowers the head and robe top for breathing or sinking. Props in `held` sit
+// between the sleeves and the hands, so the hands grip them.
+export function figure({ dx = 0, dy = 0, eyes = 'open', gazeX = 0, gazeY = 0, ears = ['rest', 'rest'],
+  left = 'rest', right = 'rest', mouth = 'rest', held = [] } = {}) {
+  const feet = [rect(52 + dx, 149, 18, 7, GROGU.skin), rect(126 + dx, 149, 18, 7, GROGU.skin)];
+  const shapes = body({ hx: 55 + dx, hy: 70 + dy, hw: 85, rx: 55 + dx, rw: 85, robeBottom: 150, feet, earPose: ears });
+  if (mouth === 'open') shapes.push(rect(93 + dx, 92 + dy, 9, 6, '#3B2A22'));
+  else if (mouth === 'chew') shapes.push(rect(91 + dx, 93 + dy, 13, 4, GROGU.skin), rect(94 + dx, 94 + dy, 7, 3, '#4E6B39'));
+  const ex = dx + gazeX, ey = dy + gazeY;
+  for (const x of [62, 116]) {
+    if (eyes === 'closed') shapes.push(rect(x + ex, 87 + ey, 17, 4, GROGU.ink));
+    else if (eyes === 'happy') shapes.push(rect(x + 4 + ex, 80 + ey, 10, 6, GROGU.ink), rect(x - 2 + ex, 86 + ey, 6, 6, GROGU.ink), rect(x + 14 + ex, 86 + ey, 6, 6, GROGU.ink));
+    else shapes.push(rect(x + ex, 78 + ey, 17, 16, GROGU.ink), rect(x + 3 + ex, 81 + ey, 5, 5, GROGU.shine));
+  }
+  const geo = { rx: 55 + dx, ry: 100 + dy, cx: 97.5 + dx };
+  const arms = [arm('left', left, geo), arm('right', right, geo)];
+  return [...shapes, ...arms.flatMap(a => a.sleeve), ...held, ...arms.flatMap(a => a.hand)];
+}
+
+export function buildGroguStates(reference) {
+  setActorFill(TAG); setStoryActorFill(TAG);
+  let source;
+  try {
+    source = buildStates(reference);
+    const draw = options => drawMascot(reference, options);
+    source = source.map(state => state.name === 'done' ? { ...state, frames: groguDone(state.frames, draw) } : state);
+  } finally { setActorFill(); setStoryActorFill(); }
+  const native = buildGroguStories({ figure, rect, cookie, GROGU });
+  const byName = Object.fromEntries(native.map(s => [s.name, s]));
+  const hatOf = source.find(s => s.name === 'thinking-wizard-hat');
+  const hat = hatOf ? reskinFrames(hatOf.frames.slice(0, 1))[0].shapes.filter(s => !reskinFrames(source.find(t => t.name === 'thinking').frames.slice(0, 1))[0].shapes
+    .some(t => JSON.stringify(t) === JSON.stringify(s)) && s.y < 75 && ![GROGU.skin, GROGU.ear, GROGU.ink, GROGU.shine, GROGU.shade].includes(s.fill)) : [];
+  // Grogu's own thinking (raised hand, hovering stone) replaces the reskinned Clawd
+  // thinking states; gag-coffee keeps its id but plays the soup story.
+  const replaced = source.map(state => {
+    const own = state.name === 'thinking' ? byName.thinking : state.name === 'thinking-fluid' ? byName['thinking-fluid']
+      : state.name === 'gag-coffee' ? { ...byName['gag-soup'], name: 'gag-coffee', title: 'Soup break', label: 'Soup break' }
+      : state.name === 'thinking-wizard-hat' ? { ...byName.thinking, name: state.name, title: state.title, label: state.label, accessory: state.accessory, baseState: state.baseState,
+        description: state.description, frames: byName.thinking.frames.map(f => ({ ...f, shapes: [...f.shapes, ...hat] })) } : null;
+    return own ? { ...state, ...own, number: state.number, native: true } : state;
+  });
+  const extra = ['gag-force', 'gag-soup', 'gag-cookie'].map((name, i) => ({ ...byName[name], number: source.length + i + 1, native: true }));
+  return [...replaced, ...extra].map(({ native: own, ...state }) => ({
+    ...state,
+    id: state.name,
+    name: `grogu-${state.name}`,
+    character: 'grogu',
+    title: `Grogu / ${state.title}`,
+    label: `Grogu / ${state.title}`,
+    baseState: state.baseState ? state.baseState : state.name,
+    frames: own ? state.frames : reskinFrames(state.frames),
+  }));
+}

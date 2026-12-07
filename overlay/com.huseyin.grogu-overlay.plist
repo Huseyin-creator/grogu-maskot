@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- install.sh __DEST__ yerine ~/Library/Application Support/GroguOverlay yazıp LaunchAgents'a kopyalar. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.huseyin.grogu-overlay</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>__DEST__/GroguOverlay</string>
+        <string>--frames</string>
+        <string>__DEST__/frames</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <!-- false: Çıkış menüsüyle kapatınca launchd yeniden başlatmaz. -->
+    <key>KeepAlive</key>
+    <false/>
+    <key>LimitLoadToSessionType</key>
+    <string>Aqua</string>
+    <key>ProcessType</key>
+    <string>Interactive</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/grogu-overlay.log</string>
+</dict>
+</plist>

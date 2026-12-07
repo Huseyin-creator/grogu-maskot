@@ -1,0 +1,134 @@
+// Grogu's own stories, drawn with his native figure instead of a reskinned Clawd
+// pose: thinking (raised hand, hovering stone), and three one-shot gags (force,
+// soup, cookie). Coordinates share the Clawd canvas (-20,-40,240,220); feet stand
+// on y=156 and the props never leave the hands except the force stone.
+const VIEW = [-20, -40, 240, 220];
+
+export function buildGroguStories({ figure, rect, cookie }) {
+  // Right-hand target in absolute canvas coordinates -> left-side arm spec.
+  const R = (x, y, dir) => ({ hand: [195 - x - (dir === 'up' ? 12 : 15), y], dir: dir === 'up' ? 'up' : dir === 'right' ? 'left' : 'right' });
+  const L = (x, y, dir) => ({ hand: [x, y], dir });
+
+  const stone = (x, y) => [rect(x + 3, y, 8, 3, '#A9A49B'), rect(x, y + 3, 14, 6, '#8E8A84'),
+    rect(x + 2, y + 9, 10, 2, '#6E6A64'), rect(x + 4, y + 1, 3, 2, '#CBC6BC')];
+  const shadow = (x, lift) => { const w = Math.max(4, 14 - Math.round(lift / 6)); return [rect(x + 7 - w / 2, 156, w, 2, '#4A4640')]; };
+  const sparks = (x, y, n) => [[-6, 2], [16, -2], [6, -7], [17, 9]].filter((_, i) => (i + n) % 2 === 0)
+    .map(([a, b]) => rect(x + a, y + b, 3, 3, '#BFE6E3'));
+  const sweat = (x, y) => [rect(x, y, 3, 4, '#9FD3F0'), rect(x + 1, y - 2, 1, 2, '#9FD3F0')];
+  // A 42px bowl: broth surface (only while held low), rim, body, foot.
+  const bowl = (x, y, surface = true) => [...(surface ? [rect(x + 4, y - 3, 34, 3, '#E0B566')] : []),
+    rect(x, y, 42, 4, '#B07A4F'), rect(x + 2, y + 4, 38, 8, '#8A5A3C'), rect(x + 6, y + 12, 30, 3, '#6E4630'), rect(x + 14, y + 15, 14, 2, '#5A3826')];
+  // Three soft wisps that rise 15px from the broth and start over.
+  const steam = (x, y, phase) => [0, 1, 2].map(j => {
+    const rise = (phase * 5 + j * 5) % 15;
+    return rect(x + 9 + j * 9 + ((phase + j) % 2) * 2, y - 9 - rise, 4, 6, '#F2EFE8');
+  });
+
+  function story(name, title, description, author, { loop = false, reducedStage } = {}) {
+    const frames = []; let elapsed = 0;
+    const beat = (ms, stage, options = {}, front = [], back = []) => {
+      const shapes = [...back, ...figure(options), ...front].flatMap(s => {
+        const x = Math.max(VIEW[0], s.x), y = Math.max(VIEW[1], s.y);
+        const r = Math.min(VIEW[0] + VIEW[2], s.x + s.w), b = Math.min(VIEW[1] + VIEW[3], s.y + s.h);
+        return r > x && b > y ? [{ ...s, x, y, w: r - x, h: b - y }] : [];
+      });
+      frames.push({ time: elapsed / 1000, stage, shapes }); elapsed += ms;
+    };
+    author(beat);
+    return { name, title, label: title, description, frames, duration: elapsed / 1000, loop,
+      reducedFrame: Math.max(0, frames.findIndex(f => f.stage === reducedStage)), storyVersion: 2,
+      viewBox: VIEW, style: 'original-block-pixel', ...(name.startsWith('gag-') ? { collection: 'gags', extended: true } : {}) };
+  }
+  const states = [];
+
+  // Thinking: a quiet loop. The raised palm holds a small stone that bobs in the air.
+  states.push(story('thinking', 'Thinking', 'Working out an answer; one hand raised, a small stone hovering above the palm.', b => {
+    const bob = [0, -2, -4, -5, -4, -2, 0, 1];
+    bob.forEach((d, i) => b(400, i === 2 ? 'Hover' : 'Think', {
+      eyes: i < 6 ? 'closed' : 'open', gazeX: i < 6 ? 0 : 5, gazeY: i < 6 ? 0 : -5,
+      ears: i === 3 || i === 4 ? ['rest', 'up'] : ['rest', 'rest'], right: R(165, 110, 'up'),
+    }, [...stone(164, 90 + d), ...(i % 4 === 1 ? sparks(164, 90 + d, i) : [])]));
+  }, { loop: true, reducedStage: 'Hover' }));
+
+  // Extended thinking: the pebble rests in the hand, is lifted, circles, and settles back.
+  states.push(story('thinking-fluid', 'Thinking / extended pixel', 'Lifts a pebble from the palm with a raised hand, lets it circle in the air, then sets it back down.', b => {
+    const pebble = () => stone(104, 106);
+    b(700, 'Calm', {}, pebble());
+    b(150, 'Raise hand', { right: R(150, 112, 'up') }, stone(149, 101));
+    b(150, 'Raise hand', { right: R(165, 110, 'up') }, stone(164, 99));
+    b(350, 'Close eyes', { eyes: 'closed', ears: ['down', 'down'], right: R(165, 110, 'up') }, stone(164, 99));
+    for (const y of [96, 93, 90]) b(200, 'Lift', { eyes: 'closed', right: R(165, 110, 'up') }, stone(164, y));
+    [[0, 0], [1, -2], [2, -3], [1, -2], [0, 0], [-1, 1], [-2, 2], [-1, 1]].forEach(([x, y], i) =>
+      b(300, 'Hover', { eyes: 'closed', ears: i === 2 || i === 3 ? ['rest', 'up'] : ['rest', 'rest'], right: R(165, 110, 'up') },
+        [...stone(164 + x, 89 + y), ...(i % 3 === 1 ? sparks(164 + x, 89 + y, i) : [])]));
+    b(650, 'Peek', { gazeX: 5, gazeY: -5, right: R(165, 110, 'up') }, stone(164, 89));
+    for (const y of [93, 97, 99]) b(150, 'Settle', { right: R(165, 110, 'up') }, stone(164, y));
+    b(200, 'Lower hand', { right: R(150, 112, 'up') }, stone(149, 101));
+    b(500, 'Calm', { eyes: 'happy' }, pebble());
+  }, { loop: true, reducedStage: 'Hover' }));
+
+  // Force: eyes close, a hand reaches out, the stone shivers, rises, hovers; the
+  // effort shows, the stone comes down and Grogu catches his breath.
+  states.push(story('gag-force', 'Force practice', 'Closes his eyes, reaches toward a small stone, lifts it into the air, holds it as long as he can, sets it down and catches his breath.', b => {
+    const sx = 185, floor = 145;
+    const at = (x, y) => [...stone(x, y), ...shadow(x, floor - y)];
+    b(700, 'Notice the stone', { gazeX: 5, gazeY: 5 }, at(sx, floor));
+    b(500, 'Look closer', { gazeX: 5, gazeY: 5, ears: ['rest', 'up'] }, at(sx, floor));
+    b(500, 'Close eyes', { eyes: 'closed', ears: ['down', 'down'] }, at(sx, floor));
+    b(200, 'Reach', { eyes: 'closed', ears: ['down', 'down'], right: R(150, 112, 'right') }, at(sx, floor));
+    b(400, 'Reach out', { eyes: 'closed', right: R(160, 108, 'right') }, at(sx, floor));
+    for (let i = 0; i < 6; i++) b(120, 'Tremble', { eyes: 'closed', right: R(160, 108, 'right') }, at(sx + (i % 2 ? 2 : -2), floor - (i % 3 === 2 ? 1 : 0)));
+    for (const y of [140, 132, 123, 114, 106, 99]) b(150, 'Lift', { eyes: 'closed', ears: ['up', 'up'], right: R(162, 104, 'right') }, [...at(sx, y), ...sparks(sx, y, y)]);
+    [0, -3, -4, -3, 0, 2, 3].forEach((d, i) => b(250, 'Hover', { eyes: 'closed', ears: i % 3 === 1 ? ['up', 'rest'] : ['up', 'up'], right: R(162, 102, 'right') },
+      [...at(sx, 96 + d), ...(i % 2 ? sparks(sx, 96 + d, i) : [])]));
+    b(250, 'Strain', { eyes: 'closed', dy: 5, ears: ['down', 'down'], right: R(162, 106, 'right') }, [...at(sx, 99), ...sweat(146, 62)]);
+    b(250, 'Strain', { eyes: 'closed', dy: 5, ears: ['down', 'down'], right: R(162, 108, 'right') }, [...at(sx, 102), ...sweat(146, 66)]);
+    for (const y of [108, 117, 126, 136, floor]) b(170, 'Lower', { eyes: 'closed', dy: 5, ears: ['down', 'down'], right: R(158, 112, 'right') }, at(sx, y));
+    b(200, 'Land', { eyes: 'closed', dy: 5, ears: ['down', 'down'], right: R(150, 114, 'right') }, at(sx, floor));
+    for (let i = 0; i < 4; i++) b(350, 'Catch breath', { eyes: 'closed', dy: i % 2 ? 0 : 5, ears: ['down', 'down'] }, [...at(sx, floor), ...(i < 2 ? sweat(146, 70 + i * 6) : [])]);
+    b(500, 'Proud', { eyes: 'happy', ears: ['up', 'up'] }, at(sx, floor));
+    b(800, 'Rest', { gazeX: 5, gazeY: 5 }, at(sx, floor));
+  }, { reducedStage: 'Hover' }));
+
+  // Soup: both hands hold the bowl at the chest; lift, sip behind the rim, lower, content blink.
+  states.push(story('gag-soup', 'Soup break', 'Holds a warm bowl in both hands, lifts it to sip behind the rim, lowers it and blinks happily while steam rises.', b => {
+    const hold = (y, extra = {}) => ({ left: L(68, y + 1, 'right'), right: R(112, y + 1, 'left'), ...extra,
+      held: [...bowl(77, y, y > 100), ...(extra.held || [])] });
+    for (let i = 0; i < 6; i++) b(250, 'Warm bowl', hold(113, { gazeY: 5, held: steam(77, 113, i) }));
+    for (const y of [107, 99, 92]) b(150, 'Lift', hold(y));
+    b(450, 'Sip', hold(87, { eyes: 'closed', ears: ['down', 'down'] }));
+    for (let i = 0; i < 4; i++) b(300, 'Sip', hold(i % 2 ? 87 : 85, { eyes: 'closed', ears: i % 2 ? ['down', 'down'] : ['rest', 'rest'] }));
+    for (const y of [92, 99, 107]) b(150, 'Lower', hold(y, { eyes: 'closed' }));
+    b(300, 'Sigh', hold(113, { eyes: 'closed', dy: 5 }));
+    b(600, 'Content', hold(113, { eyes: 'happy', ears: ['up', 'up'] }));
+    b(150, 'Blink', hold(113, { eyes: 'closed', ears: ['up', 'up'] }));
+    b(500, 'Content', hold(113, { eyes: 'happy', ears: ['up', 'up'] }));
+    for (let i = 0; i < 4; i++) b(250, 'Warm bowl', hold(113, { gazeY: 5, held: steam(77, 113, i + 6) }));
+    b(800, 'Hold the bowl', hold(113, { gazeY: 5 }));
+  }, { reducedStage: 'Content' }));
+
+  // Cookie: turquoise cookie from the hand to the mouth in three bites; ears bounce with each chew.
+  states.push(story('gag-cookie', 'Cookie', 'Lifts a round turquoise cookie to his mouth, takes three bites, chews with bouncing ears and lets the last crumb fall.', b => {
+    const atMouth = (bites, extra = {}) => ({ right: R(100, 100, 'up'), held: cookie(95, 83, bites), ...extra });
+    const lowered = (bites, extra = {}) => ({ right: R(106, 116, 'up'), held: cookie(101, 99, bites), ...extra });
+    const chew = (n, bites, crumbs = []) => { for (let i = 0; i < n; i++) b(220, 'Chew', lowered(bites, {
+      mouth: i % 2 ? 'rest' : 'chew', eyes: i % 2 ? 'closed' : 'happy', ears: i % 2 ? ['down', 'up'] : ['up', 'down'],
+      held: [...cookie(101, 99, bites), ...(crumbs[i] !== undefined ? [rect(99 + i * 3, crumbs[i], 3, 3, '#5EC4C0')] : [])] })); };
+    b(1100, 'Look at the cookie', { right: R(104, 116, 'left'), held: cookie(99, 99, 0), gazeY: 5 });
+    b(150, 'Raise', { right: R(104, 112, 'up'), held: cookie(99, 95, 0) });
+    b(150, 'Raise', atMouth(0));
+    b(250, 'Bite', atMouth(0, { eyes: 'closed', mouth: 'open' }));
+    b(200, 'Bite', lowered(1, { eyes: 'closed' }));
+    chew(5, 1);
+    b(250, 'Bite again', atMouth(1, { eyes: 'closed', mouth: 'open' }));
+    b(200, 'Bite again', lowered(2, { eyes: 'closed' }));
+    chew(5, 2);
+    b(250, 'Last bite', atMouth(2, { eyes: 'closed', mouth: 'open' }));
+    b(200, 'Last bite', lowered(4, { eyes: 'closed' }));
+    chew(5, 4, [108, 120, 132, 144]);
+    b(1000, 'Satisfied', { eyes: 'happy', ears: ['up', 'up'] }, [rect(108, 151, 3, 3, '#5EC4C0')]);
+    b(700, 'Rest', {}, [rect(108, 151, 3, 3, '#5EC4C0')]);
+  }, { reducedStage: 'Look at the cookie' }));
+
+  return states;
+}
