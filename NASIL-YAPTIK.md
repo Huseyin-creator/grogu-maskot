@@ -1,9 +1,6 @@
-# Claude Code'a piksel Grogu: terminalde ve masaüstünde
+# Claude Code'a piksel Grogu: Mac masaüstünde
 
-İki yerde yaşayan bir piksel Grogu:
-
-1. **Terminalde:** Claude Code'un durum satırında küçük bir Grogu. Claude ne yapıyorsa ona göre hareket ediyor: düşünüyor, araç çalıştırıyor, hata alıyor, izin bekliyor, bitiriyor.
-2. **Masaüstünde (PC):** Terminalden bağımsız, ekranın köşesinde gezinen şeffaf bir pencere. Burada 65 animasyonun hepsi var. Boşta kalınca yürüyor, ara sıra şaka yapıyor, 5 dakika sonra uyuyor.
+Ekranda gezinen şeffaf bir piksel Grogu. Claude Code ne yapıyorsa ona göre hareket ediyor: düşünüyor, araç çalıştırıyor, hata alıyor, izin bekliyor, bitiriyor. Boşta kalınca dolaşıyor, pencerelerin üstüne zıplıyor, Force ile oynuyor, 5 dakika sonra uyuyor.
 
 > Grogu telifli bir karakter. Her şey yalnızca kişisel kullanım için, repo private.
 
@@ -13,13 +10,13 @@
 
 | Parça | Ne için |
 |---|---|
-| [TeXmeijin/claude-code-mascot-statusline](https://github.com/TeXmeijin/claude-code-mascot-statusline) (MIT) | Terminaldeki maskotu çiziyor. Her terminalde çalışır, kendi "pack"ini yükleyebilirsin. |
-| [Harriszed/mascot-studio](https://github.com/Harriszed/mascot-studio) | 62 hazır animasyon. Grogu bunların üstüne "kostüm" olarak giydirildi. |
+| [TeXmeijin/claude-code-mascot-statusline](https://github.com/TeXmeijin/claude-code-mascot-statusline) (MIT) | Yalnız hook'ları kullanılıyor: Claude'un durumunu bir dosyaya yazıyorlar. |
+| [Harriszed/mascot-studio](https://github.com/Harriszed/mascot-studio) | 62 hazır animasyon. Grogu bunların üstüne "kostüm" olarak giydirildi, üstüne Grogu'ya özel animasyonlar eklendi. |
 | Kendi Swift uygulamamız `GroguOverlay` | Masaüstündeki Grogu |
 
 ---
 
-## 1. Terminaldeki Grogu
+## 1. Claude'un durumunu yazan hook'lar
 
 ```bash
 git clone https://github.com/TeXmeijin/claude-code-mascot-statusline
@@ -27,72 +24,78 @@ cd claude-code-mascot-statusline
 npm install --omit=dev --ignore-scripts
 ```
 
-**Grogu pack'i:** `~/.claude/plugins/claude-code-mascot-statusline/packs/grogu/pack.json` dosyası. 16×16 boyutunda, bir renk paleti ve bir piksel ızgarası içeriyor. Aynı klasördeki `config.json`'a `"pack": "grogu"` yazılıyor.
-
-Claude'a üç farklı tasarım çizdirdim (A, B, C) ve yan yana görüntülerini aldım. Kafası küçük, kulakları sarkık, cübbeli olan A'yı seçtim.
-
-**`~/.claude/settings.json`:**
-
-```json
-"statusLine": {
-  "type": "command",
-  "command": "node /YOL/claude-code-mascot-statusline/dist/cli/render-status-line.js",
-  "refreshInterval": 2
-}
-```
-
-`refreshInterval: 2` Grogu'nun oynaması için gerekli. Durum satırında başka pahalı bir şey çalıştırıyorsan (örneğin Starship) onu önbelleğe al, yoksa pil gider.
-
-**Hook'lar:** Grogu'nun Claude'un durumunu bilmesi için `hooks` altında şu olayların her birine aynı komut eklenir: SessionStart, UserPromptSubmit, PreToolUse, PermissionRequest, PostToolUse, PostToolUseFailure, Notification, SubagentStart, SubagentStop, Stop, SessionEnd.
+`~/.claude/settings.json` içinde `hooks` altında şu olayların her birine aynı komut eklenir: SessionStart, UserPromptSubmit, PreToolUse, PermissionRequest, PostToolUse, PostToolUseFailure, Notification, SubagentStart, SubagentStop, Stop, SessionEnd.
 
 ```json
 { "type": "command", "command": "node \"/YOL/claude-code-mascot-statusline/dist/cli/hook-state-writer.js\"" }
 ```
 
-Hook'lar durumu `~/.claude/plugins/claude-code-mascot-statusline/state/` klasörüne yazıyor. Terminaldeki ve masaüstündeki Grogu bu klasörü okuyor.
+Hook'lar durumu `~/.claude/plugins/claude-code-mascot-statusline/state/` klasörüne yazıyor, masaüstündeki Grogu bu klasörü okuyor.
 
 ---
 
-## 2. Grogu animasyonları (mascot-studio)
+## 2. Grogu çizimi ve animasyonları (mascot-studio)
 
-- Çizim koduna küçük bir kanca eklendi (`setActorFill`). Böylece Clawd'ın iskeleti ve zamanlamaları aynen kalıyor, üstüne Grogu çiziliyor: yeşil kafa, uzun sarkık kulaklar, gri-bej cübbe, büyük kara gözler.
-- `scripts/build-grogu.mjs`: 62 animasyonun Grogu sürümlerini SVG olarak üretiyor.
-- `scripts/export-grogu.py`: SVG'leri masaüstü uygulaması için PNG karelere ve `manifest.json`'a çeviriyor.
-- Grogu'ya özel üç yeni animasyon (`scripts/grogu-gag-stories.mjs`):
-  - **Kuvvet:** Taşı havaya kaldırıyor, zorlanıp terliyor, indirip gururlanıyor.
-  - **Çorba:** Kahve molası yerine kâseden çorba içiyor.
-  - **Kurabiye:** Mavi makaronu üç ısırıkta yiyor.
-- Hepsini tarayıcıda görmek için `public/mascot/grogu.html`.
+- `scripts/grogu-pixel-art.mjs`: Grogu'nun görünüşü. Kubbe gibi yüksek kafa, büyük koyu kahve gözler (parlamalı), uzun sivri kulaklar (içi pembe), kalın katlı yaka, dikişli cübbe, üç parmaklı eller. Hazır animasyonların iskeleti ve zamanlaması aynen kalıyor, üstüne Grogu çiziliyor.
+- `scripts/grogu-gag-stories.mjs`: Grogu'ya özel animasyonlar:
+  - **Kuvvet ile taş çekme (uzun):** Uzaktaki taşı avucunu açıp kendine çekiyor, taş önünde havada asılı kalıyor.
+  - **Kuvvet ile kurabiye:** Kurabiyeyi havaya atıyor, Force ile yakalayıp ağzına süzüyor.
+  - **Kuvvet, çorba, kurabiye:** Taş kaldırma, kâseden çorba içme, kurabiye yeme.
+  - **Etkileşim:** Kulak oynatma, sevinç zıplaması, havada asılı kalma, zıplama ve imleci izleyen 8 bakış yönü.
+- Derleme (SVG → PNG kareler + `manifest.json`):
 
 ```bash
 npm run build && python3 scripts/export-grogu.py
 ```
 
+Hepsini tarayıcıda görmek için `public/mascot/grogu.html`.
+
 ---
 
 ## 3. Masaüstündeki Grogu (Swift / AppKit)
 
-Tek dosya: `overlay/main.swift`. `build.sh` ile derleniyor.
+Tek dosya: `overlay/main.swift`.
 
-- Şeffaf ve kenarsız bir pencere. Tıklamalar içinden geçiyor, her masaüstünde görünüyor.
-- Yarım saniyede bir hook'ların yazdığı durum dosyasına bakıyor ve uygun animasyonu oynatıyor.
-- Boştayken 10–30 saniyede bir yürüyor, 1–3 dakikada bir rastgele bir şaka animasyonu oynatıyor, 5 dakika sonra uyuyor. Claude soru sorarken ya da izin beklerken zıplıyor.
-- Menü çubuğunda bir pati ikonu var. Seçenekler: Duraklat, Boyut, Gösteri (tüm animasyonlar Türkçe adlarla ve gruplu), Gizle, Çıkış.
-- İşlemci kullanımı yaklaşık %0, bellek kullanımı yaklaşık 70 MB.
+**Kurulum** (derler, Mac açılınca kendiliğinden başlar):
 
 ```bash
-cd overlay && ./build.sh && ./build/GroguOverlay &
+cd overlay && ./install.sh
 ```
+
+Program ve kareler `~/Library/Application Support/GroguOverlay` klasörüne kopyalanıyor, çünkü Masaüstü'nden çalışınca macOS dosya izni soruyor. Çizimi değiştirince `install.sh`'ı tekrar çalıştırmak yeterli.
+
+**Ne yapıyor:**
+- Claude'un durumuna göre animasyon oynatıyor. Soru sorarken ve izin beklerken zıplıyor.
+- **Konuşma balonu:** "Bitti!", "Sana bir soru var!", "İzin lazım!", "Hay aksi…" gibi kısa Türkçe mesajlar.
+- **Serbest gezinme:** Ekranın altında yürüyor, açık pencerelerin üst kenarına zıplıyor. Pencereyi taşırsan onunla gidiyor, kapatırsan süzülerek aşağı iniyor.
+- **Fare:**
+  - üstüne gelince kulaklarını oynatıyor;
+  - yakındaysan gözleriyle imleci izliyor, imleç uzun süre durursa yanına yürüyor;
+  - tıklayınca sevinç zıplaması, çift tıklayınca kurabiye (ikisi de menüden değiştirilebilir);
+  - sürükleyip bırakınca süzülerek iniyor, hızlıca savurursan fırlıyor ve kenarlardan sekiyor.
+- Boştayken ara sıra rastgele bir şaka animasyonu, 5 dakika sonra uyku.
+
+**Menü çubuğundaki pati ikonu:** Duraklat, Boyut, Gösteri (tüm animasyonlar Türkçe ve gruplu), Tıklama (tek ve çift tıklamada hangi animasyon oynasın), Pencerelere zıplasın, Konuşma balonları, Gizle, Çıkış.
+
+İşlemci kullanımı boştayken yaklaşık %0,5, bellek kullanımı yaklaşık 50 MB.
+
+---
+
+## Denenip vazgeçilenler
+
+- **Terminalde Grogu:** Durum satırında 16×16 bir Grogu yaptık, sonra iTerm2'de yan panel denedik. Beğenilmedi, Grogu yalnızca masaüstünde kaldı.
+- **3D Grogu:** Blender'da 3D modelden tüm animasyonları render aldık. Piksel hali daha sevimli bulundu, piksele döndük.
 
 ---
 
 ## Claude'a nasıl istedim
 
 1. *"bu maskotu kendimiz değiştirebilir miyiz, groguyu piksel şeklinde yapabilir miyiz ama tüm animasyonları yapması lazım"*
-2. *"önce mascot-studio'yu kullan, beğenmezsem blenderdan yaparsın"*
-3. *"hem terminalde hem terminalden bağımsız olsun"*
-4. *"mascot-studio'daki animasyonların hepsini kullanacağız değil mi"*
-5. *"terminaldekinin kafası çok büyük, başka bir tane çiz. masaüstündekinin elleri çok yukarıda. groguya özel animasyonlar yap: force kullanma, kahve yerine çorba, kurabiye yeme"* (referans görseller de attım)
-6. *"menüdeki gösteri adlarını türkçeleştir"*
+2. *"groguya özel animasyonlar yap: force kullanma, kahve yerine çorba, kurabiye yeme"* (referans görseller de attım)
+3. *"menüdeki gösteri adlarını türkçeleştir"*
+4. *"fareyle etkileşim de olsun. daha serbest gezinebilsin. konuşma balonu da mantıklı. pc açılınca açılsın. çizimi daha gerçek groguya yaklaştır"*
+5. *"force'u böyle kullansın: uzakta yerde bir taş olsun, eliyle kendine çeksin, taş havada asılı kalsın; başka animasyonda kurabiyeyi havaya atıp force ile ağzına atsın"* (referans görsel attım)
+6. *"sürükleyip bırakınca direkt düşmesin, süzülsün"*, *"pencere kapatınca da süzülsün"*
+7. *"tıklayınca hangi animasyon oynayacağını kendimiz ayarlayabilelim"*
 
-**İpuçları:** Beğenmediğin şeyi somut söyle ("kafa büyük", "eller yukarıda") ve referans görsel at. Birkaç farklı tasarım iste, yan yana görüntü aldırıp seç.
+**İpuçları:** Beğenmediğin şeyi somut söyle ("kafa büyük", "direkt düşüyor") ve referans görsel at. Beğenmezsen eskisine dönülebilsin diye yedek aldır.
