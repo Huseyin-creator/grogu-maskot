@@ -53,6 +53,41 @@ export function buildGroguStories({ figure, rect, cookie }) {
     }, [...stone(164, 90 + d), ...(i % 4 === 1 ? sparks(164, 90 + d, i) : [])]));
   }, { loop: true, reducedStage: 'Hover' }));
 
+  // Using a tool: a short workout loop. Headband on, a small dumbbell in each fist;
+  // both press overhead twice, then one arm at a time, a drop of sweat, a proud breath.
+  // Replaces the reskinned Clawd gym pose, whose leaning body broke the Grogu reskin.
+  states.push(story('using-tool', 'Using a tool', 'Doing work: wears a headband and presses two small dumbbells overhead, both together and then one at a time.', b => {
+    // Bar across the fist, a heavy plate on each side of the hand.
+    const dumbbell = (x, y) => [rect(x - 3, y + 7, 18, 3, '#B8BCC6'),
+      rect(x - 8, y + 2, 6, 14, '#565B67'), rect(x + 14, y + 2, 6, 14, '#565B67'),
+      rect(x - 7, y + 3, 2, 5, '#8A90A0'), rect(x + 15, y + 3, 2, 5, '#8A90A0')];
+    const band = dy => [rect(59, 62 + dy, 77, 3, '#1A4C81'), rect(68, 62 + dy, 22, 1, '#2D6AAE'),
+      rect(136, 62 + dy, 4, 2, '#1A4C81'), rect(139, 64 + dy, 4, 4, '#1A4C81')];
+    const LOW = 116, MID = 88, HIGH = 56;
+    const pose = (ly, ry, extra = {}, front = []) => {
+      const dy = extra.dy || 0;
+      return [{ left: L(38, ly, 'up'), right: R(145, ry, 'up'), ...extra }, [...band(dy), ...dumbbell(38, ly), ...dumbbell(145, ry), ...front]];
+    };
+    const beat = (ms, stage, ly, ry, extra, front) => b(ms, stage, ...pose(ly, ry, extra, front));
+    beat(500, 'Grip', LOW, LOW, { gazeY: 3 });
+    beat(150, 'Crouch', LOW + 2, LOW + 2, { dy: 3, ears: ['down', 'down'] });
+    for (let rep = 0; rep < 2; rep++) {
+      beat(130, 'Press', MID, MID, { eyes: 'squint', ears: ['down', 'down'] });
+      beat(320, 'Lockout', HIGH, HIGH, { eyes: rep ? 'squint' : 'open', ears: ['up', 'up'], gazeY: -3 });
+      beat(130, 'Lower', MID, MID, { eyes: 'squint' });
+      beat(240, 'Rest at the bottom', LOW, LOW, { dy: 3, ears: ['rest', 'rest'] });
+    }
+    for (const side of ['left', 'right', 'left', 'right']) {
+      const up = side === 'left';
+      beat(130, 'One arm', up ? MID : LOW, up ? LOW : MID, { eyes: 'squint', ears: up ? ['up', 'down'] : ['down', 'up'] });
+      beat(230, 'One arm', up ? HIGH : LOW, up ? LOW : HIGH, { eyes: 'squint', ears: up ? ['up', 'rest'] : ['rest', 'up'] });
+      beat(130, 'One arm', up ? MID : LOW, up ? LOW : MID, { eyes: 'squint' });
+    }
+    beat(250, 'Sweat', LOW, LOW, { eyes: 'closed', dy: 3, ears: ['down', 'down'] }, sweat(131, 52));
+    beat(250, 'Sweat', LOW, LOW, { eyes: 'closed', dy: 3, ears: ['down', 'down'] }, sweat(132, 57));
+    beat(600, 'Proud', LOW, LOW, { eyes: 'happy', ears: ['up', 'up'] });
+  }, { loop: true, reducedStage: 'Lockout' }));
+
   // Extended thinking: the pebble rests in the hand, is lifted, circles, and settles back.
   states.push(story('thinking-fluid', 'Thinking / extended pixel', 'Lifts a pebble from the palm with a raised hand, lets it circle in the air, then sets it back down.', b => {
     const pebble = () => stone(104, 106);

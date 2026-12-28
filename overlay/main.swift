@@ -510,10 +510,15 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func toggleHidden() {
         hidden.toggle()
         log(hidden ? "gizlendi" : "gösterildi")
+        // orderOut kullanılmaz: macOS, orderOut sonrası yeniden gösterilen pencereyi o anki
+        // Space'e bağlayabiliyor (canJoinAllSpaces kayboluyor). Pencere hep ekranda kalır,
+        // yalnızca saydamlaşır; fare olayları freeze() ile zaten kapanır.
         if hidden {
-            window.orderOut(nil)
             freeze()
+            window.alphaValue = 0
         } else {
+            window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+            window.alphaValue = 1
             window.orderFrontRegardless()
             if !paused { resume() }
         }

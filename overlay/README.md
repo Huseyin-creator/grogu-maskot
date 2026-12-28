@@ -4,6 +4,8 @@ Claude Code'un o anki durumuna göre animasyon oynatan şeffaf masaüstü maskot
 
 ## Kurulum (önerilen)
 
+Gerekenler: Mac ve Xcode Command Line Tools (`xcode-select --install`). Tam liste: [`NASIL-YAPTIK.md`](../NASIL-YAPTIK.md#gerekenler).
+
 ```sh
 ./install.sh
 ```

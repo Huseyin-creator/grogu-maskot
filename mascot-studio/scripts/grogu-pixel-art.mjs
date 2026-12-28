@@ -234,7 +234,7 @@ function reskin(shapes, info, earPose) {
   }
   const eyeIndex = new Set(eyes.map(o => o.index));
   // One Grogu eye per side, built from all the Clawd eye pieces on that side.
-  const eyeOut = new Map();
+  const eyeOut = new Map(), eyeShift = [];
   for (const side of [-1, 1]) {
     const group = eyes.filter(o => Math.sign(o.b.x + o.b.w / 2 - cx) === side);
     if (!group.length) continue;
@@ -243,8 +243,48 @@ function reskin(shapes, info, earPose) {
     const raw = Math.round(b.y + b.h / 2 - 13), ey = Math.max(top.y - 4, Math.min(top.y + 3, raw));
     const ex = Math.round(b.x + b.w / 2 - 10), gy = raw - ey > 2 ? 5 : raw - ey < -2 ? -5 : 0;
     eyeOut.set(group[0].index, eye(ex, happy || closed ? ey - 2 : ey, happy ? 'happy' : closed ? 'closed' : 'open', 0, gy));
+    eyeShift.push(ey + 9 - (b.y + b.h / 2));
   }
+  // Sunglasses are drawn over Clawd's eyes, which sit lower than Grogu's: while they
+  // are worn (over the eye area), lift the frames and lenses to Grogu's eyes.
+  const glasses = new Set();
+  if (eyeShift.length && eyes.length) {
+    const eb = union(eyes.map(o => o.b));
+    const parts = shapes.map((shape, index) => ({ shape, index, b: bounds(shape) })).filter(({ shape, b }) => !shape.points && (
+      (isInk(shape.fill) && ((b.w === 27 && b.h === 19) || (b.w === 30 && b.h === 20) || (b.h === 5 && b.w >= 75 && b.w <= 90)))
+      || ((shape.fill === '#5A7885' && b.w === 8 && b.h === 4) || (shape.fill === '#337FB7' && b.w === 10 && b.h === 5))));
+    const lenses = parts.filter(o => !isInk(o.shape.fill) || o.b.h > 5);
+    const worn = lenses.some(o => o.b.y < eb.y + eb.h && o.b.y + o.b.h > eb.y && o.b.x < eb.x + eb.w && o.b.x + o.b.w > eb.x);
+    if (worn) for (const o of parts) if (o.b.y >= eb.y - 12 && o.b.y <= eb.y + eb.h + 6) glasses.add(o.index);
+  }
+  const lift = Math.round(eyeShift.reduce((a, b) => a + b, 0) / Math.max(1, eyeShift.length));
   const actorIndex = new Set(info.actor.map(o => o.index));
+  const sleeves = new Set(), restArms = new Map(), armOf = arm, topBox = top, bottomBox = bottom;
+  {
+    const touch = (a, b) => a.x <= b.x + b.w + 2 && b.x <= a.x + a.w + 2 && a.y <= b.y + b.h + 2 && b.y <= a.y + a.h + 2;
+    const loose = shapes.map((shape, index) => ({ shape, index, b: bounds(shape) }))
+      .filter(o => !actorIndex.has(o.index) && !o.shape.points && isCoral(o.shape.fill) && o.b.w >= 10 && o.b.h >= 10);
+    const chain = [], seen = new Set();
+    let frontier = loose.filter(o => touch(o.b, tb));
+    while (frontier.length) {
+      frontier.forEach(o => { seen.add(o.index); chain.push(o); });
+      frontier = loose.filter(o => !seen.has(o.index) && chain.some(c => touch(c.b, o.b)));
+    }
+    const cxT = tb.x + tb.w / 2, cyT = tb.y + tb.h / 2;
+    const dist = o => Math.hypot(o.b.x + o.b.w / 2 - cxT, o.b.y + o.b.h / 2 - cyT);
+    for (const side of [-1, 1]) {
+      const arm = chain.filter(o => Math.sign(o.b.x + o.b.w / 2 - cxT) === side);
+      // A lone resting Clawd arm block becomes Grogu's resting sleeve and hand.
+      if (arm.length === 1 && arm[0].b.w === 22 && arm[0].b.h === 23) {
+        const a = armOf(side < 0 ? 'left' : 'right', 'rest', { rx: bottomBox.x, ry: topBox.y + 30, cx: bottomBox.x + bottomBox.w / 2 });
+        restArms.set(arm[0].index, [...a.sleeve, ...a.hand]);
+        continue;
+      }
+      if (arm.length < 2) continue;
+      const tip = Math.max(...arm.map(dist));
+      arm.filter(o => dist(o) < tip - 1).forEach(o => sleeves.add(o.index));
+    }
+  }
   const out = [];
   let placed = false;
   shapes.forEach((shape, index) => {
@@ -257,7 +297,17 @@ function reskin(shapes, info, earPose) {
       if (eyeOut.has(index)) out.push(...eyeOut.get(index));
       return;
     }
-    out.push(isCoral(shape.fill) || shape.fill === TAG ? { ...shape, fill: GROGU.shade } : shape);
+    if (glasses.has(index)) { out.push({ ...shape, y: shape.y + lift }); return; }
+    // Untagged coral arm pieces chained to the body become sleeve; the outermost piece
+    // of each chain stays green as the hand. Thin lines, lone props and mini helpers
+    // keep the shade green.
+    if (isCoral(shape.fill) || shape.fill === TAG) {
+      if (restArms.has(index)) { out.push(...restArms.get(index)); return; }
+      const limb = sleeves.has(index);
+      out.push({ ...shape, fill: limb ? GROGU.sleeve : GROGU.shade });
+      return;
+    }
+    out.push(shape);
   });
   const [vx, vy, vw, vh] = VIEW;
   return out.flatMap(s => {
@@ -354,7 +404,7 @@ export function buildGroguStates(reference) {
   // Grogu's own thinking (raised hand, hovering stone) replaces the reskinned Clawd
   // thinking states; gag-coffee keeps its id but plays the soup story.
   const replaced = source.map(state => {
-    const own = state.name === 'thinking' ? byName.thinking : state.name === 'thinking-fluid' ? byName['thinking-fluid']
+    const own = state.name === 'using-tool' ? byName['using-tool'] : state.name === 'thinking' ? byName.thinking : state.name === 'thinking-fluid' ? byName['thinking-fluid']
       : state.name === 'gag-coffee' ? { ...byName['gag-soup'], name: 'gag-coffee', title: 'Soup break', label: 'Soup break' }
       : state.name === 'thinking-wizard-hat' ? { ...byName.thinking, name: state.name, title: state.title, label: state.label, accessory: state.accessory, baseState: state.baseState,
         description: state.description, frames: byName.thinking.frames.map(f => ({ ...f, shapes: [...f.shapes, ...hat] })) } : null;

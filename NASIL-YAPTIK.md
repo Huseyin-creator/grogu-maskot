@@ -6,6 +6,23 @@ Ekranda gezinen şeffaf bir piksel Grogu. Claude Code ne yapıyorsa ona göre ha
 
 ---
 
+## Gerekenler
+
+- **Mac** (Windows ve Linux'ta çalışmaz)
+- **Xcode Command Line Tools** (uygulamayı derlemek için): `xcode-select --install`
+- **Claude Code** (maskotun tepki verdiği program)
+- **Node.js** 20 ya da üstü
+- **Python** 3 ve **Pillow** (yalnız çizimi değiştirip kareleri yeniden üretmek için). Repo klasöründe:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install Pillow
+```
+
+Hazır Grogu'yu olduğu gibi kurmak için Python gerekmez, `overlay/install.sh` yeterli.
+
+---
+
 ## Kullanılan parçalar
 
 | Parça | Ne için |

@@ -1,5 +1,6 @@
 .DS_Store
 node_modules/
+.venv/
 .crew-chief/
 # İç içe klonların kendi geçmişi (upstream), dışarıda tutulur
 .git-upstream/
