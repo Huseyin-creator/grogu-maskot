@@ -236,6 +236,24 @@ struct Surface {
 /// Kanvasta ayakların altında kalan boş pay (viewBox -40..180, ayak tabanı y=156).
 let feetFraction: CGFloat = 24.0 / 220.0
 
+// MARK: - Masaustu gecisinde sabit kalma (belgelenmemis CGS islevleri, macOS guncellemesiyle bozulabilir)
+
+@_silgen_name("_CGSDefaultConnection") private func CGSDefaultConnection() -> Int32
+@_silgen_name("CGSSpaceCreate") private func CGSSpaceCreate(_ cid: Int32, _ flag: Int32, _ options: CFDictionary?) -> UInt64
+@_silgen_name("CGSSpaceSetAbsoluteLevel") private func CGSSpaceSetAbsoluteLevel(_ cid: Int32, _ space: UInt64, _ level: Int32)
+@_silgen_name("CGSShowSpaces") private func CGSShowSpaces(_ cid: Int32, _ spaces: CFArray)
+@_silgen_name("CGSAddWindowsToSpaces") private func CGSAddWindowsToSpaces(_ cid: Int32, _ windows: CFArray, _ spaces: CFArray)
+
+/// Pencereyi masaustu sayfalarinin ustunde ayri bir katmana koyar; sayfalar kayarken yerinde kalir.
+func pinAboveSpaces(_ window: NSWindow) {
+    let cid = CGSDefaultConnection()
+    let space = CGSSpaceCreate(cid, 1, nil)
+    guard space != 0 else { log("sabit katman olusturulamadi"); return }
+    CGSSpaceSetAbsoluteLevel(cid, space, 1)
+    CGSShowSpaces(cid, [NSNumber(value: space)] as CFArray)
+    CGSAddWindowsToSpaces(cid, [NSNumber(value: window.windowNumber)] as CFArray, [NSNumber(value: space)] as CFArray)
+}
+
 // MARK: - Denetleyici
 
 final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
@@ -377,6 +395,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         root.addSublayer(walker)
         buildBubble()
         window.orderFrontRegardless()
+        pinAboveSpaces(window)
     }
 
     // MARK: Türkçe gösteri adları
