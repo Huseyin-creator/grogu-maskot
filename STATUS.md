@@ -28,7 +28,9 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 - Test: `overlay` için otomatik test bulunamadı, elle deneniyor. `claude-code-mascot-statusline` içinde `npm test` (vitest) tanımlı (unverified).
 
 ## Next
-0. SPIDER-08/09/10 kullanici onayi bekliyor. Acik sorular: (a) karakterler Blender'da denensin mi (kullanici sordu); (b) iCloud kopyalari (`karakterler/kareler/* 2..8`, `* 2.png`) silinsin mi, proje iCloud disina tasinsin mi.
+0. SPIDER-08/09/10 kullanici onayi bekliyor (Tom Holland kostumu kullanicinin fotografina gore kirmizi-siyah Far From Home yapildi, eae3743).
+1. BLENDER-01: kullanici Blender 5.3.1 kurdu, tek karakterle (Spider-Man) deneme istedi. Blender arka planda Python betigiyle calistirilir (`/Applications/Blender.app/Contents/MacOS/Blender -b -P betik.py`); render sonra piksele cevrilip mevcut cizimle yan yana gosterilir.
+2. Acik soru: iCloud kopyalari (`karakterler/kareler/* 2..8`, `* 2.png`) silinsin mi, proje iCloud disina tasinsin mi (kullaniciya soruldu, cevap yok). Commit'lerde kopyalari disla: `git add -A -- karakterler ':(exclude,glob)karakterler/kareler/* [0-9]' ':(exclude,glob)karakterler/kareler/* [0-9]/**' ':(exclude,glob)**/* [0-9].png'`.
 1. Kullanıcı 7 karakteri canlı denesin; beğenmediklerini tek tek düzelt (TUR2-01..06, 08 ve *-01 görevleri onay bekliyor).
 2. Onaydan sonra `main`'e birleştirmeyi sor (push yok).
 
@@ -58,4 +60,6 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 | Limit takibi | Yüzde ve sıfırlanma saati: `~/Library/Application Support/Adalmon/ClaudeStatusLine/` içindeki en yeni `last-sent-*` dosyası |
 | Çizim yöntemi | Marvel karakterleri Clawd kaplaması değil, `karakterler/pikselkit.py` içindeki eklemli iskeletle Python'da çizilir (sallanma ve baş aşağı pozlar için); kanvas ve ayak hizası Grogu ile aynı |
 | Kural | `pollMouse` gibi sık çağrılan yerlerde sistem ayarı ya da uygulama listesi okunmaz, sonuç saklanır |
+| Kostüm (kullanıcı, 2026-12-29) | Tom Holland kostümü = kullanıcının fotoğrafındaki kırmızı-siyah Far From Home kostümü; menüde Kostüm alt menüsü |
+| Hız (kullanıcı, 2026-12-29) | Şehir sallanması yavaş ve süzülerek: "hız işini bir tık abartmışsın" |
 | Onay sırası (kullanıcı, 2026-12-29) | "devam et hepsini bitir": karakterler arasında onay beklenmedi, canlı onay en sonda |

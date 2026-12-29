@@ -201,6 +201,14 @@
       "priority": "high",
       "done_when": "Spider-Man ya da kostumune uc kez tiklayinca ekranin ust kismindan ag ata ata karsi tarafa yavasca sallanip iniyor; ip ele bagli; kullanici begendi",
       "evidence": "2026-12-29: cek.sh sehir ile tetiklendi; konum izi ekranin bir ucundan otekine ust bantta sarkac salinimi, ~4.8 sn; ip her karede gorunen konumdan ciziliyor (ipBas). Uc tik gercek fareyle denenmedi. Kullanici onayi bekleniyor."
+    },
+    {
+      "id": "BLENDER-01",
+      "title": "Blender denemesi: tek karakter (Spider-Man) 3D model, render, piksele cevirme",
+      "status": "todo",
+      "priority": "high",
+      "done_when": "Blender (/Applications/Blender.app, 5.3.1) ile arka planda Python betigiyle Spider-Man modeli ve en az 4 poz render edildi, piksele cevrildi; mevcut piksel cizimle yan yana karsilastirma sayfasi kullaniciya gosterildi ve kullanici karar verdi",
+      "evidence": "2026-12-29: kullanici Blender kurdu ve \"tek karakterle dene\" dedi."
     }
   ]
 }
