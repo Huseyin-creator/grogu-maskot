@@ -119,64 +119,64 @@
       "title": "Strange'i yenile",
       "priority": 14,
       "done_when": "Uzun dar yüzlü, Benedict Cumberbatch'in Strange'ine benzeyen çizim; en az 3 farklı ekran efekti; kullanıcı beğendiğini söyledi",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29 (69dffa5): Strange yeni yuz/oran, 9 sahne, 6 uzaga atis efekti canlida yakalandi. Kullanici onayi bekleniyor."
     },
     {
       "id": "TUR2-02",
       "title": "Venom'u yenile",
       "priority": 15,
       "done_when": "İri kaslı gövde, küçük kafa, sivri diş ve uzun dil; en az 3 farklı ekran efekti; kullanıcı beğendiğini söyledi",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29 (e88e906): Venom iri govde, film yuzu, 15 sahne, 5 efekt canlida yakalandi. Kullanici onayi bekleniyor."
     },
     {
       "id": "TUR2-03",
       "title": "Iron Man'i yenile",
       "priority": 16,
       "done_when": "Kask gövdeye oranla küçüldü, panel çizgileri eklendi; en az 3 farklı ekran efekti; kullanıcı beğendiğini söyledi",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29 (58e2640): Iron Man kucuk kask, paneller, 15 sahne, 5 efekt canlida yakalandi. Kullanici onayi bekleniyor."
     },
     {
       "id": "TUR2-04",
       "title": "Loki'yi yenile",
       "priority": 17,
       "done_when": "Filmdeki Loki'ye benzeyen ince uzun yüz; en az 3 farklı ekran efekti; kullanıcı beğendiğini söyledi",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29 (b19dd03): Loki ince yuz, 17 sahne, 5 efekt canlida yakalandi. Kullanici onayi bekleniyor."
     },
     {
       "id": "TUR2-05",
       "title": "Doom ve Deadpool'u yenile",
       "priority": 18,
       "done_when": "İkisinde de oran ve kostüm ayrıntısı yenilendi, en az 3 farklı ekran efekti var; kullanıcı beğendiğini söyledi",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29 (3522fcf): Doom 3+ efekt (simsek, kure, buyu dairesi), Deadpool 5 efekt (katana, tabanca, chimichanga, bomba, tek boynuzlu at) canlida yakalandi. Kullanici onayi bekleniyor."
     },
     {
       "id": "TUR2-06",
       "title": "Çok sayıda söz ve sahne",
       "priority": 19,
       "done_when": "Her karakterde durum başına en az 5 söz, en az 3 yeni gag sahnesi; aynı söz art arda gelmiyor",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29: 7 karakterde durum basina 5+ soz, bosta sohbet, gag sahneleri; replik() ayni sozu art arda vermiyor. Kullanici kontrolu bekleniyor."
     },
     {
       "id": "TUR2-07",
       "title": "Boyut ve performans kontrolü",
       "priority": 20,
       "done_when": "Küçük, Orta ve Büyük boyda bozuk kare yok; her karakterde boşta işlemci %2'nin altında; Grogu ve Spider-Man çizimi değişmedi",
-      "status": "todo",
-      "evidence": ""
+      "status": "done",
+      "evidence": "2026-12-29: boy:Küçük/Büyük ile 7 karakter canlida cekildi, bozuk kare gorulmedi; top ile CPU 0.4-0.8% (Grogu 0.6-0.8%); Spider-Man eski kareleri degismedi (git status). Grogu karelerine dokunulmadi."
     },
     {
       "id": "TUR2-08",
       "title": "Uzağa fırlatma efektleri",
       "priority": 21,
       "done_when": "Spider-Man dahil her karakterde en az 3 farklı uzağa fırlatma efekti var; hedef ekranın uzak noktalarına ulaşıyor, tıklamaları engellemiyor ve en geç 6 saniyede siliniyor; kullanıcı beğendiğini söyledi",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29 (251ff0b ve oncesi): Spider-Man dahil 7 karakterde 3+ uzaga atis efekti, canlida ekranin uzak noktalari/koseye ulasti. Kullanici onayi bekleniyor."
     }
   ]
 }

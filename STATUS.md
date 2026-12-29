@@ -7,7 +7,8 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 - Working: Grogu gizli Dock ile birlikte çıkıp iniyor (`e7dd8c4`); masaüstü geçişlerinde yerinde kalıyor (`1de01ad`). İkisi de `overlay/main.swift` içinde.
 - Verified: commit mesajlarına göre `overlay/install.sh` ile derlendi, çalıştı ve davranışı kullanıcı elle denedi.
 - Not verified: `claude-code-mascot-statusline` testleri ve `mascot-studio` derlemesi çalıştırılmadı.
-- Yedi Marvel karakteri çalışıyor ve kurulu (`karakterler/`, `overlay/karakterler.swift`). Kullanıcı denedi: Spider-Man ölçü, diğer 6 karakter kalite olarak yetersiz. 2. tur planı: `docs/briefs/marvel-tur2.md`, henüz başlamadı.
+- Yedi Marvel karakteri çalışıyor ve kurulu (`karakterler/`, `overlay/karakterler.swift`). 2. tur (`docs/briefs/marvel-tur2.md`) kodda bitti (2026-12-29): 6 karakter yeniden çizildi, her karakterde karaktere özel sahneler, 3-6 uzağa atış efekti (Spider-Man dahil, çizimi değişmedi) ve çok söz var. Kullanıcının canlı onayı bekleniyor.
+- Karakter modülleri: `karakterler/s_<id>.py` (durumlar, yardimcilar, bilgi). Efekt modeli: poz + mermi/iz + efekt kareleri (`EfektBilgi`, `overlay/karakterler.swift`). Deneme: `overlay/deneme/cek.sh gonder efekt:<n> | goster:<durum> | boy:<Küçük|Orta|Büyük> | karakter:<id>`.
 
 ## Constraints (rules the user set)
 - "Ama bu kalitede hatta daha iyi olmalı kesinlikle." (kapsam: yeni Marvel karakterleri, ölçü mevcut Grogu) (added 2026-12-29, Opus 5.6)
@@ -27,7 +28,8 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 - Test: `overlay` için otomatik test bulunamadı, elle deneniyor. `claude-code-mascot-statusline` içinde `npm test` (vitest) tanımlı (unverified).
 
 ## Next
-1. Kullanıcı "devam" deyince `docs/briefs/marvel-tur2.md` oku ve `TUR2-01`'den başla (önce web araştırması). Durmadan ilerle, limiti oku.
+1. Kullanıcı 7 karakteri canlı denesin; beğenmediklerini tek tek düzelt (TUR2-01..06, 08 ve *-01 görevleri onay bekliyor).
+2. Onaydan sonra `main`'e birleştirmeyi sor (push yok).
 
 ## Open questions
 1. `dock-denemesi` dalı `main`'e birleştirilecek mi?

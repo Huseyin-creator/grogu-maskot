@@ -736,7 +736,7 @@ extension Controller {
         try? durum.write(to: tmp.appendingPathComponent("grogu-durum.txt"), atomically: true, encoding: .utf8)
     }
 
-    /// "karakter:<id>", "yardimci:<n>" (30 sn), "efekt", "tirman", "resim" bildirimleri.
+    /// "karakter:<id>", "boy:<Küçük|Orta|Büyük>", "yardimci:<n>" (30 sn), "efekt", "tirman", "resim" bildirimleri.
     func denemeKomutu(_ ad: String) -> Bool {
         if ad == "resim" { kendiResmi(); return true }
         if ad == "efekt" { efektOynat(); return true }
@@ -747,6 +747,9 @@ extension Controller {
             return true
         }
         if ad.hasPrefix("karakter:") { karakterDegistir(String(ad.dropFirst(9))); return true }
+        if ad.hasPrefix("boy:"), let i = sizes.firstIndex(where: { $0.title == String(ad.dropFirst(4)) }) {
+            let m = NSMenuItem(); m.tag = i; chooseSize(m); return true
+        }
         if ad.hasPrefix("yardimci:") {
             yardimciDeneme = Int(ad.dropFirst(9)).map { ($0, Date().addingTimeInterval(30)) }
             tick()
