@@ -936,10 +936,87 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard hi > lo else { continue }
             result.append(Surface(id: UInt32(num), y: y, minX: lo, maxX: hi, left: r.minX - frame.minX, size: r.size, alpha: alpha))
         }
+        if let dock = dockSurface() { result.append(dock) }
         return result
     }
 
     func standingY(_ s: Surface) -> CGFloat { s.y - feetOffset }
+
+    // MARK: Gizli Dock (deneme)
+
+    static let dockID = UInt32.max
+    var dockShown = false
+    var dockLeftAt: Date?
+
+    /// Yalnız altta duran ve otomatik gizlenen Dock için. Boyutlar Dock ayarlarından tahmin edilir.
+    func dockMetrics() -> (height: CGFloat, width: CGFloat)? {
+        guard let d = UserDefaults(suiteName: "com.apple.dock"), d.bool(forKey: "autohide"),
+              (d.string(forKey: "orientation") ?? "bottom") == "bottom" else { return nil }
+        let tile = CGFloat(d.object(forKey: "tilesize") as? Double ?? 64)
+        let pinned = (d.array(forKey: "persistent-apps") ?? []) + (d.array(forKey: "persistent-others") ?? [])
+        let pinnedIDs = Set(pinned.compactMap { (($0 as? [String: Any])?["tile-data"] as? [String: Any])?["bundle-identifier"] as? String })
+        let extra = NSWorkspace.shared.runningApplications.filter {
+            $0.activationPolicy == .regular && !pinnedIDs.contains($0.bundleIdentifier ?? "") && $0.bundleIdentifier != "com.apple.finder"
+        }.count
+        // +2: Finder ve Cop Sepeti
+        return (tile + 18, CGFloat(pinned.count + extra + 2) * (tile + 4))
+    }
+
+    func dockSurface() -> Surface? {
+        guard dockShown, let dock = dockMetrics(), let screen = NSScreen.screens.first else { return nil }
+        let mid = screen.frame.midX - window.frame.minX
+        let lo = clampX(mid - dock.width / 2 + spriteWidth * 0.3), hi = clampX(mid + dock.width / 2 - spriteWidth * 0.3)
+        guard hi > lo else { return nil }
+        return Surface(id: Self.dockID, y: screen.frame.minY + dock.height - window.frame.minY, minX: lo, maxX: hi, left: 0)
+    }
+
+    // Dock ile es zamanli gorunmesi icin ayarlanacak degerler (saniye).
+    static let dockShowDelay = 0.2    // fare alta degdikten sonra Dock'un harekete gecmesi
+    static let dockHideDelay = 0.1
+    static let dockSlide = 0.3        // kayma suresi
+    var dockTouchAt: Date?
+
+    /// Dock'un ciktigini/gizlendigini fare konumundan tahmin eder ve Grogu'yu onunla birlikte kaydirir.
+    func updateDock(_ mouse: CGPoint, _ now: Date) {
+        guard let dock = dockMetrics(), let screen = NSScreen.screens.first else { dockShown = false; return }
+        let height = mouse.y - screen.frame.minY
+        if !dockShown {
+            guard height < 1 else { dockTouchAt = nil; return }   // Dock yalniz en alt pikselde acilir
+            let since = dockTouchAt ?? now
+            dockTouchAt = since
+            guard now.timeIntervalSince(since) >= (UserDefaults(suiteName: "com.apple.dock")?.object(forKey: "autohide-delay") as? Double ?? Self.dockShowDelay) else { return }
+            dockShown = true
+            dockLeftAt = nil
+            if surface.id == 0, current?.kind != .move, let target = dockSurface() { rideDock(to: target, now: now) }
+        } else if height > dock.height + 12 {
+            let left = dockLeftAt ?? now
+            dockLeftAt = left
+            guard now.timeIntervalSince(left) >= Self.dockHideDelay else { return }
+            dockShown = false
+            dockTouchAt = nil
+            if surface.id == Self.dockID { rideDock(to: floorSurface(), now: now) }
+        } else {
+            dockLeftAt = nil
+        }
+    }
+
+    /// Zipla(ma)dan, Dock gibi duz kayar.
+    func rideDock(to target: Surface, now: Date) {
+        freezeMotion()
+        let from = walker.position
+        let x = target.id == 0 ? from.x : min(max(from.x, target.minX), target.maxX)
+        let to = CGPoint(x: x, y: standingY(target))
+        let path = CGMutablePath()
+        path.move(to: from)
+        path.addLine(to: to)
+        let duration = reduceMotion ? 0.01 : Self.dockSlide
+        if let idle = core["idle"] { applyFrames(idle, once: false) }
+        animatePosition(path: path, to: to, duration: duration, timing: CAMediaTimingFunction(name: .easeInEaseOut))
+        surface = target
+        current = Playing(name: "dock", kind: .move, startedAt: now, endsAt: now.addingTimeInterval(duration), since: claudeSince)
+        tickAfter(duration)
+        updateSurfaceTimer()
+    }
 
     /// Başka bir yüzeye (pencere tepesi ya da yer) kavisli zıplama. Uygun hedef yoksa false.
     func startJump(_ now: Date) -> Bool {
@@ -1139,6 +1216,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !paused, !hidden, window != nil else { return }
         if dragging { return }
         let m = NSEvent.mouseLocation
+        updateDock(m, Date())
         let local = CGPoint(x: m.x - window.frame.minX, y: m.y - window.frame.minY)
         let inside = hitRect().contains(local)
         if window.ignoresMouseEvents == inside { window.ignoresMouseEvents = !inside }
