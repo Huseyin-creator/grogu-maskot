@@ -134,7 +134,7 @@ def bilgi(k, durum):
         efektler=[
             dict(ad='efekt-1', mermi='mermi-1', mermiBoy=0.3, iz=dict(agiz, kalis=0.5), hiz=1500, yay=0.35, boy=1.5, replik=['Thwip!', 'Ağ topu!', 'Yapıştı mı? Yapıştı!'], **at),
             dict(ad='efekt-2', iz=agiz, hiz=2600, boy=0.9, replik=['Uzun atış!', 'Thwip! Tuttum!', 'Menzil: ekran!'], **at),
-            dict(ad='efekt-3', hedef='kose', iz=dict(agiz, kalis=0.6), hiz=2400, boy=2.6, sure=5.0, replik=['Köşeye ağ!', 'Burası artık benim', 'Dekorasyon!'], **at),
+            dict(ad='efekt-3', hedef='kose', iz=dict(agiz, kalis=0.6), hiz=2400, boy=2.6, sure=4.4, replik=['Köşeye ağ!', 'Burası artık benim', 'Dekorasyon!'], **at),
             dict(ad='efekt-4', mermi='mermi-4', mermiBoy=0.45, hiz=1100, yay=0.6, boy=1.6, replik=['Ağ tuzağı!', 'Yakaladım!', 'Kaçış yok!'], **at),
             dict(ad='efekt', hedef='yakin', iz=dict(agiz, kalis=0.5), hiz=2000, boy=1.6, replik=['Thwip!', 'Ağ atıldı!'], **at),
         ],

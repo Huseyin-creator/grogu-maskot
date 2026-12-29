@@ -152,7 +152,7 @@
       "priority": 18,
       "done_when": "İkisinde de oran ve kostüm ayrıntısı yenilendi, en az 3 farklı ekran efekti var; kullanıcı beğendiğini söyledi",
       "status": "in_progress",
-      "evidence": "2026-12-29 (3522fcf): Doom 3+ efekt (simsek, kure, buyu dairesi), Deadpool 5 efekt (katana, tabanca, chimichanga, bomba, tek boynuzlu at) canlida yakalandi. Kullanici onayi bekleniyor."
+      "evidence": "2026-12-29 (3522fcf): Doom 4 efektin hepsi (simsek, kure, buyu dairesi, kalkan) ve Deadpool 5 efektin hepsi (katana, tabanca, chimichanga, bomba, tek boynuzlu at) canlida yakalandi. Kullanici onayi bekleniyor."
     },
     {
       "id": "TUR2-06",
@@ -167,8 +167,8 @@
       "title": "Boyut ve performans kontrolü",
       "priority": 20,
       "done_when": "Küçük, Orta ve Büyük boyda bozuk kare yok; her karakterde boşta işlemci %2'nin altında; Grogu ve Spider-Man çizimi değişmedi",
-      "status": "done",
-      "evidence": "2026-12-29: boy:Küçük/Büyük ile 7 karakter canlida cekildi, bozuk kare gorulmedi; top ile CPU 0.4-0.8% (Grogu 0.6-0.8%); Spider-Man eski kareleri degismedi (git status). Grogu karelerine dokunulmadi."
+      "status": "in_progress",
+      "evidence": "2026-12-29: boy:Küçük/Büyük ile 7 karakter tam figur canlida cekildi, bozuk kare gorulmedi (tek poz/karakter). CPU top ile %0.4-0.8, ama Claude calisirken (tool_running) olculdu; bosta olcum yapilmadi. Spider-Man eski kareleri degismedi."
     },
     {
       "id": "TUR2-08",
@@ -176,7 +176,7 @@
       "priority": 21,
       "done_when": "Spider-Man dahil her karakterde en az 3 farklı uzağa fırlatma efekti var; hedef ekranın uzak noktalarına ulaşıyor, tıklamaları engellemiyor ve en geç 6 saniyede siliniyor; kullanıcı beğendiğini söyledi",
       "status": "in_progress",
-      "evidence": "2026-12-29 (251ff0b ve oncesi): Spider-Man dahil 7 karakterde 3+ uzaga atis efekti, canlida ekranin uzak noktalari/koseye ulasti. Kullanici onayi bekleniyor."
+      "evidence": "2026-12-29: 7 karakterde 4-6 uzaga atis efekti; her efekt cek.sh ile en az bir kez canlida yakalandi. Sure: birakma+ucus+sure en fazla ~5.8 sn (Spider-Man kose agi 4.4 sn'ye indirildi). Bosta poz oynatma denenmedi: Claude calisirken poz oynamiyor, karakter yalniz hedefe donuyor. Kullanici onayi bekleniyor."
     }
   ]
 }
