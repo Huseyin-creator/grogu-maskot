@@ -8,7 +8,7 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 - Verified: commit mesajlarına göre `overlay/install.sh` ile derlendi, çalıştı ve davranışı kullanıcı elle denedi.
 - Not verified: `claude-code-mascot-statusline` testleri ve `mascot-studio` derlemesi çalıştırılmadı.
 - Yedi Marvel karakteri çalışıyor ve kurulu (`karakterler/`, `overlay/karakterler.swift`). 2. tur (`docs/briefs/marvel-tur2.md`) kodda bitti (2026-12-29): 6 karakter yeniden çizildi, her karakterde karaktere özel sahneler, 3-6 uzağa atış efekti (Spider-Man dahil, çizimi değişmedi) ve çok söz var. Kullanıcının canlı onayı bekleniyor.
-- Karakter modülleri: `karakterler/s_<id>.py` (durumlar, yardimcilar, bilgi). Efekt modeli: poz + mermi/iz + efekt kareleri (`EfektBilgi`, `overlay/karakterler.swift`). Deneme: `overlay/deneme/cek.sh gonder efekt:<n> | goster:<durum> | boy:<Küçük|Orta|Büyük> | karakter:<id>`.
+- Karakter modülleri: `karakterler/s_<id>.py` (durumlar, yardimcilar, bilgi). Efekt modeli: poz + mermi/iz + efekt kareleri (`EfektBilgi`, `overlay/karakterler.swift`). Efekt seviyesi (pati menüsü): Kapalı/Az/Normal/Çok/Çılgın; efekt, gag, yürüyüş ve sallanma sıklığını ölçekler, Çılgın'da efektler art arda gelir. Deneme: `overlay/deneme/cek.sh gonder seviye:<ad> | efekt:<n> | goster:<durum> | boy:<Küçük|Orta|Büyük> | karakter:<id>`.
 
 ## Constraints (rules the user set)
 - "Ama bu kalitede hatta daha iyi olmalı kesinlikle." (kapsam: yeni Marvel karakterleri, ölçü mevcut Grogu) (added 2026-12-29, Opus 5.6)

@@ -311,10 +311,20 @@ extension Controller {
 
     // MARK: Ekran efektleri
 
-    @objc func efektleriAcKapat() {
-        efektlerAcik.toggle()
+    @objc func efektSeviyeSec(_ sender: NSMenuItem) { efektSeviyeAyarla(sender.tag) }
+
+    func efektSeviyeAyarla(_ i: Int) {
+        efektSeviye = min(max(i, 0), 4)
+        UserDefaults.standard.set(efektSeviye, forKey: "efektSeviye")
         UserDefaults.standard.set(efektlerAcik, forKey: "efektler")
-        if !efektlerAcik { efektleriKaldir() }
+        if !efektlerAcik { efektleriKaldir(); return }
+        // Yeni seviye hemen hissedilsin: bekleyen süreleri yeni çarpana göre kısalt.
+        let now = Date()
+        sonrakiEfekt = min(sonrakiEfekt, now.addingTimeInterval(.random(in: 4...12) * sıklık * 3))
+        nextGagAt = min(nextGagAt, now.addingTimeInterval(.random(in: 60...180) * sıklık))
+        nextWalkAt = min(nextWalkAt, now.addingTimeInterval(.random(in: 10...30) * max(sıklık, 0.4)))
+        sonrakiSohbet = min(sonrakiSohbet, now.addingTimeInterval(.random(in: 150...360) * max(sıklık, 0.3)))
+        log("efekt seviyesi: \(efektSeviyeleri[efektSeviye])")
     }
 
     @objc func efektSimdi() { efektOynat() }
@@ -323,7 +333,7 @@ extension Controller {
     func efektZamaniMi(_ now: Date) {
         guard karakter != nil, !paused, !hidden else { return }
         if now >= sonrakiSohbet {
-            sonrakiSohbet = now.addingTimeInterval(.random(in: 150...360))
+            sonrakiSohbet = now.addingTimeInterval(.random(in: 150...360) * max(sıklık, 0.3))
             if claudeState == "idle", current?.kind == .idle, current?.name != "asleep", let r = replik("bosta") { say(r, for: 3) }
         }
         guard efektlerAcik, !reduceMotion, now >= sonrakiEfekt else { return }
@@ -352,7 +362,14 @@ extension Controller {
 
     func efektOynat(sira: Int? = nil) {
         guard let k = karakter, !paused, !hidden, window.contentView?.layer != nil else { return }
-        sonrakiEfekt = Date().addingTimeInterval(.random(in: 60...160))
+        sonrakiEfekt = Date().addingTimeInterval(.random(in: 60...160) * sıklık)
+        // Çılgın: yarı yarıya ikinci, bazen üçüncü efekt art arda (ekranda en çok 12 katman).
+        if sira == nil, efektSeviye >= 4, efektler.count < 12, Double.random(in: 0...1) < 0.5 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + .random(in: 0.7...1.4)) { [weak self] in
+                guard let self, self.efektSeviye >= 4, self.efektler.count < 12 else { return }
+                self.efektOynat(sira: (k.efektler?.indices.randomElement()))
+            }
+        }
         let liste = k.efektler ?? [EfektBilgi(ad: "efekt", mermi: nil, iz: nil, hedef: "yakin", hiz: nil, boy: nil, mermiBoy: nil, yonlu: nil, yay: nil,
                                               poz: "tool_running", birakma: 0.1, el: nil, sure: nil, replik: nil)]
         guard !liste.isEmpty else { return }
@@ -406,6 +423,7 @@ extension Controller {
             guard let self, self.karakter?.id == id, !self.paused, !self.hidden else { return }
             self.firlat(e, k, from: el, to: hedef, boy: boy, aynala: aynala)
         }
+        efektSayaci += 1
         log(String(format: "efekt: %@ %@ (%.0f,%.0f)", k.id, e.ad ?? e.mermi ?? "iz", hedef.x, hedef.y))
     }
 
@@ -732,7 +750,7 @@ extension Controller {
             try? png.write(to: tmp.appendingPathComponent("grogu-resim.png"))
         }
         let katman = root.sublayers?.count ?? 0
-        let durum = "karakter=\(karakter?.id ?? "grogu") yardimci=\(yardimcilar.count) efekt=\(efektler.count) katman=\(katman) claude=\(claudeState) oynayan=\(current?.name ?? "-") yuzey=\(surface.id) fareGecer=\(window.ignoresMouseEvents)"
+        let durum = "karakter=\(karakter?.id ?? "grogu") yardimci=\(yardimcilar.count) efekt=\(efektler.count) toplamEfekt=\(efektSayaci) seviye=\(efektSeviye) katman=\(katman) claude=\(claudeState) oynayan=\(current?.name ?? "-") yuzey=\(surface.id) fareGecer=\(window.ignoresMouseEvents)"
         try? durum.write(to: tmp.appendingPathComponent("grogu-durum.txt"), atomically: true, encoding: .utf8)
     }
 
@@ -747,6 +765,7 @@ extension Controller {
             return true
         }
         if ad.hasPrefix("karakter:") { karakterDegistir(String(ad.dropFirst(9))); return true }
+        if ad.hasPrefix("seviye:"), let i = efektSeviyeleri.firstIndex(of: String(ad.dropFirst(7))) { efektSeviyeAyarla(i); return true }
         if ad.hasPrefix("boy:"), let i = sizes.firstIndex(where: { $0.title == String(ad.dropFirst(4)) }) {
             let m = NSMenuItem(); m.tag = i; chooseSize(m); return true
         }

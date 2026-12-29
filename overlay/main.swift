@@ -279,8 +279,14 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var efektKareleri: [String: Animation] = [:]
     var sonReplik: [String: String] = [:]
     var sonrakiSohbet = Date().addingTimeInterval(.random(in: 120...240))
+    var efektSayaci = 0   // deneme: kac efekt oynadi
     var sonrakiEfekt = Date().addingTimeInterval(.random(in: 20...60))
-    var efektlerAcik = UserDefaults.standard.object(forKey: "efektler") as? Bool ?? true
+    /// Efekt seviyesi: 0 Kapalı, 1 Az, 2 Normal, 3 Çok, 4 Çılgın. Eski açık/kapalı ayarından türetilir.
+    var efektSeviye = UserDefaults.standard.object(forKey: "efektSeviye") as? Int ?? ((UserDefaults.standard.object(forKey: "efektler") as? Bool ?? true) ? 2 : 0)
+    let efektSeviyeleri = ["Kapalı", "Az", "Normal", "Çok", "Çılgın"]
+    var efektlerAcik: Bool { efektSeviye > 0 }
+    /// Bekleme sürelerinin çarpanı: Normal 1 (eski davranış), Çılgın en sık.
+    var sıklık: Double { [1, 2.0, 1.0, 0.35, 0.12][min(max(efektSeviye, 0), 4)] }
     let reader = StateReader()
 
     let sizes: [(title: String, points: CGFloat)] = [("Küçük", 80), ("Orta", 110), ("Büyük", 150)]
@@ -553,8 +559,15 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         talk.state = bubblesOn ? .on : .off
         menu.addItem(talk)
         if karakter != nil {
-            let efekt = item("Ekran efektleri", #selector(efektleriAcKapat))
-            efekt.state = efektlerAcik ? .on : .off
+            let seviye = NSMenu()
+            for (i, ad) in efektSeviyeleri.enumerated() {
+                let s = item(ad, #selector(efektSeviyeSec(_:)))
+                s.tag = i
+                s.state = i == efektSeviye ? .on : .off
+                seviye.addItem(s)
+            }
+            let efekt = NSMenuItem(title: "Efekt seviyesi: \(efektSeviyeleri[efektSeviye])", action: nil, keyEquivalent: "")
+            efekt.submenu = seviye
             menu.addItem(efekt)
             let simdi = item("Efekti şimdi göster", #selector(efektSimdi))
             simdi.isEnabled = !paused && !hidden
@@ -795,8 +808,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func scheduleIdleTimers(_ now: Date) {
-        nextWalkAt = now.addingTimeInterval(.random(in: 10...30))
-        nextGagAt = now.addingTimeInterval(.random(in: 60...180))
+        nextWalkAt = now.addingTimeInterval(.random(in: 10...30) * max(sıklık, 0.4))
+        nextGagAt = now.addingTimeInterval(.random(in: 60...180) * sıklık)
     }
 
     func updateDisplay(_ now: Date) {
@@ -819,7 +832,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
             } else {
                 switch c.kind {
-                case .walk, .move: nextWalkAt = now.addingTimeInterval(.random(in: 8...25))
+                case .walk, .move: nextWalkAt = now.addingTimeInterval(.random(in: 8...25) * max(sıklık, 0.4))
                 case .claude: completedOneShot = (c.name, c.since)
                 default: break
                 }
@@ -841,12 +854,12 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         if !reduceMotion, now >= nextWalkAt, core["walking"] != nil, !loadingExtra {
-            if roamOn, Double.random(in: 0...1) < 0.45, startJump(now) { return }
+            if roamOn, Double.random(in: 0...1) < [0.45, 0.3, 0.45, 0.7, 0.85][efektSeviye], startJump(now) { return }
             startWalk(now)
             return
         }
         if now >= nextGagAt {
-            nextGagAt = now.addingTimeInterval(.random(in: 60...180))
+            nextGagAt = now.addingTimeInterval(.random(in: 60...180) * sıklık)
             startGag()
         }
         if current?.kind != .extra { play(lookName ?? "idle", kind: .idle) }
