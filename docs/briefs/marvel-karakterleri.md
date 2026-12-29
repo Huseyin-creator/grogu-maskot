@@ -62,3 +62,4 @@ Kareler Grogu ile yan yana incelenir. Bozuk piksel, kayan ayak ya da titreyen ka
 
 ## 10. Log
 - 2026-12-29 drafted, kullanıcı onayladı
+- 2026-12-29 Tek başına karar: çizim için ortak eklemli iskelet (`karakterler/pikselkit.py`), aynı kalıp diğer karakterlerde kullanılacak
