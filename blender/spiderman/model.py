@@ -1,5 +1,6 @@
 # Spider-Man (Tom Holland, Far From Home kostumu) Blender denemesi.
-# Govde: Blender'in CC0 "Human Base Meshes" paketindeki stilize erkek govdesi.
+# Govde: Blender'in CC0 "Human Base Meshes" paketindeki stilize erkek govdesi:
+#   https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip
 # Kostum: dinlenme pozundaki koordinatlardan numpy ile hesaplanip kose rengi (color attribute) olarak yazilir,
 # boylece kemikler govdeyi bukunce desen kaymaz.
 #
@@ -127,7 +128,7 @@ bos = [vg.name for vg in o.vertex_groups if say.get(vg.index, 0) == 0]
 print('BOS_GRUP', bos)
 for m in o.modifiers:
     if m.type == 'ARMATURE':
-        m.use_deform_preserve_volume = True
+        m.use_deform_preserve_volume = False   # acikken omuzlar sisiyordu
 # yogun ag: once agirliklar kaba agda hesaplanir, sonra yumusatma uygulanir (agirliklar da yumusar)
 uygula_yumusatma(o)
 me = o.data; me.shade_smooth()
@@ -155,7 +156,7 @@ HC = np.array([0.0, float(y[hm].mean()), (CENE + TEPE) / 2])
 print('KAFA', round(CENE, 3), round(TEPE, 3), round(YUZ_Y, 3), HC.round(3))
 col = np.tile(SIYAH, (n, 1))
 isik = np.zeros(n)
-LW = 0.0105                                 # ag cizgisi kalinligi (m); son izgarada ~1 piksel
+LW = 0.017                                  # ag cizgisi kalinligi (m); son izgarada ~1.1 piksel
 
 kirmizi = np.isin(base, ['head', 'neck', 'hand', 'foot'])
 govde = np.isin(base, ['chest', 'spine', 'shoulder'])
@@ -163,7 +164,7 @@ govde = np.isin(base, ['chest', 'spine', 'shoulder'])
 yari = np.interp(z, [0.95, 1.10, 1.30, 1.44], [0.035, 0.07, 0.15, 0.24])
 kirmizi |= govde & (ax < yari)
 kirmizi |= (base == 'shin') & (z < 0.43)       # dizden asagi bot
-kirmizi |= np.isin(base, ['hips', 'spine']) & (z > 0.905) & (z < 0.935)   # bel bandi
+kirmizi |= ~np.isin(base, ['upper_arm', 'forearm', 'hand']) & (z > 0.90) & (z < 0.94) & (ax < 0.22)   # bel bandi
 col[kirmizi] = KIR
 
 def cizgi(v, adim, lw):          # v: uzunluk birimi; adim araliklarla ince cizgi
@@ -174,12 +175,12 @@ ag = np.zeros(n, bool)
 d = P - HC; r = np.linalg.norm(d, axis=1) + 1e-9
 th = np.arccos(np.clip(-d[:, 1] / r, -1, 1)); ph = np.arctan2(d[:, 2], d[:, 0])
 mh = np.isin(base, ['head', 'neck'])
-ag |= mh & (cizgi(th * r, 0.052, LW) | (cizgi(ph * 14 / (2 * np.pi), 1, LW * 14 / (2 * np.pi) / np.maximum(r * np.sin(th), 1e-3))))
+ag |= mh & (cizgi(th * r, 0.07, LW) | (cizgi(ph * 10 / (2 * np.pi), 1, LW * 10 / (2 * np.pi) / np.maximum(r * np.sin(th), 1e-3))))
 # gogus agi: orumcekten disari isinsal + halkalar
 gc = np.array([0.0, 0.0, 1.27])
 dx, dz = x - gc[0], z - gc[2]; r2 = np.hypot(dx, dz) + 1e-9; p2 = np.arctan2(dz, dx)
 mg = kirmizi & govde
-ag |= mg & (cizgi(r2, 0.055, LW) | cizgi(p2 * 16 / (2 * np.pi), 1, LW * 16 / (2 * np.pi) / r2))
+ag |= mg & (cizgi(r2, 0.07, LW) | cizgi(p2 * 12 / (2 * np.pi), 1, LW * 12 / (2 * np.pi) / r2))
 # eldiven ve bot: uzuv boyunca cizgiler + halkalar
 for k in names:
     b = k.split('.')[0]
@@ -191,7 +192,7 @@ for k in names:
     q = P[m] - a; q -= np.outer(q @ ax_, ax_)
     u = np.cross(ax_, [0, -1, 0]) if abs(ax_[1]) < 0.9 else np.array([1.0, 0, 0]); u /= np.linalg.norm(u); v = np.cross(ax_, u)
     ang = np.arctan2(q @ v, q @ u); rr = np.linalg.norm(q, axis=1) + 1e-9
-    ag[np.where(m)[0]] |= cizgi(t * L, 0.05, LW) | cizgi(ang * 8 / (2 * np.pi), 1, LW * 8 / (2 * np.pi) / rr)
+    ag[np.where(m)[0]] |= cizgi(t * L, 0.065, LW) | cizgi(ang * 6 / (2 * np.pi), 1, LW * 6 / (2 * np.pi) / rr)
 col[ag & kirmizi] = AG
 
 # gozler: kalin siyah cerceveli buyuk beyaz damla
@@ -199,15 +200,15 @@ on = (y < -0.02) & (base == 'head')
 zg = CENE + 0.50 * (TEPE - CENE)
 GW = 0.30 * (TEPE - CENE)   # goz genisligi olcegi
 for sg in (1, -1):
-    ex, ez = (x - sg * 0.50 * GW) * sg, z - zg
+    ex, ez = (x - sg * 0.68 * GW) * sg, z - zg
     a = math.radians(-22)
     u, v = ex * math.cos(a) - ez * math.sin(a), ex * math.sin(a) + ez * math.cos(a)
-    e = (np.abs(u / (0.50 * GW)) ** 2.2 + np.abs((v + 0.10 * GW * (u / (0.5 * GW))) / (0.31 * GW)) ** 2.2)   # damla
+    e = (np.abs(u / (0.42 * GW)) ** 2.2 + np.abs((v + 0.09 * GW * (u / (0.42 * GW))) / (0.36 * GW)) ** 2.2)   # damla
     ic = on & (e < 1.0)
-    cer = on & (e < 1.95) & ~ic
+    cer = on & (e < 2.3) & ~ic
     col[cer] = KOYU; col[ic] = BEYAZ; isik[ic] = 1.0
 # gogus orumcegi: gumus kenarli, uzun bacakli
-oc = np.array([0.0, 1.27]); OS = 0.72
+oc = np.array([0.0, 1.27]); OS = 0.9
 front = (y < 0) & govde
 qx, qz = x / OS, (z - oc[1]) / OS
 govde_o = (qx / 0.018) ** 2 + (qz / 0.040) ** 2 < 1
@@ -220,9 +221,9 @@ for (sx, sz, ex2, ez2, ex3, ez3) in ((0.012, 0.025, 0.05, 0.065, 0.06, 0.12), (0
             A = np.array([a1[0], a1[1]]); B = np.array([a2[0], a2[1]])
             Q = np.stack([qx, qz], 1); AB = B - A
             t = np.clip(((Q - A) @ AB) / (AB @ AB), 0, 1); dd = np.linalg.norm(Q - (A + t[:, None] * AB), axis=1)
-            bacak |= dd < 0.0062; bacak_k |= dd < 0.0095
+            bacak |= dd < 0.0105
 oru = front & (govde_o | kafa_o | bacak)
-kenar = front & ~oru & (bacak_k | ((qx / 0.023) ** 2 + (qz / 0.045) ** 2 < 1) | ((qx / 0.018) ** 2 + ((qz - 0.05) / 0.019) ** 2 < 1))
+kenar = front & ~oru & (((qx / 0.023) ** 2 + (qz / 0.045) ** 2 < 1) | ((qx / 0.018) ** 2 + ((qz - 0.05) / 0.019) ** 2 < 1))
 col[kenar] = GUMUS; col[oru] = KOYU
 
 ca = me.color_attributes.new('renk', 'FLOAT_COLOR', 'POINT')
@@ -236,7 +237,7 @@ ai = nt.nodes.new('ShaderNodeAttribute'); ai.attribute_name = 'isik'
 nt.links.new(an.outputs['Color'], bs.inputs['Base Color'])
 nt.links.new(an.outputs['Color'], bs.inputs['Emission Color'])
 nt.links.new(ai.outputs['Fac'], bs.inputs['Emission Strength'])
-bs.inputs['Roughness'].default_value = 0.42
+bs.inputs['Roughness'].default_value = 0.7
 me.materials.append(mat)
 
 # ---------------------------------------------------------------- poz araci
@@ -289,10 +290,11 @@ POZ = {
                   spine=(-0.08, 0, 1), chest=(-0.1, 0.02, 1), head=(-0.25, -0.1, 1)), None, 28),
     # sallanma: sol kol yukarida ipi tutuyor, dizler kirik
     'sallan': (dict(**kollar((0.25, 0.05, 1), (0.1, 0, 1), (-0.6, -0.5, -0.3), (-0.2, -0.9, 0.3)),
-                    **bacaklar((0.12, -0.85, -0.4), (0.05, 0.5, -1), (-0.05, -0.5, -0.85), (0, 0.85, -0.6)),
+                    **bacaklar((0.45, -0.7, -0.45), (0.2, 0.5, -1), (-0.25, -0.45, -0.85), (-0.15, 0.8, -0.6)),
+                    **{'shoulder.L': (0.75, 0, 0.6)},
                     spine=(0.05, -0.1, 1), chest=(0.08, -0.05, 1), head=(0, -0.35, 1)), None, 28),
     # bas asagi ipte sarkma: bacaklar yukari, kollar asagi sarkiyor
-    'sarkma': (dict(**kollar((0.55, -0.35, -1), (0.3, -0.3, -1), (-0.6, -0.3, -1), (-0.35, -0.35, -1)),
+    'sarkma': (dict(**kollar((-0.6, -0.2, -0.8), (-0.2, -0.3, -1), (0.6, -0.2, -0.8), (0.25, -0.35, -1)),  # ters donunce .L dunyada -x
                     **bacaklar((0.03, 0.05, 1), (0.0, 0.15, 1), (-0.03, -0.1, 1), (-0.02, 0.25, 0.95), (0.05, -1, 0.2), (-0.05, -1, 0.2)),
                     spine=(0, 0, -1), chest=(0, 0, -1), neck=(0, -0.1, -1), head=(0, -0.2, -1)), 'ters', 15),
     # klasik comelme: dizler acik, bir el yerde
@@ -314,7 +316,7 @@ def gunes(ad, rx, rz, e, renk=(1, 1, 1)):
     ob = bpy.data.objects.new(ad, l); sc.collection.objects.link(ob)
     ob.rotation_euler = (math.radians(rx), 0, math.radians(rz)); return ob
 gunes('ana', 52, -35, 3.6)
-gunes('arka', -60, 160, 4.5, (0.75, 0.85, 1.0))     # kenar isigi: siyah kollar okunsun
+gunes('arka', -60, 160, 3.0, (0.75, 0.85, 1.0))     # kenar isigi: siyah kollar okunsun
 gunes('dolgu', 75, 60, 0.8, (1.0, 0.85, 0.8))
 
 GX, GY, SS = 240, 220, 6                 # izgara ve ust ornekleme

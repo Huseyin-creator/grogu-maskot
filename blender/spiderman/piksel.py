@@ -14,7 +14,7 @@ def hx(h):
 # Holland kostumunun piksel paleti (karakterler/kadro.py OrumcekHolland ile ayni rampalar)
 PALET = [hx(c) for c in ['#52080E', '#92101E', '#CE1A28', '#EE3036', '#FF7468',
                          '#050508', '#0C0C12', '#17171F', '#25252F', '#3A3A46',
-                         '#0C080C', '#FFFFFF', '#C3D2EC', '#C8CED8', '#6E7480']]
+                         '#0C080C', '#FFFFFF', '#C3D2EC', '#C8CED8']]
 KONTUR = hx('#16080E')
 
 def en_yakin(c):
