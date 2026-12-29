@@ -110,6 +110,25 @@ class Karakter:
     ayak_boy = 2.8
     pelerin = None
     bas_ustu = 35  # ayaktayken basin en ust noktasi (y birimi); balon bunun ustune gelir
+    # Oranlar (varsayilanlar Spider-Man ile ayni; degisirse onun kareleri de degisir)
+    bacak = (8.8, 8.8)      # uyluk, baldir boyu
+    kol = 8.6               # ust kol = on kol (kol_ek eklenir)
+    omuz_y = -11.8          # omuz eklemi, kalcaya gore
+    kafa_y = -27.5          # kafa merkezi, kalcaya gore
+    kalca_x = 3.6
+    uzuv = (3.7, 3.0, 2.4, 3.0, 2.4, 2.1, 2.7)  # uyluk, diz, bilek, omuz, dirsek, bilek, el yaricapi
+    govde_boy = 1.0         # govde dikey olcegi (cizim fonksiyonlari eski koordinatta kalir)
+    pelerin_ust, pelerin_alt = -13.5, 16
+
+    def el_hedef(self, h, yn):
+        """Sahnelerdeki el hedefleri varsayilan oranla yazilir; burada karakterin oranina tasinir."""
+        if self.omuz_y == -11.8 and self.kafa_y == -27.5 and self.kol == 8.6:
+            return h
+        s0 = (self.omuz - 0.6) * yn
+        a = (self.kol + self.kol_ek) / (8.6 + self.kol_ek)
+        u = s0 + (h[0] - s0) * a
+        v = self.omuz_y + (h[1] + 11.8) * ((self.omuz_y - self.kafa_y) / 15.7 if h[1] < -11.8 else a)
+        return (u, v)
 
     def arka(self, t, g, e, p):
         if self.pelerin:
@@ -120,8 +139,8 @@ class Karakter:
 
     def pelerin_ciz(self, t, g, p):
         rz, kalk, gen = p.get('ruzgar', 0), p.get('kalk', 0), p.get('pelerin_gen', 13)
-        so, sa = g.dunya(-8.5, -13.5), g.dunya(8.5, -13.5)
-        orta = g.dunya(0, 16)
+        so, sa = g.dunya(-8.5, self.pelerin_ust), g.dunya(8.5, self.pelerin_ust)
+        orta = g.dunya(0, self.pelerin_alt)
         ax, ay = orta[0] + rz, orta[1] - kalk
         n = 8
         alt = []
@@ -140,11 +159,17 @@ class Karakter:
         t.parca(out, self.kontur)
 
     def govde(self, t, g, p):
+        gb = self.govde_boy
+
         def f(u, v):
+            v /= gb
             if not -14.5 < v < 2.5 or abs(u) > govde_sekli(v, self.omuz, self.bel):
                 return None
             return self.govde_boya(u, v, g.isik(u / self.omuz, (v + 6) / 11))
-        t.parca(alan(t, g, 18, f), self.kontur)
+        t.parca(alan(t, g, 18 * gb, f), self.kontur)
+
+    def el_ust(self, t, h, dx, dy, tur, ad, p):
+        """Elin ustune cizilen ayrinti (eldiven, hancer, ...)."""
 
     def ayak_ciz(self, t, a, yon, g):
         uc = (a[0] + g.c * yon * self.ayak_boy, a[1] + g.s * yon * self.ayak_boy)
@@ -298,53 +323,150 @@ class Doom(Karakter):
 
 
 class Strange(Karakter):
+    """Doctor Strange (film kostumu): uzun dar yuz, cikik elmacik, kir sakaklar, biyik + keci sakal,
+    lacivert tunik, kat kat kahve kemer, Agamotto Gozu, yuksek yakali kirmizi pelerin."""
     ad, id = 'Doctor Strange', 'strange'
-    ust_kol = baldir = K_LACI
-    alt_kol, el, kaval, ayak = K_LACI, K_TEN, K_KAHVE, K_KAHVE
-    kol_halka = (2.6, '#0E1836', False)
-    pelerin, kontur = K_AL, '#160E22'
+    LACI = ['#0C1530', '#16244A', '#22376A', '#33508E', '#5677B4']
+    TUNIK = ['#101A36', '#1B2B52', '#2A4074', '#3C5A96', '#6283BE']
+    PEL = ['#4A0812', '#7C1020', '#AE1E2A', '#D2363A', '#F06A5A']
+    TEN = ['#7E4636', '#A8664C', '#CC8A68', '#E6AE8A', '#F8D2B2']
+    SAC = ['#0E0A0C', '#1A1214', '#2A1E1E', '#3E2E2A', '#5A463E']
+    GRI = ['#5E5E66', '#85868E', '#AAACB2', '#CDD0D4', '#F0F2F4']
+    KAHVE = ['#24120C', '#3E2214', '#5C3620', '#7E4E2E', '#A87048']
+    ust_kol = baldir = TUNIK
+    alt_kol, el, kaval, ayak = LACI, TEN, KAHVE, KAHVE
+    kol_halka = (2.2, '#0A1022', False)
+    pelerin, kontur = PEL, '#140A16'
+    bacak = (10.6, 10.4)
+    kol = 9.6
+    omuz, bel = 8.6, 5.6
+    omuz_y, kafa_y, govde_boy = -14.2, -31.5, 1.2
+    pelerin_ust, pelerin_alt = -16.0, 18.5
+    uzuv = (3.3, 2.6, 2.1, 2.6, 2.1, 1.8, 2.2)
+    bas_ustu = 30
 
     def arka(self, t, g, e, p):
+        if p.get('pelerinsiz'):
+            return
         self.pelerin_ciz(t, g, p)
+        # Yuksek, sert yaka: omuzlardan kafanin yanlarina, ust ucu disa kivrik
         for s in (-1, 1):
-            q = [(3 * s, -11), (9.5 * s, -10), (17.6 * s, -25.5), (15.2 * s, -29), (10 * s, -22)]
-            poli(t, g, q, K_AL, self.kontur)
-            cizgi_l(t, g, q[1], q[2], '#F6C545')
+            q = [(2.5 * s, -14.5), (8.6 * s, -14.2), (14.2 * s, -27), (13.6 * s, -33.5), (11.4 * s, -36.6), (9.2 * s, -29), (6.4 * s, -20)]
+            poli(t, g, q, self.PEL, self.kontur)
+            cizgi_l(t, g, q[1], q[2], '#E8B848'); cizgi_l(t, g, q[2], q[3], '#E8B848')
+            cizgi_l(t, g, (12.4 * s, -28), (10.6 * s, -33.4), '#7C1020')
 
     def kafa(self, t, e, goz, bakis, p):
-        for s in (-1, 1):
-            daire(t, e.dunya(12.4 * s, 1.6), 2.0, K_TEN, self.kontur)
-        kabuk(t, e, K_TEN, self.kontur, g=12.4, inc=0.62)
-        sac = ['#120C18', '#1E1622', '#30242E', '#4A3A40', '#6E5A58']
-        gri = ['#6C707C', '#969BA5', '#C6CCD4', '#E6EAEE', '#FFFFFF']
+        T, bx, by = self.TEN, bakis[0] * 0.55, bakis[1] * 0.4
 
-        def f(u, v):
-            if abs(u) > yumurta(v, 13.4, 16.4, 14) or v > 3:
-                return None
-            sinir = -7.2 - 1.8 * math.sin(u * 0.42 + 0.7) + (0 if abs(u) < 10 else 9.5)
-            if v < sinir:
-                i = e.isik(u / 13, v / 16)
-                return ton(gri, i + 0.2) if abs(u) > 10.6 and v > -5.5 else sac[0] if abs((u + v * 0.35) % 3.4) < 0.4 else ton(sac, i)
-        t.parca(alan(t, e, 17, f))
-        insan_goz(t, e, goz, bakis, '#3FA0C8', '#2A1C20')
-        cizgi_l(t, e, (0.6, 3), (1.1, 5), '#C07A5C'); cizgi_l(t, e, (-0.6, 5.4), (1.1, 5.4), '#8E4A44')
-        biyik = '#2A1C22'
+        def gen(v):  # yuz yarim genisligi: genis alin, cikik elmacik, sivri cene
+            if v < -10.5:
+                return 0
+            if v < -6:
+                return 7.6 * math.sqrt(max(0, 1 - ((v + 6) / 4.6) ** 2)) + 0.0
+            if v < 2.2:
+                return 7.6 + 0.35 * (v + 6) / 8.2
+            if v < 11.6:
+                q = (v - 2.2) / 9.4
+                return 7.95 - 5.1 * q ** 1.25
+            return 0
+        # kulaklar
         for s in (-1, 1):
-            poli(t, e, [(0.2 * s, 6.6), (3.8 * s, 7.4), (4.6 * s, 9.6), (3.4 * s, 9), (0.2 * s, 8)], biyik)
-            cizgi_l(t, e, (4.2 * s, 9), (3.2 * s, 11.6), biyik)
-        cizgi_l(t, e, (-1.8, 9.2), (1.8, 9.2 - (0.5 if goz == 'mutlu' else 0)), '#A0504A')
-        poli(t, e, [(-3, 11), (3, 11), (1.4, 14.2), (-1.4, 14.2)], biyik)
+            kapsul(t, e.dunya(7.9 * s, -0.6), e.dunya(8.3 * s, 2.6), 1.5, 1.2, T, self.kontur)
+            t.koy(*e.dunya(8.2 * s, 0.8), T[1])
+
+        def yuz(u, v):
+            a = abs(u)
+            if a > gen(v):
+                return None
+            i = e.isik(u / 8.2, (v - 1) / 11)
+            if 4.6 < a < 7.2 and 2.4 < v < 6.6 and (a - 4.6) * 0.5 + (v - 2.4) * 0.3 > 0.5:  # elmacik alti golge
+                i -= 0.55
+            if a > 6.4 and v > 0:
+                i -= 0.25
+            return ton(T, i)
+        t.parca(alan(t, e, 13, yuz), self.kontur)
+        # sac: yukari-geri taranmis hacimli tepe, sakaklarda kir
+        def sac(u, v):
+            a = abs(u)
+            ust = -13.8 + 1.6 * (a / 8.4) ** 2 + 0.9 * math.sin(u * 0.9 + 1)
+            if v < ust or a > 8.6:
+                return None
+            alt = -6.4 + 1.3 * math.cos(u * 0.55) if a < 6.3 else 1.4 - (a - 6.3) * 0.2
+            if v > alt or (a > 6.3 and a < 7.6 - (v + 6) * 0.08 and v > -5.2):
+                return None
+            i = e.isik(u / 8.6, (v + 9) / 6)
+            if a > 5.6 and v > -8.2:
+                return ton(self.GRI, i + 0.1) if (a * 1.3 + v * 0.6) % 1.6 > 0.45 else self.GRI[1]
+            if (u * 0.5 - v * 0.9 + 0.4 * math.sin(u)) % 3.2 < 0.45 and v > -12:
+                return self.SAC[1]
+            return ton(self.SAC, i + 0.35)
+        t.parca(alan(t, e, 15, sac))
+        # kaslar: kalin, disa dogru yukselen
+        kas = {'kisik': 0.7, 'uzgun': -0.9, 'genis': -0.5, 'kapali': 0.2}.get(goz, 0.25)
+        for s in (-1, 1):
+            cizgi_l(t, e, (1.2 * s, -2.7 + kas * 0.5), (5.8 * s, -3.6 - kas), self.SAC[1], 2)
+        # gozler: dar, acik mavi-yesil
+        acik = {'acik': 1.05, 'genis': 1.55, 'kisik': 0.55, 'uzgun': 0.85}.get(goz, 0)
+        for s in (-1, 1):
+            m = (3.5 * s, -0.6)
+            if goz in ('kapali', 'mutlu'):
+                cizgi_l(t, e, (m[0] - 1.5, m[1] + (0.3 if goz == 'mutlu' else 0)), (m[0] + 1.5, m[1] + (0.3 if goz == 'mutlu' else 0)), '#3A1E1A')
+                if goz == 'mutlu':
+                    t.koy(*e.dunya(m[0] - 1.7, m[1] + 0.8), '#3A1E1A'); t.koy(*e.dunya(m[0] + 1.6, m[1] + 0.8), '#3A1E1A')
+                continue
+
+            def g(u, v, m=m):
+                du, dv = u - m[0], v - m[1]
+                if abs(du) > 2.1:
+                    return None
+                h = acik * math.sqrt(max(0, 1 - (du / 2.1) ** 2))
+                if -h <= dv <= h * 0.8:
+                    iu, iv = du - bx, dv - by
+                    if iu * iu + iv * iv < 0.85:
+                        return '#0E0A10' if iu * iu + iv * iv < 0.22 else '#6FB8C8' if iv > -0.1 else '#4A8EA4'
+                    return '#F2ECE6'
+                if -h - 0.6 <= dv < -h:
+                    return '#2A1414'
+            t.parca(alan(t, e, 9, g))
+        # burun: uzun, ince; golge tarafi
+        cizgi_l(t, e, (0.6, -0.6), (0.9, 3.6), T[1]); cizgi_l(t, e, (-0.5, 4.2), (1.2, 4.2), T[0])
+        t.koy(*e.dunya(-1.0, 4.0), T[1])
+        # biyik + keci sakal (koyu, arasi kir)
+        S = '#2A1C1A'
+        poli(t, e, [(-0.2, 5.6), (-3.4, 6.2), (-4.2, 8.2), (-3.4, 7.8), (-0.4, 6.8), (0.4, 6.8), (3.4, 7.8), (4.2, 8.2), (3.4, 6.2), (0.2, 5.6)], S)
+        for s in (-1, 1):
+            cizgi_l(t, e, (3.9 * s, 8.0), (2.4 * s, 10.8), S, 2)
+        agz = 8.0 + (0.0 if goz != 'mutlu' else -0.2)
+        cizgi_l(t, e, (-1.6, agz), (1.6, agz - (0.5 if goz == 'mutlu' else 0)), '#7A3A34')
+        poli(t, e, [(-2.2, 9.4), (2.2, 9.4), (1.6, 12.6), (0, 13.6), (-1.6, 12.6)], [S, S, '#3E2C28', '#5A4840', '#5A4840'])
+        t.koy(*e.dunya(0.6, 11.4), '#6E625C'); t.koy(*e.dunya(-0.8, 12.2), '#6E625C')
+
+    def el_ust(self, t, h, dx, dy, tur, ad, p):
+        pass
 
     def govde_boya(self, u, v, i):
         a = abs(u)
-        r = math.hypot(u, v + 8.2)
-        if r < 2.7:
-            return '#E6FFE0' if r < 0.8 else '#58E070' if r < 1.6 else K_ALTIN[3] if u + v + 8 < 0 else K_ALTIN[1]
-        if -4.2 < v < -1:
-            return '#2E1712' if abs((v + 4.2) % 1.6) < 0.45 else ton(K_KAHVE, i)
-        if v < -8 and abs(a - (-v - 8) * 0.9 - 2.4) < 0.5:
-            return K_ALTIN[2]
-        return K_LACI[0] if abs(u + v * 0.7 + 4) < 0.3 or a < 0.26 else ton(K_LACI, i)
+        r = math.hypot(u, v + 9.4)
+        if r < 2.3:  # Agamotto Gozu
+            if r < 0.9:
+                return '#EAFFE0' if r < 0.45 else '#3EDC6A'
+            return '#F6C545' if u + v + 9.4 < 0 else '#B07A18'
+        if abs(u) < 0.3 and -14 < v < -11.6:
+            return '#B07A18'
+        if -4.8 < v < -0.6:  # kat kat kemer
+            if abs(v + 2.7) < 0.32 or abs(v + 4.5) < 0.3 or abs(v + 0.9) < 0.3:
+                return '#1A0C08'
+            if a < 1.2 and -3.6 < v < -1.6:
+                return '#E2B040' if v < -2.6 else '#9A6A1A'
+            return ton(self.KAHVE, i + 0.2)
+        if v < -4.8 and abs(a - 1.6 - (-v - 5) * 0.32) < 0.5:  # capraz tunik kati
+            return '#0A1022'
+        if v < -4.8 and a < 1.6 + (-v - 5) * 0.32:
+            return ton(self.LACI, i - 0.1)
+        if v > -0.6:
+            return ton(self.LACI, i - 0.2)
+        return ton(self.TUNIK, i)
 
 
 class Deadpool(Karakter):
@@ -493,36 +615,43 @@ def figur(k, t=None, x=59.5, y=78.0, aci=0, kafa_aci=0, kafa_dx=0, kafa_dy=0, go
     """Kalca (x, y)'de. El/ayak hedefleri kalcaya gore yerel. on: kafanin onunde cizilecek kollar."""
     t = t or Tuval(s)
     kn, K = k.kalin, k.kontur
+    L = sum(k.bacak) / 17.6
     g = Eksen(x, y, aci)
-    e = Eksen(*g.dunya(kafa_dx, -27.5 + kafa_dy), aci + kafa_aci)
+    if L != 1:  # uzun bacakta kalca yukari kalkar, ayaklar yine yerde
+        g = Eksen(*g.dunya(0, -(L - 1) * 16.9), aci)
+    e = Eksen(*g.dunya(kafa_dx, k.kafa_y + kafa_dy), aci + kafa_aci)
     k.arka(t, g, e, p)
-    for kok, hedef, diz, yon in (((-3.6, 0.5), sol_ayak, sol_diz, ayak_yon[0]), ((3.6, 0.5), sag_ayak, sag_diz, ayak_yon[1])):
+    r = k.uzuv
+    for kok, hedef, diz, yon in (((-k.kalca_x, 0.5), sol_ayak, sol_diz, ayak_yon[0]), ((k.kalca_x, 0.5), sag_ayak, sag_diz, ayak_yon[1])):
         o = g.dunya(*kok)
-        d, a = ik(o, g.dunya(*hedef), 8.8, 8.8, diz)
-        kapsul(t, o, d, 3.7 * kn, 3.0 * kn, k.baldir, K)
+        if L != 1:
+            hedef = (kok[0] + (hedef[0] - kok[0]) * L, kok[1] + (hedef[1] - kok[1]) * L)
+        d, a = ik(o, g.dunya(*hedef), k.bacak[0], k.bacak[1], diz)
+        kapsul(t, o, d, r[0] * kn, r[1] * kn, k.baldir, K)
         k.ayak_ciz(t, a, yon, g)
-        kapsul(t, d, a, 3.0 * kn, 2.4 * kn, k.kaval, K, k.bacak_halka)
+        kapsul(t, d, a, r[1] * kn, r[2] * kn, k.kaval, K, k.bacak_halka)
     k.govde(t, g, p)
 
     def kol(ad):
         yn = -1 if ad == 'sol' else 1
         hedef, tur, dirsek = (sol_el, sol_tur, sol_dirsek) if yn < 0 else (sag_el, sag_tur, sag_dirsek)
-        o = g.dunya((k.omuz - 0.6) * yn, -11.8)
-        d, h = ik(o, g.dunya(*hedef), 8.6 + k.kol_ek, 8.6 + k.kol_ek, dirsek)
-        kapsul(t, o, d, 3.0 * kn, 2.4 * kn, k.ust_kol, K)
+        o = g.dunya((k.omuz - 0.6) * yn, k.omuz_y)
+        d, h = ik(o, g.dunya(*k.el_hedef(hedef, yn)), k.kol + k.kol_ek, k.kol + k.kol_ek, dirsek)
+        kapsul(t, o, d, r[3] * kn, r[4] * kn, k.ust_kol, K)
         if k.omuzluk:
-            daire(t, o, 3.3 * kn, k.omuzluk, K)
-        kapsul(t, d, h, 2.5 * kn, 2.1 * kn, k.alt_kol, K, k.kol_halka)
+            daire(t, o, (r[3] + 0.3) * kn, k.omuzluk, K)
+        kapsul(t, d, h, (r[4] + 0.1) * kn, r[5] * kn, k.alt_kol, K, k.kol_halka)
         n = math.hypot(h[0] - d[0], h[1] - d[1]) or 1
         dx, dy = (h[0] - d[0]) / n, (h[1] - d[1]) / n
         h2 = (h[0] + dx * 1.2, h[1] + dy * 1.2)
-        daire(t, h2, 2.7 * kn, k.el, K)
+        daire(t, h2, r[6] * kn, k.el, K)
         if tur != 'yumruk':
             for q in ((-1, 1) if tur == 'thwip' else (-1.1, -0.35, 0.4, 1.1)):
                 a = (h2[0] + dx * 1.8 - dy * 1.9 * q, h2[1] + dy * 1.8 + dx * 1.9 * q)
                 b = (a[0] + dx * 2.7 - dy * 0.8 * q, a[1] + dy * 2.7 + dx * 0.8 * q)
                 kapsul(t, a, b, 0.75 * kn, 0.6 * kn, k.el[1:] + k.el[-1:], K)
-            daire(t, h2, 2.4 * kn, k.el)
+            daire(t, h2, (r[6] - 0.3) * kn, k.el)
+        k.el_ust(t, h2, dx, dy, tur, ad, p)
         return (h2[0], h2[1], dx, dy)
     el = {ad: kol(ad) for ad in ('sol', 'sag') if ad not in on}
     k.on(t, g, p)

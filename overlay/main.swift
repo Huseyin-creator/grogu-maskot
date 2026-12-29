@@ -276,7 +276,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var yardimciKareleri: [String: Animation] = [:]
     var yardimciDeneme: (sayi: Int, bitis: Date)?
     var efektler: [CALayer] = []
-    var efektKareleri: Animation?
+    var efektKareleri: [String: Animation] = [:]
+    var sonReplik: [String: String] = [:]
+    var sonrakiSohbet = Date().addingTimeInterval(.random(in: 120...240))
     var sonrakiEfekt = Date().addingTimeInterval(.random(in: 20...60))
     var efektlerAcik = UserDefaults.standard.object(forKey: "efektler") as? Bool ?? true
     let reader = StateReader()
@@ -455,6 +457,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Karaktere özel adlar (Marvel) varsa onlar, yoksa ortak Türkçe adlar.
     func etiket(_ name: String) -> (String, String) {
         if let k = karakter {
+            if let ad = k.etiketler?[name] { return ("Espriler", ad) }
             switch name {
             case "gag-oyku": return ("Espriler", k.oykuAdi)
             case "gag-guc": return ("Espriler", k.gucAdi)
@@ -598,7 +601,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         UserDefaults.standard.set(Double(sizePt), forKey: "sizePt")
         yardimcilariKaldir()
         yardimciKareleri.removeAll()
-        efektKareleri = nil
+        efektKareleri.removeAll()
         reloadCore()
         layout()
         restartDisplay()
@@ -644,7 +647,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func stateMenu(_ action: Selector, selected: String? = nil, defaultName: String? = nil) -> NSMenu {
         let m = NSMenu()
         var groups: [String: [(String, String)]] = [:]
-        for name in manifest.states.keys where !name.hasPrefix("look-") && !name.hasPrefix("yardimci-") && !["walking", "efekt", "tirman"].contains(name) {
+        for name in manifest.states.keys where !name.hasPrefix("look-") && !name.hasPrefix("yardimci-") && !name.hasPrefix("efekt") && !name.hasPrefix("mermi-") && !name.hasPrefix("atis") && !["walking", "tirman"].contains(name) {
             let (g, label) = etiket(name)
             groups[g, default: []].append((label, name))
         }
@@ -1546,6 +1549,15 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func sayForShow(_ name: String) {
+        if karakter != nil {
+            guard let r = replik(name) else { return }
+            let gen = generation
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self, self.generation == gen else { return }
+                self.say(r, for: 2.4)
+            }
+            return
+        }
         let lines: [String: (String, Double)] = [
             "gag-force-stone": ("Gel buraya, taş…", 2.4), "gag-force-cookie": ("Kurabiye zamanı!", 2.2),
             "gag-force": ("Hmm…", 1.6), "gag-cookie": ("Nom nom", 1.8), "gag-soup": ("Çorba!", 1.6), "gag-coffee": ("Çorba!", 1.6),

@@ -21,6 +21,48 @@ struct KarakterBilgi: Decodable {
     let gucAdi: String
     let etiketYardimci: String
     let replik: [String: [String]]
+    /// Asagidakiler 2. turda eklendi; eski kare klasorlerinde yoktur, o yuzden hepsi istege bagli.
+    let etiketler: [String: String]?
+    let efektler: [EfektBilgi]?
+    /// Isinlanmada kullanilan efekt durumu (yoksa "efekt").
+    let isinlanma: String?
+}
+
+/// Bir ekran efekti: istege bagli atis pozu, elden hedefe ucan mermi ve/veya iz, hedefte carpma kareleri.
+struct EfektBilgi: Decodable {
+    /// Carpma kareleri (durum adi). Bos ise yalniz iz/mermi.
+    let ad: String?
+    let mermi: String?
+    let iz: IzBilgi?
+    /// uzak (varsayilan) | kose | yakin | yukari
+    let hedef: String?
+    /// pt/sn
+    let hiz: Double?
+    /// carpma karelerinin yuksekligi, karakter boyunun kati (varsayilan 2)
+    let boy: Double?
+    let mermiBoy: Double?
+    /// Mermi yola gore donsun mu (fuze, hancer).
+    let yonlu: Bool?
+    /// Yolun yukari kavisi, karakter boyunun kati.
+    let yay: Double?
+    let poz: String?
+    /// Pozun basindan atisa kadar saniye.
+    let birakma: Double?
+    /// Atis anindaki el: kanvasin [soldan, ustten] orani, karakter saga bakarken.
+    let el: [Double]?
+    let sure: Double?
+    let replik: [String]?
+}
+
+struct IzBilgi: Decodable {
+    let renk: String
+    let ic: String?
+    let kalin: Double?
+    /// duz | zikzak | dalga
+    let tur: String?
+    let parilti: Bool?
+    /// Iz ekranda kac saniye kalir.
+    let kalis: Double?
 }
 
 func readManifest(_ dir: URL) -> Manifest? {
@@ -91,7 +133,8 @@ extension Controller {
         completedOneShot = nil
         manualShow = nil
         yardimciKareleri.removeAll()
-        efektKareleri = nil
+        efektKareleri.removeAll()
+        sonReplik.removeAll()
         CATransaction.begin(); CATransaction.setDisableActions(true)
         walker.bounds = CGRect(x: 0, y: 0, width: spriteWidth, height: sizePt)
         sprite.setAffineTransform(.identity)
@@ -113,7 +156,13 @@ extension Controller {
         sprite.minificationFilter = smoothScaling ? .trilinear : .nearest
     }
 
-    func replik(_ anahtar: String) -> String? { karakter?.replik[anahtar]?.randomElement() }
+    /// Ayni anahtarda ayni soz art arda gelmez.
+    func replik(_ anahtar: String) -> String? {
+        guard let liste = karakter?.replik[anahtar], !liste.isEmpty else { return nil }
+        let secim = (liste.count > 1 ? liste.filter { $0 != sonReplik[anahtar] } : liste).randomElement()
+        sonReplik[anahtar] = secim
+        return secim
+    }
 
     // MARK: Ortak kare oynatici
 
@@ -270,78 +319,196 @@ extension Controller {
 
     @objc func efektSimdi() { efektOynat() }
 
-    /// Bosta ya da Claude calisirken ara ara; uyurken, tasinirken ve "hareketi azalt" aciksa olmaz.
+    /// Bosta ya da Claude calisirken ara ara efekt; bosta ara ara konusma.
     func efektZamaniMi(_ now: Date) {
-        guard karakter != nil, efektlerAcik, !reduceMotion, now >= sonrakiEfekt else { return }
+        guard karakter != nil, !paused, !hidden else { return }
+        if now >= sonrakiSohbet {
+            sonrakiSohbet = now.addingTimeInterval(.random(in: 150...360))
+            if claudeState == "idle", current?.kind == .idle, current?.name != "asleep", let r = replik("bosta") { say(r, for: 3) }
+        }
+        guard efektlerAcik, !reduceMotion, now >= sonrakiEfekt else { return }
         guard ["idle", "thinking", "tool_running"].contains(claudeState), let c = current?.kind, c == .idle || c == .claude else { return }
         efektOynat()
     }
 
-    func efektOynat() {
-        guard let k = karakter, !paused, !hidden, let root = window.contentView?.layer else { return }
-        sonrakiEfekt = Date().addingTimeInterval(.random(in: 90...240))
-        let boy = (sizePt * 2).rounded()
-        guard let a = efektKareleri ?? kareler("efekt", yukseklik: boy) else { return }
-        efektKareleri = a
+    /// Efekt karelerini arka planda yukler; isinlanma efekti disindakiler bellekte tutulmaz.
+    func efektYukle(_ ad: String, yukseklik: CGFloat, sakla: Bool = false, _ tamam: @escaping (Animation) -> Void) {
+        let anahtar = "\(ad)@\(Int(yukseklik))"
+        if let a = efektKareleri[anahtar] { tamam(a); return }
+        guard let spec = manifest.states[ad] else { return }
+        let px = Int((yukseklik * (NSScreen.screens.first?.backingScaleFactor ?? 2)).rounded()), dir = framesDir, id = karakter?.id
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let a = loadAnimation(name: ad, spec: spec, dir: dir, targetHeightPx: px)
+            DispatchQueue.main.async {
+                guard let self, let a, self.karakter?.id == id else { return }
+                if sakla { self.efektKareleri[anahtar] = a }
+                tamam(a)
+            }
+        }
+    }
+
+    /// Karakterin su an saga bakip bakmadigi.
+    var sagaBakiyor: Bool { (sprite.affineTransform().a > 0) == artFacesRight }
+
+    func efektOynat(sira: Int? = nil) {
+        guard let k = karakter, !paused, !hidden, window.contentView?.layer != nil else { return }
+        sonrakiEfekt = Date().addingTimeInterval(.random(in: 60...160))
+        let liste = k.efektler ?? [EfektBilgi(ad: "efekt", mermi: nil, iz: nil, hedef: "yakin", hiz: nil, boy: nil, mermiBoy: nil, yonlu: nil, yay: nil,
+                                              poz: "tool_running", birakma: 0.1, el: nil, sure: nil, replik: nil)]
+        guard !liste.isEmpty else { return }
+        let e = sira.map { liste[$0 % liste.count] } ?? liste.randomElement()!
         let p = walker.presentation()?.position ?? walker.position
+        let boy = (sizePt * CGFloat(e.boy ?? 2)).rounded()
         let en = boy * CGFloat(manifest.canvas.width) / CGFloat(manifest.canvas.height)
         let W = window.frame.width, H = window.frame.height
-        // Hedef karakterin baktigi, yer olan yanda ve yukarida.
-        let saga = p.x < W * 0.3 ? true : p.x > W * 0.7 ? false : Bool.random()
-        let hedef = CGPoint(x: min(max(p.x + (saga ? 1 : -1) * .random(in: 260...620), en / 2), W - en / 2).rounded(),
-                            y: min(max(p.y + .random(in: 160...480), boy / 2), H - boy / 2).rounded())
-        if current?.kind == .idle, let guc = core["tool_running"] {
-            face(right: saga)
-            play("tool_running", kind: .extra, anim: guc, once: true)
+        let saga = p.x < W * 0.35 ? true : p.x > W * 0.65 ? false : Bool.random()
+        let yon: CGFloat = saga ? 1 : -1
+        var hedef: CGPoint
+        var aynala = false
+        switch e.hedef ?? "uzak" {
+        case "kose":
+            hedef = CGPoint(x: saga ? W - en / 2 : en / 2, y: H - boy / 2)
+            aynala = !saga
+        case "yakin":
+            hedef = CGPoint(x: p.x + yon * .random(in: 260...520), y: p.y + .random(in: 160...420))
+        case "yukari":
+            hedef = CGPoint(x: p.x + yon * .random(in: 120...360), y: H - boy * 0.6)
+        default:
+            // Ekranin uzak bir yeri: karakterin baktigi yanda, en az ekranin üçte biri kadar uzakta.
+            let x = saga ? CGFloat.random(in: min(W - 40, p.x + W * 0.33)...max(p.x + W * 0.34, W - 40)) : CGFloat.random(in: min(40, p.x - W * 0.34)...max(41, p.x - W * 0.33))
+            hedef = CGPoint(x: x, y: .random(in: min(H - 60, p.y + 120)...max(p.y + 121, H - 60)))
         }
-        if current?.kind == .claude { face(right: saga) }
-        if let r = replik("efekt") { say(r, for: 1.8) }
+        if e.hedef != "kose" {
+            hedef = CGPoint(x: min(max(hedef.x, en / 2), W - en / 2), y: min(max(hedef.y, boy / 2), H - boy / 2))
+        }
+        hedef = CGPoint(x: hedef.x.rounded(), y: hedef.y.rounded())
 
-        var gecikme = 0.1
-        let izli = ["sallanma": 1.6, "ucus": 5.0, "suzulme": 3.0, "sicrama": 5.0][k.hareket]
-        if let kalin = izli {
-            let el = CGPoint(x: p.x + (saga ? 1 : -1) * spriteWidth * 0.2, y: p.y + sizePt * 0.42)
-            let iz = CAShapeLayer()
-            iz.actions = sessizEylem
-            let path = CGMutablePath()
-            path.move(to: el)
-            path.addQuadCurve(to: hedef, control: CGPoint(x: (el.x + hedef.x) / 2, y: (el.y + hedef.y) / 2 - (k.hareket == "sallanma" ? 26 : 0)))
-            iz.path = path
-            iz.fillColor = nil
-            iz.strokeColor = hexColor(k.iz)
-            iz.lineWidth = kalin
-            iz.lineCap = .round
-            iz.shadowColor = k.hareket == "sallanma" ? CGColor(gray: 0, alpha: 1) : hexColor(k.iz)
-            iz.shadowOpacity = k.hareket == "sallanma" ? 0.4 : 0.9
-            iz.shadowRadius = k.hareket == "sallanma" ? 0.8 : 5
-            iz.shadowOffset = .zero
-            iz.opacity = 0
-            root.insertSublayer(iz, below: walker)
-            efektler.append(iz)
-            let ciz = CABasicAnimation(keyPath: "strokeEnd"); ciz.fromValue = 0; ciz.toValue = 1; ciz.duration = 0.22
-            let sol = CAKeyframeAnimation(keyPath: "opacity"); sol.values = [1, 1, 0]
-            sol.keyTimes = [0, 0.7, 1]
-            sol.duration = k.hareket == "sallanma" ? 1.5 : 0.6
-            iz.add(ciz, forKey: "ciz")
-            iz.add(sol, forKey: "solma")
-            efektSil(iz, sonra: sol.duration)
-            gecikme = 0.2
+        var birakma = 0.1
+        if let poz = e.poz, current?.kind == .idle, let a = core[poz] ?? core["tool_running"] {
+            face(right: saga)
+            play(poz, kind: .extra, anim: a, once: true)
+            birakma = e.birakma ?? 0.25
+        } else if let poz = e.poz, current?.kind == .idle {
+            face(right: saga)
+            withAnimation(poz) { [weak self] a in
+                guard let self, self.current?.kind == .idle else { return }
+                self.play(poz, kind: .extra, anim: a, once: true)
+            }
+            birakma = (e.birakma ?? 0.25) + 0.05
+        } else if current?.kind == .claude {
+            face(right: saga)
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + gecikme) { [weak self] in
-            guard let self, self.karakter?.id == k.id, !self.paused, !self.hidden else { return }
-            self.damga(a, yer: hedef, boy: boy, sure: 4.2)
+        if let r = e.replik?.randomElement() ?? replik("efekt") { say(r, for: 1.8) }
+        let el0 = e.el ?? [0.7, 0.5]
+        let el = CGPoint(x: p.x + yon * CGFloat(el0[0] - 0.5) * spriteWidth, y: p.y + CGFloat(1 - el0[1]) * sizePt)
+        let id = k.id
+        DispatchQueue.main.asyncAfter(deadline: .now() + birakma) { [weak self] in
+            guard let self, self.karakter?.id == id, !self.paused, !self.hidden else { return }
+            self.firlat(e, k, from: el, to: hedef, boy: boy, aynala: aynala)
         }
-        log(String(format: "efekt: %@ (%.0f,%.0f)", k.id, hedef.x, hedef.y))
+        log(String(format: "efekt: %@ %@ (%.0f,%.0f)", k.id, e.ad ?? e.mermi ?? "iz", hedef.x, hedef.y))
+    }
+
+    /// Elden hedefe: iz ve/veya mermi, varinca carpma kareleri.
+    func firlat(_ e: EfektBilgi, _ k: KarakterBilgi, from: CGPoint, to: CGPoint, boy: CGFloat, aynala: Bool) {
+        guard let root = window.contentView?.layer else { return }
+        let mesafe = Double(hypot(to.x - from.x, to.y - from.y))
+        let ucus = (e.mermi == nil && e.iz == nil) ? 0 : min(1.1, max(0.18, mesafe / (e.hiz ?? 1500)))
+        let path = CGMutablePath()
+        path.move(to: from)
+        let kavis = sizePt * CGFloat(e.yay ?? 0)
+        path.addQuadCurve(to: to, control: CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 + kavis))
+        if let iz = e.iz { izCiz(iz, path: izYolu(iz, from: from, to: to, kavis: kavis) ?? path, sure: ucus, root: root) }
+        if let m = e.mermi {
+            let mb = (sizePt * CGFloat(e.mermiBoy ?? 0.5)).rounded()
+            efektYukle(m, yukseklik: mb, sakla: true) { [weak self] a in
+                guard let self else { return }
+                let l = CALayer()
+                CATransaction.begin(); CATransaction.setDisableActions(true)
+                l.actions = self.sessizEylem
+                l.contentsGravity = .resize
+                l.bounds = CGRect(x: 0, y: 0, width: mb * CGFloat(self.manifest.canvas.width) / CGFloat(self.manifest.canvas.height), height: mb)
+                if to.x < from.x, e.yonlu != true { l.setAffineTransform(CGAffineTransform(scaleX: -1, y: 1)) }
+                l.position = to
+                self.kareOynat(l, a, once: false)
+                let yol = CAKeyframeAnimation(keyPath: "position")
+                yol.path = path
+                yol.duration = ucus
+                yol.calculationMode = .paced
+                if e.yonlu == true { yol.rotationMode = .rotateAuto }
+                let sol = CAKeyframeAnimation(keyPath: "opacity"); sol.values = [1, 1, 0]; sol.keyTimes = [0, 0.92, 1]; sol.duration = ucus
+                l.opacity = 0
+                l.add(yol, forKey: "yol"); l.add(sol, forKey: "solma")
+                root.insertSublayer(l, above: self.walker)
+                self.efektler.append(l)
+                CATransaction.commit()
+                self.efektSil(l, sonra: ucus)
+            }
+        }
+        guard let ad = e.ad else { return }
+        let id = k.id
+        DispatchQueue.main.asyncAfter(deadline: .now() + ucus) { [weak self] in
+            guard let self, self.karakter?.id == id, !self.paused, !self.hidden else { return }
+            self.efektYukle(ad, yukseklik: boy) { a in self.damga(a, yer: to, boy: boy, sure: e.sure ?? 4.0, aynala: aynala) }
+        }
+    }
+
+    /// Zikzak (simsek) ve dalga (kirbac) izleri icin ozel yol; duz iz icin nil.
+    func izYolu(_ iz: IzBilgi, from: CGPoint, to: CGPoint, kavis: CGFloat) -> CGPath? {
+        guard let tur = iz.tur, tur != "duz" else { return nil }
+        let n = 18, dx = to.x - from.x, dy = to.y - from.y, uz = max(1, hypot(dx, dy))
+        let nx = -dy / uz, ny = dx / uz
+        let p = CGMutablePath()
+        p.move(to: from)
+        for i in 1...n {
+            let t = CGFloat(i) / CGFloat(n)
+            let tepe = kavis * 4 * t * (1 - t) * 0.5
+            let sap: CGFloat = i == n ? 0 : tur == "zikzak" ? .random(in: -14...14) : 16 * sin(t * .pi * 5) * (1 - t)
+            p.addLine(to: CGPoint(x: from.x + dx * t + nx * sap, y: from.y + dy * t + ny * sap + tepe))
+        }
+        return p
+    }
+
+    func izCiz(_ iz: IzBilgi, path: CGPath, sure: Double, root: CALayer) {
+        let kalis = iz.kalis ?? 0.6
+        var katmanlar: [(CGFloat, String)] = [(CGFloat(iz.kalin ?? 2), iz.renk)]
+        if let ic = iz.ic { katmanlar.append((max(1, CGFloat(iz.kalin ?? 2) * 0.38), ic)) }
+        for (kalin, renk) in katmanlar {
+            let l = CAShapeLayer()
+            l.actions = sessizEylem
+            l.path = path
+            l.fillColor = nil
+            l.strokeColor = hexColor(renk)
+            l.lineWidth = kalin
+            l.lineCap = .round
+            l.lineJoin = .round
+            l.shadowColor = iz.parilti == true ? hexColor(iz.renk) : CGColor(gray: 0, alpha: 1)
+            l.shadowOpacity = iz.parilti == true ? 0.9 : 0.4
+            l.shadowRadius = iz.parilti == true ? 5 : 0.8
+            l.shadowOffset = .zero
+            l.opacity = 0
+            root.insertSublayer(l, below: walker)
+            efektler.append(l)
+            let ciz = CABasicAnimation(keyPath: "strokeEnd"); ciz.fromValue = 0; ciz.toValue = 1; ciz.duration = max(0.08, sure)
+            let sol = CAKeyframeAnimation(keyPath: "opacity")
+            sol.values = iz.tur == "zikzak" ? [1, 0.4, 1, 0.6, 1, 0] : [1, 1, 0]
+            sol.keyTimes = iz.tur == "zikzak" ? [0, 0.2, 0.35, 0.5, 0.7, 1] : [0, 0.7, 1]
+            sol.duration = sure + kalis
+            l.add(ciz, forKey: "ciz")
+            l.add(sol, forKey: "solma")
+            efektSil(l, sonra: sol.duration)
+        }
     }
 
     /// Efekt karelerini verilen yerde oynatir, bekletir ve siler. Toplam sure `sure` saniyedir.
-    func damga(_ a: Animation, yer: CGPoint, boy: CGFloat, sure: Double) {
+    func damga(_ a: Animation, yer: CGPoint, boy: CGFloat, sure: Double, aynala: Bool = false) {
         guard let root = window.contentView?.layer else { return }
         let l = CALayer()
         CATransaction.begin(); CATransaction.setDisableActions(true)
         l.actions = sessizEylem
         l.contentsGravity = .resize
         l.bounds = CGRect(x: 0, y: 0, width: boy * CGFloat(manifest.canvas.width) / CGFloat(manifest.canvas.height), height: boy)
+        if aynala { l.setAffineTransform(CGAffineTransform(scaleX: -1, y: 1)) }
         l.position = yer
         l.opacity = 0
         kareOynat(l, a, once: true)
@@ -486,10 +653,10 @@ extension Controller {
         let sure = 1.3, boy = (sizePt * 1.15).rounded()
         if let a = core["idle"] { applyFrames(a, once: false) }
         face(right: to.x >= from.x)
-        if efektKareleri == nil { efektKareleri = kareler("efekt", yukseklik: (sizePt * 2).rounded()) }
-        if let e = efektKareleri {
-            let orta = sizePt * 0.42
-            damga(e, yer: CGPoint(x: from.x, y: from.y + orta), boy: boy, sure: 0.9)
+        efektYukle(karakter?.isinlanma ?? "efekt", yukseklik: (sizePt * 2).rounded(), sakla: true) { [weak self] e in
+            guard let self else { return }
+            let orta = self.sizePt * 0.42
+            self.damga(e, yer: CGPoint(x: from.x, y: from.y + orta), boy: boy, sure: 0.9)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
                 guard let self, self.current?.name == "isinlanma" else { return }
                 self.damga(e, yer: CGPoint(x: to.x, y: to.y + orta), boy: boy, sure: 1.0)
@@ -573,6 +740,12 @@ extension Controller {
     func denemeKomutu(_ ad: String) -> Bool {
         if ad == "resim" { kendiResmi(); return true }
         if ad == "efekt" { efektOynat(); return true }
+        if ad.hasPrefix("efekt:") { efektOynat(sira: Int(ad.dropFirst(6)) ?? 0); return true }
+        if ad.hasPrefix("goster:") {
+            let n = String(ad.dropFirst(7))
+            withAnimation(n) { [weak self] a in self?.play(n, kind: .extra, anim: a, once: true); self?.sayForShow(n) }
+            return true
+        }
         if ad.hasPrefix("karakter:") { karakterDegistir(String(ad.dropFirst(9))); return true }
         if ad.hasPrefix("yardimci:") {
             yardimciDeneme = Int(ad.dropFirst(9)).map { ($0, Date().addingTimeInterval(30)) }

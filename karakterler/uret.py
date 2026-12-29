@@ -641,8 +641,20 @@ def kaydet(im, yol):
     im.save(yol, optimize=False, compress_level=9)
 
 
+def modul(kid):
+    """Karaktere ozel sahne dosyasi (s_<id>.py) varsa: durumlar, efektler, sozler."""
+    try:
+        return __import__('s_' + kid)
+    except ModuleNotFoundError as h:
+        if h.name != 's_' + kid:
+            raise
+        return None
+
+
 def uret(kid):
     k = KADRO[kid]
+    m = modul(kid)
+    ozel = m.durumlar(k) if m else {}
     hedef, gecici = KOK / 'kareler' / kid, KOK / 'kareler' / (kid + '.yeni')
     if gecici.exists():
         shutil.rmtree(gecici)
@@ -657,17 +669,24 @@ def uret(kid):
             kaydet(t.resim(3 - t.s), d / f'{i:02d}.png')
             dosya.append(f'{i:02d}.png')
         durum[ad] = dict(frames=dosya, durationsMs=[ms] * n, loop=dongu)
-    for ad, (n, ms, dongu, f) in DURUMLAR.items():
+    tum = dict(DURUMLAR)
+    tum.update(ozel)
+    for ad, (n, ms, dongu, f) in tum.items():
+        if f is None:
+            continue
         yaz(ad, n, ms, dongu, lambda i: f(k, i / n if dongu or n < 2 else i / (n - 1), i))
-    if BILGI[kid]['tirmanir']:
+    if BILGI[kid]['tirmanir'] and 'tirman' not in ozel:
         yaz('tirman', 8, 80, True, lambda i: tirman(k, i / 8, i))
-    y = yardimcilar(k)
+    y = m.yardimcilar(k) if m and hasattr(m, 'yardimcilar') else yardimcilar(k)
     for j, f in enumerate(y):
         yaz(f'yardimci-{j + 1}', 10, 110, True, lambda i: f(i / 10))
-    yaz('efekt', 12, 70, kid in ('strange', 'doom', 'loki'), lambda i: efekt(k, i, 12))
+    if 'efekt' not in ozel:
+        yaz('efekt', 12, 70, kid in ('strange', 'doom', 'loki'), lambda i: efekt(k, i, 12))
     if kid in ('strange', 'doom', 'loki'):  # buyume bir kez, sonra donen kisim
         durum['efekt']['loop'] = False
     b = dict(BILGI[kid], id=kid, ad=k.ad, yardimciSayisi=len(y), basUstu=round((H - k.bas_ustu + 1) / H, 3))
+    if m:
+        b.update(m.bilgi(k, durum))
     (gecici / 'manifest.json').write_text(json.dumps(dict(canvas=dict(width=W * 2, height=H * 2), smooth=True, facing='right', karakter=b, states=durum), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     if hedef.exists():
         shutil.rmtree(hedef)
