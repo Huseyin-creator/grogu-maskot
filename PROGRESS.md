@@ -4,6 +4,8 @@ Task status lives in tasks.json. This file is a dated log only, newest first.
 
 ## Log
 
+2026-12-29 (Opus 5.5): Tom Holland kostumu (spiderman-holland, menude Kostum) ve uc tikla sehir sallanmasi (ust bantta ag ata ata karsiya, yavas ve suzulerek, bir salinimda takla; Cok/Cilgin seviyede kendiliginden de). Menude 'Sehirde sallan'. iCloud cakisma kopyalari bulundu, commit disi.
+
 2026-12-29 (Opus 5.5): Spider-Man yenilendi (atletik oran, kucuk kafa, kalin cerceveli film gozleri, mavi yan paneller ve kollar, kucuk gogus orumcegi) ve uc yeni hareket eklendi: ipte sarkma (ekran tepesinden), ag koprusu (iki nokta arasi, altinda asili gecis), sallanirken takla. Cek.sh: sarkma, kopru, takla, salla komutlari.
 
 2026-12-29 (Opus 5.5): Efekt seviyesi menüsü eklendi (Kapalı, Az, Normal, Çok, Çılgın). Ölçüm: Spider-Man'de Normal dakikada 1, Çılgın dakikada 8 efekt (`toplamEfekt` sayacı, grogu-durum.txt). Normal eski davranışla aynı.

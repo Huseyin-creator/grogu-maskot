@@ -280,6 +280,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var sonReplik: [String: String] = [:]
     var sonrakiSohbet = Date().addingTimeInterval(.random(in: 120...240))
     var efektSayaci = 0   // deneme: kac efekt oynadi
+    var sehirIpBas = CGPoint.zero   // deneme
     var zorlaHareket: String?   // deneme: siradaki sallanma turu (kopru, takla, salla)
     var sonrakiEfekt = Date().addingTimeInterval(.random(in: 20...60))
     /// Efekt seviyesi: 0 Kapalı, 1 Az, 2 Normal, 3 Çok, 4 Çılgın. Eski açık/kapalı ayarından türetilir.
@@ -522,6 +523,12 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item(paused ? "Sürdür" : "Duraklat", #selector(togglePause)))
 
         if !karakterler.isEmpty { menu.addItem(karakterMenusu()) }
+        if let km = kostumMenusu() { menu.addItem(km) }
+        if karakter?.hareket == "sallanma" {
+            let s = item("Şehirde sallan (3 kez tıkla)", #selector(sehirSimdi))
+            s.isEnabled = !paused && !hidden
+            menu.addItem(s)
+        }
 
         let sizeMenu = NSMenu()
         for (i, size) in sizes.enumerated() {
@@ -868,7 +875,11 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func startGag() {
         // Spider-Man: gaglerin bir kismi yerine ekranin tepesinden ipte sarkma.
-        if karakter?.hareket == "sallanma", roamOn, Double.random(in: 0...1) < 0.3, ipteSarkma(Date()) { return }
+        if karakter?.hareket == "sallanma", roamOn {
+            let r = Double.random(in: 0...1)
+            if efektSeviye >= 3, r < 0.2, sehirSallanmasi(Date()) { return }
+            if r < 0.45, ipteSarkma(Date()) { return }
+        }
         // Kuvvet hikâyeleri havuzda iki kat ağırlıklı.
         let pool = manifest.states.keys.filter { $0.hasPrefix("gag-") }.flatMap { $0.hasPrefix("gag-force") ? [$0, $0] : [$0] }
         guard let name = pool.randomElement() else { return }
@@ -1430,6 +1441,12 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Çift tıklama penceresi 0,25 sn; tek tıklama tepkisi 0,15 sn sonra başlar.
         let clickNow = ProcessInfo.processInfo.systemUptime
         let isDouble = (e?.clickCount ?? 1) >= 2 && clickNow - lastClickAt <= doubleWindow
+        // Uc tik: Spider-Man ekranin ust kismindan ag ata ata karsiya sallanir.
+        if (e?.clickCount ?? 1) >= 3, clickNow - lastClickAt <= doubleWindow, karakter?.hareket == "sallanma" {
+            lastClickAt = clickNow
+            clickToken += 1
+            if sehirSallanmasi(Date()) { return }
+        }
         lastClickAt = clickNow
         if isDouble {
             clickToken += 1   // bekleyen tek tıklama tepkisini iptal et

@@ -653,7 +653,7 @@ def modul(kid):
 
 def uret(kid):
     k = KADRO[kid]
-    m = modul(kid)
+    m = modul(k.id)
     ozel = m.durumlar(k) if m else {}
     hedef, gecici = KOK / 'kareler' / kid, KOK / 'kareler' / (kid + '.yeni')
     if gecici.exists():
@@ -675,7 +675,7 @@ def uret(kid):
         if f is None:
             continue
         yaz(ad, n, ms, dongu, lambda i: f(k, i / n if dongu or n < 2 else i / (n - 1), i))
-    if BILGI[kid]['tirmanir'] and 'tirman' not in ozel:
+    if BILGI[k.id]['tirmanir'] and 'tirman' not in ozel:
         yaz('tirman', 8, 80, True, lambda i: tirman(k, i / 8, i))
     y = m.yardimcilar(k) if m and hasattr(m, 'yardimcilar') else yardimcilar(k)
     for j, f in enumerate(y):
@@ -684,9 +684,11 @@ def uret(kid):
         yaz('efekt', 12, 70, kid in ('strange', 'doom', 'loki'), lambda i: efekt(k, i, 12))
     if kid in ('strange', 'doom', 'loki'):  # buyume bir kez, sonra donen kisim
         durum['efekt']['loop'] = False
-    b = dict(BILGI[kid], id=kid, ad=k.ad, yardimciSayisi=len(y), basUstu=round((H - k.bas_ustu + 1) / H, 3))
+    b = dict(BILGI[k.id], id=kid, ad=k.ad, yardimciSayisi=len(y), basUstu=round((H - k.bas_ustu + 1) / H, 3))
     if m:
         b.update(m.bilgi(k, durum))
+    if getattr(k, 'kayit', kid) != k.id or k.id == 'spiderman':
+        b.update(kostumu=k.id, kostumAdi=k.kostum_adi)
     (gecici / 'manifest.json').write_text(json.dumps(dict(canvas=dict(width=W * 2, height=H * 2), smooth=True, facing='right', karakter=b, states=durum), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     if hedef.exists():
         shutil.rmtree(hedef)

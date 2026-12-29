@@ -198,6 +198,13 @@ class Orumcek(Karakter):
     uzuv = (3.4, 2.6, 2.1, 2.4, 2.0, 1.8, 2.3)
     bas_ustu = 38
     G, UST, ALT = 9.4, 11.0, 10.6  # kafa yari genislik, ust, alt
+    kayit = 'spiderman'      # kareler klasoru / menu kimligi (kostumler ayni cizimi farkli ayarla kullanir)
+    kostum_adi = 'Klasik'
+    kabarik = True           # ag hattinin parlak kenari (klasik: kabarik gumus-kirmizi)
+    goz_olcek, goz_cerceve = 0.78, 1.15
+    orumcek_olcek = 1.0
+    panel_oran = 0.8
+    panel_kenar = 0.45       # mavi panel ile kirmizi arasindaki siyah seridin kalinligi
 
     def ag_deseni(self, u, v, m, dilim, halkalar, kal=0.26):
         """Merkez m etrafinda isinlar + sarkan halkalar; koyu hat, ustunde ince parlak kenar."""
@@ -207,6 +214,8 @@ class Orumcek(Karakter):
         d = abs(k - 0.5) * dilim * r
         if r > 0.9 and d < kal:
             return self.ag
+        if not self.kabarik:
+            return self.ag if any(abs(r * (0.94 + 0.14 * abs(2 * k - 1)) - h) < kal for h in halkalar) else None
         if r > 0.9 and d < kal + 0.2 and (k - 0.5) < 0:
             return 'hat'
         sark = r * (0.94 + 0.14 * abs(2 * k - 1))
@@ -227,12 +236,13 @@ class Orumcek(Karakter):
             return c
         kabuk(t, e, self.KIR, self.kontur, g=self.G, ust=self.UST, alt=self.ALT, us=1.6, inc=0.9, boya=boya)
         # film gozleri: sivri, kalin siyah cerceveli, alt kenarda gri golge
-        maske_goz(t, e, goz, (bakis[0] * 0.8, bakis[1] * 0.8), olcek=0.78, merkez=(4.6, -0.2), cerceve=1.15)
+        maske_goz(t, e, goz, (bakis[0] * 0.8, bakis[1] * 0.8), olcek=self.goz_olcek, merkez=(4.6, -0.2), cerceve=self.goz_cerceve)
 
     def govde_boya(self, u, v, i):
         a = abs(u)
         # buyuk gogus orumcegi: govde, kafa, 8 bacak
-        sx, sy = u, v + 9.4
+        o = self.orumcek_olcek
+        sx, sy = u / o, (v + 9.4) / o
         if (sx / 0.95) ** 2 + (sy / 1.7) ** 2 < 1 or (sx / 0.7) ** 2 + ((sy + 2.0) / 0.75) ** 2 < 1:
             return '#120A12'
         for yn in (-1, 1):
@@ -244,10 +254,10 @@ class Orumcek(Karakter):
                     return '#120A12'
         # mavi yan paneller (belde daralir), mavi kalca bandi yok: klasik kirmizi kemer ve mavi bacak ust
         w = govde_sekli(v, self.omuz, self.bel)
-        kenar = w * (0.8 if v < -11 else 0.8 - (v + 11) * 0.025)
+        kenar = w * (self.panel_oran if v < -11 else self.panel_oran - (v + 11) * 0.025)
         mavi = a > kenar and v < -1.2
         if mavi:
-            if abs(a - kenar) < 0.45:
+            if abs(a - kenar) < self.panel_kenar:
                 return '#0A0E22'
             return ton(self.MAV, i)
         if v > -1.2:
@@ -256,6 +266,28 @@ class Orumcek(Karakter):
         if c == 'hat':
             return ton(self.KIR, i + 0.22)
         return c or ton(self.KIR, i)
+
+
+class OrumcekHolland(Orumcek):
+    """Tom Holland'in film kostumu: canli kirmizi ve koyu lacivert, ince siyah kabarik ag cizgileri,
+    paneller arasinda kalin siyah serit, buyuk kalin cerceveli ifadeli gozler, kucuk uzun bacakli gogus orumcegi."""
+    kayit, kostum_adi = 'spiderman-holland', 'Tom Holland (film)'
+    KIR = ['#52080E', '#92101E', '#CE1A28', '#EE3036', '#FF7468']
+    MAV = ['#081028', '#0E1C48', '#16307A', '#2248A8', '#4C74D4']
+    ag = '#0C080C'
+    kabarik = False
+    goz_olcek, goz_cerceve = 0.86, 1.7
+    orumcek_olcek = 0.82
+    panel_kenar, panel_oran = 0.55, 0.66
+    ust_kol = KIR
+    baldir = MAV
+    alt_kol = el = kaval = ayak = KIR
+    kol_halka = bacak_halka = (2.0, '#0C080C', True)
+
+    def govde_boya(self, u, v, i):
+        c = super().govde_boya(u, v, i)
+        # yanlarda ve kalcada lacivert; kemer cizgisi siyah
+        return c
 
 
 class DemirAdam(Karakter):
@@ -1029,7 +1061,7 @@ class Venom(Karakter):
         return ton(S, i + (0.25 if 2 < a < 7 and v < -7 else 0))
 
 
-KADRO = {k.id: k for k in (Orumcek(), DemirAdam(), Doom(), Strange(), Deadpool(), Loki(), Venom())}
+KADRO = {getattr(k, 'kayit', k.id): k for k in (Orumcek(), OrumcekHolland(), DemirAdam(), Doom(), Strange(), Deadpool(), Loki(), Venom())}
 
 
 def figur(k, t=None, x=59.5, y=78.0, aci=0, kafa_aci=0, kafa_dx=0, kafa_dy=0, goz='acik', bakis=(0, 0),

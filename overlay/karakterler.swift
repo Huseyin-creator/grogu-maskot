@@ -8,6 +8,11 @@ import QuartzCore
 struct KarakterBilgi: Decodable {
     let id: String
     let ad: String
+    /// Kostum: ayni karakterin baska gorunumu ise ana karakterin kimligi (ana karakterde kendi kimligi).
+    let kostumu: String?
+    let kostumAdi: String?
+    /// Sehir sallanmasi pozunda agi tutan el [soldan x, ustten y] (kanvas orani).
+    let sallanEl: [Double]?
     /// sallanma | ucus | suzulme | portal | isinlanma | takla | sicrama
     let hareket: String
     /// sarkan | ucan | yerde
@@ -96,16 +101,18 @@ extension Controller {
     func karakterListesi() -> [(id: String, ad: String)] {
         let sira = ["spiderman", "ironman", "doom", "strange", "deadpool", "loki", "venom"]
         let hepsi = (try? FileManager.default.contentsOfDirectory(atPath: karakterDir.path)) ?? []
-        return hepsi.compactMap { id in readManifest(karakterDir.appendingPathComponent(id))?.karakter.map { (id, $0.ad) } }
+        // Kostumler ayri satir olmaz; Kostum alt menusunde secilir.
+        return hepsi.compactMap { id in readManifest(karakterDir.appendingPathComponent(id))?.karakter.flatMap { ($0.kostumu ?? id) == id ? (id, $0.ad) : nil } }
             .sorted { (sira.firstIndex(of: $0.id) ?? 99, $0.id) < (sira.firstIndex(of: $1.id) ?? 99, $1.id) }
     }
 
     func karakterMenusu() -> NSMenuItem {
         let m = NSMenu()
+        let secili = karakter?.kostumu ?? karakter?.id ?? "grogu"
         for (id, ad) in [("grogu", "Grogu")] + karakterler {
             let it = item(ad, #selector(karakterSecildi(_:)))
             it.representedObject = id
-            it.state = id == (karakter?.id ?? "grogu") ? .on : .off
+            it.state = id == secili ? .on : .off
             m.addItem(it)
         }
         let ust = NSMenuItem(title: "Karakter: \(karakter?.ad ?? "Grogu")", action: nil, keyEquivalent: "")
@@ -115,6 +122,32 @@ extension Controller {
 
     @objc func karakterSecildi(_ sender: NSMenuItem) {
         guard let id = sender.representedObject as? String else { return }
+        // Son secilen kostumu hatirla.
+        karakterDegistir(UserDefaults.standard.string(forKey: "kostum.\(id)") ?? id)
+    }
+
+    /// Secili karakterin kostumleri (en az iki varsa menude gorunur).
+    func kostumMenusu() -> NSMenuItem? {
+        guard let k = karakter, let ana = k.kostumu else { return nil }
+        let hepsi = ((try? FileManager.default.contentsOfDirectory(atPath: karakterDir.path)) ?? []).sorted()
+        let liste = hepsi.compactMap { id in readManifest(karakterDir.appendingPathComponent(id))?.karakter.flatMap { $0.kostumu == ana ? (id, $0.kostumAdi ?? $0.ad) : nil } }
+            .sorted { ($0.0 == ana ? 0 : 1, $0.0) < ($1.0 == ana ? 0 : 1, $1.0) }
+        guard liste.count > 1 else { return nil }
+        let m = NSMenu()
+        for (id, ad) in liste {
+            let it = item(ad, #selector(kostumSecildi(_:)))
+            it.representedObject = id
+            it.state = id == k.id ? .on : .off
+            m.addItem(it)
+        }
+        let ust = NSMenuItem(title: "Kostüm: \(k.kostumAdi ?? k.ad)", action: nil, keyEquivalent: "")
+        ust.submenu = m
+        return ust
+    }
+
+    @objc func kostumSecildi(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String, let ana = karakter?.kostumu else { return }
+        UserDefaults.standard.set(id, forKey: "kostum.\(ana)")
         karakterDegistir(id)
     }
 
@@ -749,6 +782,140 @@ extension Controller {
         return true
     }
 
+    @objc func sehirSimdi() { _ = sehirSallanmasi(Date()) }
+
+    /// New York sahnesi gibi: ekranin ust kismina ag ata ata bir uctan otekine sallanir, sonra yere iner.
+    func sehirSallanmasi(_ now: Date) -> Bool {
+        guard let k = karakter, k.hareket == "sallanma", !reduceMotion, !paused, !hidden, let root = window.contentView?.layer else { return false }
+        freezeMotion()
+        let W = window.frame.width, H = window.frame.height
+        let p = walker.presentation()?.position ?? walker.position
+        let sola = p.x > W * 0.5          // uzak tarafa dogru
+        let yon: CGFloat = sola ? -1 : 1
+        let bitisX = sola ? spriteWidth * 0.6 : W - spriteWidth * 0.6
+        let yuksek = H - sizePt * 1.55, alcak = H - sizePt * 2.7
+        let L = max(sizePt * 2.4, min(sizePt * 4.2, abs(bitisX - p.x) / 5))
+        let elX = CGFloat((k.sallanEl?[0] ?? 0.6) - 0.5) * spriteWidth, elY = CGFloat(1 - (k.sallanEl?[1] ?? 0.25)) * sizePt
+        func el(_ q: CGPoint) -> CGPoint { CGPoint(x: q.x + yon * elX, y: q.y + elY) }
+        // Noktalar: (konum, ip capasi ya da nil = serbest ucus)
+        var nok: [(CGPoint, CGPoint?)] = [(p, nil)]
+        var a = p
+        var sira = 0
+        var taklaAraligi: (Int, Int)? = nil
+        let taklaSegment = Int.random(in: 1...3)
+        while yon * (bitisX - a.x) > sizePt * 0.8 {
+            let bx = yon > 0 ? min(a.x + L, bitisX) : max(a.x - L, bitisX)
+            let b = CGPoint(x: bx, y: yuksek + .random(in: -sizePt * 0.25...sizePt * 0.2))
+            let c = CGPoint(x: (a.x + b.x) / 2 + yon * L * 0.08, y: H + .random(in: -4...10))   // capa: ekranin ust kenari
+            let ra = hypot(a.x - c.x, a.y - c.y), rb = hypot(b.x - c.x, b.y - c.y)
+            var aa = atan2(a.y - c.y, a.x - c.x), ab = atan2(b.y - c.y, b.x - c.x)
+            // Sarkac ipin altindan gecer: soldan saga aci artar, sagdan sola azalir.
+            if yon > 0, ab < aa { ab += 2 * .pi }
+            if yon < 0, ab > aa { ab -= 2 * .pi }
+            let n = 16
+            for i in 1...n {
+                let t = CGFloat(i) / CGFloat(n), e = t * t * (3 - 2 * t)
+                let ang = aa + (ab - aa) * e, r = ra + (rb - ra) * e
+                var q = CGPoint(x: c.x + r * cos(ang), y: c.y + r * sin(ang))
+                q.y = min(q.y, H - sizePt * 1.1)
+                q.y = max(q.y, sira == 0 ? p.y : alcak)
+                nok.append((q, c))
+            }
+            aa = 0
+            // birak ve havada ucus (bir tanesinde takla)
+            let u0 = nok.count
+            for i in 1...5 {
+                let t = CGFloat(i) / 5
+                let q = CGPoint(x: b.x + yon * L * 0.22 * t, y: b.y + sizePt * 0.45 * sin(.pi * t * 0.9))
+                nok.append((q, nil))
+            }
+            if sira == taklaSegment { taklaAraligi = (u0, nok.count - 1) }
+            a = nok.last!.0
+            sira += 1
+            if sira > 12 { break }
+        }
+        // yere inis
+        let yer = floorSurface()
+        let son = CGPoint(x: clampX(a.x + yon * sizePt * 0.6), y: standingY(yer))
+        for i in 1...8 {
+            let t = CGFloat(i) / 8
+            nok.append((CGPoint(x: a.x + (son.x - a.x) * t, y: a.y + (son.y - a.y) * t * t + sizePt * 0.3 * sin(.pi * t) * (1 - t)), nil))
+        }
+        // zaman: yol uzunluguna gore (sabit hiz, inis biraz daha hizli)
+        var uz: [CGFloat] = [0]
+        for i in 1..<nok.count { uz.append(uz[i - 1] + hypot(nok[i].0.x - nok[i - 1].0.x, nok[i].0.y - nok[i - 1].0.y)) }
+        let toplamUz = max(1, uz.last!)
+        // Yavas ve suzulerek: sabit hiza yumusak bir hizlanma/yavaslama karisir (bastaki yukselis agir baslar).
+        let toplam = max(4.5, Double(toplamUz / (sizePt * 4.2)))
+        let kt = uz.map { u -> NSNumber in
+            let t = Double(u / toplamUz), e = t * t * (3 - 2 * t)
+            return NSNumber(value: 0.55 * t + 0.45 * e)
+        }
+        let sallanAnim = withAnimationSync("sallan")
+        hareketBaslat("jump", yon: !sola)
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        let m = CAKeyframeAnimation(keyPath: "position")
+        m.values = nok.map { NSValue(point: $0.0) }
+        m.keyTimes = kt
+        m.duration = toplam
+        walker.position = son
+        walker.add(m, forKey: "move")
+        let ip = CAShapeLayer()
+        ip.actions = sessizEylem
+        ip.strokeColor = hexColor(k.iz)
+        ip.lineWidth = 1.6
+        ip.shadowOpacity = 0.4; ip.shadowRadius = 0.8; ip.shadowOffset = .zero
+        ip.path = nil
+        root.insertSublayer(ip, below: walker)
+        efektler.append(ip)
+        CATransaction.commit()
+        efektSil(ip, sonra: toplam)
+        // Ip, karakterin ekranda gorunen (presentation) konumundan her karede yeniden cizilir: animasyonla ayni anda kalir.
+        let basla = CACurrentMediaTime(), oranlar = kt.map(\.doubleValue)
+        let saat = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self, weak ip] t in
+            guard let self, let ip, ip.superlayer != nil, self.current?.name == "sehir" else { t.invalidate(); return }
+            let f = (CACurrentMediaTime() - basla) / toplam
+            let i = min(nok.count - 1, (oranlar.firstIndex { $0 > f } ?? nok.count))
+            let q = self.walker.presentation()?.position ?? self.walker.position
+            CATransaction.begin(); CATransaction.setDisableActions(true)
+            if let c = nok[max(1, i)].1 {
+                let y = CGMutablePath(); y.move(to: el(q)); y.addLine(to: c); ip.path = y; self.sehirIpBas = el(q)
+            } else { ip.path = nil }
+            CATransaction.commit()
+        }
+        RunLoop.main.add(saat, forMode: .common)
+        // poz gecisleri: ipe tutunurken sallan, serbestken zipla
+        var onceki: Bool? = nil
+        for (i, (_, c)) in nok.enumerated() {
+            let tutunuyor = c != nil
+            if tutunuyor == onceki { continue }
+            onceki = tutunuyor
+            let zaman = toplam * kt[i].doubleValue
+            DispatchQueue.main.asyncAfter(deadline: .now() + zaman) { [weak self] in
+                guard let self, self.current?.name == "sehir" else { return }
+                if let a = tutunuyor ? (sallanAnim ?? self.core["jump"]) : self.core["jump"] { self.applyFrames(a, once: false, hareketiKoru: true) }
+            }
+        }
+        if let (b0, b1) = taklaAraligi {
+            taklaDon(sure: toplam, saga: !sola, bas: kt[b0].doubleValue, bit: kt[b1].doubleValue)
+        }
+        if let r = ["Thwip! Thwip!", "New York'taymış gibi!", "Vuhuu!", "Sallanma zamanı!", "Mahalle turu!", "Kimse beni yakalayamaz!"].randomElement() { say(r, for: 2.2) }
+        surface = yer
+        current = Playing(name: "sehir", kind: .move, startedAt: now, endsAt: now.addingTimeInterval(toplam), since: claudeSince)
+        tickAfter(toplam)
+        updateSurfaceTimer()
+        log(String(format: "sehir sallanmasi: %d nokta, %.1f sn", nok.count, toplam))
+        return true
+    }
+
+    /// Kareleri yukluyse hemen, degilse diskten (kucuk durumlar icin) esit zamanli yukler.
+    func withAnimationSync(_ ad: String) -> Animation? {
+        if let a = core[ad] { return a }
+        guard let spec = manifest.states[ad], let a = loadAnimation(name: ad, spec: spec, dir: framesDir, targetHeightPx: targetHeightPx) else { return nil }
+        core[ad] = a
+        return a
+    }
+
     func hareketBaslat(_ ad: String, yon: Bool) {
         if let a = core[ad] ?? core["walking"] { applyFrames(a, once: false) }
         face(right: yon)
@@ -893,7 +1060,7 @@ extension Controller {
             try? png.write(to: tmp.appendingPathComponent("grogu-resim.png"))
         }
         let katman = root.sublayers?.count ?? 0
-        let durum = "karakter=\(karakter?.id ?? "grogu") yardimci=\(yardimcilar.count) efekt=\(efektler.count) toplamEfekt=\(efektSayaci) seviye=\(efektSeviye) katman=\(katman) claude=\(claudeState) oynayan=\(current?.name ?? "-") yuzey=\(surface.id) fareGecer=\(window.ignoresMouseEvents) konum=\(Int((walker.presentation() ?? walker).position.x)),\(Int((walker.presentation() ?? walker).position.y)) animler=\(walker.animationKeys() ?? [])"
+        let durum = "karakter=\(karakter?.id ?? "grogu") yardimci=\(yardimcilar.count) efekt=\(efektler.count) toplamEfekt=\(efektSayaci) seviye=\(efektSeviye) katman=\(katman) claude=\(claudeState) oynayan=\(current?.name ?? "-") yuzey=\(surface.id) fareGecer=\(window.ignoresMouseEvents) konum=\(Int((walker.presentation() ?? walker).position.x)),\(Int((walker.presentation() ?? walker).position.y)) animler=\(walker.animationKeys() ?? []) bakis=\(sprite.affineTransform().a) ipBas=\(Int(sehirIpBas.x)),\(Int(sehirIpBas.y)) en=\(Int(spriteWidth)) kalan=\(String(format: "%.1f", current?.endsAt?.timeIntervalSinceNow ?? -1)) sanimler=\(sprite.animationKeys() ?? [])"
         try? durum.write(to: tmp.appendingPathComponent("grogu-durum.txt"), atomically: true, encoding: .utf8)
     }
 
@@ -910,6 +1077,7 @@ extension Controller {
         if ad.hasPrefix("karakter:") { karakterDegistir(String(ad.dropFirst(9))); return true }
         if ["kopru", "takla", "salla"].contains(ad) { zorlaHareket = ad; _ = startJump(Date()); return true }
         if ad == "sarkma" { _ = ipteSarkma(Date()); return true }
+        if ad == "sehir" { _ = sehirSallanmasi(Date()); return true }
         if ad.hasPrefix("seviye:"), let i = efektSeviyeleri.firstIndex(of: String(ad.dropFirst(7))) { efektSeviyeAyarla(i); return true }
         if ad.hasPrefix("boy:"), let i = sizes.firstIndex(where: { $0.title == String(ad.dropFirst(4)) }) {
             let m = NSMenuItem(); m.tag = i; chooseSize(m); return true

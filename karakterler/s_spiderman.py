@@ -125,8 +125,17 @@ def sarkma(k, p, i):
     return birlestir(t, f)
 
 
+def sallan(k, p, i=0):
+    """Sehir sallanmasi: sag el yukarida agi tutar, dizler karna cekik, govde one egik."""
+    n = sin(p)
+    f, el = figur(k, x=58, aci=12 + 4 * n, goz='kisik', bakis=(2.4, -1), kafa_aci=-6, sag_el=(13, -44), sag_dirsek=1, on=('sag',), sol_el=(-15, -6 + 2 * n), sol_tur='acik',
+                  sol_ayak=(-9, 11 + 2 * n), sag_ayak=(5, 9 - 2 * n), sol_diz=1, sag_diz=1, faz=p)
+    return f, el
+
+
 def durumlar(k):
     return {
+        'sallan': (8, 90, True, lambda k, p, i: sallan(k, p, i)[0]),
         'sarkma': (12, 110, True, sarkma),
         'atis': (9, 55, False, lambda k, p, i: atis(k, p, i)[0]),
         'mermi-1': (4, 60, True, lambda k, p, i: m_top(i, 4)),
@@ -143,7 +152,9 @@ def bilgi(k, durum):
     elk = [round((el[0] + 4) / W, 3), round(el[1] / H, 3)]
     at = dict(poz='atis', birakma=0.3, el=elk)
     agiz = dict(renk='#F4F8FF', ic='#A9BBDC', kalin=1.4, kalis=1.4)
+    se = sallan(k, 0.0)[1]['sag']
     return dict(
+        sallanEl=[round(se[0] / W, 3), round(se[1] / H, 3)],
         efektler=[
             dict(ad='efekt-1', mermi='mermi-1', mermiBoy=0.3, iz=dict(agiz, kalis=0.5), hiz=1500, yay=0.35, boy=1.5, replik=['Thwip!', 'Ağ topu!', 'Yapıştı mı? Yapıştı!'], **at),
             dict(ad='efekt-2', iz=agiz, hiz=2600, boy=0.9, replik=['Uzun atış!', 'Thwip! Tuttum!', 'Menzil: ekran!'], **at),

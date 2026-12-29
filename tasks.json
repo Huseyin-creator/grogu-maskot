@@ -181,10 +181,10 @@
     {
       "id": "SPIDER-08",
       "title": "Spider-Man kostum secenegi (Tom Holland film kostumu)",
-      "status": "todo",
+      "status": "in_progress",
       "priority": "medium",
       "done_when": "Pati menusunden Spider-Man icin klasik ve Tom Holland kostumu secilebiliyor; secim yeniden acilista korunuyor; kullanici iki kostumu de deneyip onayladi",
-      "evidence": "2026-12-29: kullanici istedi (\"o bi sonraki iş önce diğerinde bi güzelleştirmeleri yapalım\")"
+      "evidence": "2026-12-29: spiderman-holland kostumu (canli kirmizi, siyah ag, kalin goz cercevesi, lacivert bacak) uretildi; menude Kostum alt menusu, secim kostum.<id> ile korunuyor; canlida karakter:spiderman-holland ile gecis goruldu. Kullanici onayi bekleniyor."
     },
     {
       "id": "SPIDER-09",
@@ -193,6 +193,14 @@
       "priority": "high",
       "done_when": "Ipte sarkma, ag koprusu ve sallanirken takla canlida calisiyor; yeni oran/kostum; kullanici begendi",
       "evidence": "2026-12-29: uc hareket cek.sh (sarkma, kopru, takla) ile tetiklenip konum izlendi ve goruntu alindi; gorunum yenilendi (kucuk kafa, uzun bacak, film gozleri, mavi paneller). Kullanici onayi bekleniyor."
+    },
+    {
+      "id": "SPIDER-10",
+      "title": "Uc tikla sehir sallanmasi",
+      "status": "in_progress",
+      "priority": "high",
+      "done_when": "Spider-Man ya da kostumune uc kez tiklayinca ekranin ust kismindan ag ata ata karsi tarafa yavasca sallanip iniyor; ip ele bagli; kullanici begendi",
+      "evidence": "2026-12-29: cek.sh sehir ile tetiklendi; konum izi ekranin bir ucundan otekine ust bantta sarkac salinimi, ~4.8 sn; ip her karede gorunen konumdan ciziliyor (ipBas). Uc tik gercek fareyle denenmedi. Kullanici onayi bekleniyor."
     }
   ]
 }

@@ -28,7 +28,7 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 - Test: `overlay` için otomatik test bulunamadı, elle deneniyor. `claude-code-mascot-statusline` içinde `npm test` (vitest) tanımlı (unverified).
 
 ## Next
-0. SPIDER-08: Spider-Man icin Tom Holland kostum secenegi (kullanici sonraki is olarak istedi).
+0. SPIDER-08/09/10 kullanici onayi bekliyor. Acik sorular: (a) karakterler Blender'da denensin mi (kullanici sordu); (b) iCloud kopyalari (`karakterler/kareler/* 2..8`, `* 2.png`) silinsin mi, proje iCloud disina tasinsin mi.
 1. Kullanıcı 7 karakteri canlı denesin; beğenmediklerini tek tek düzelt (TUR2-01..06, 08 ve *-01 görevleri onay bekliyor).
 2. Onaydan sonra `main`'e birleştirmeyi sor (push yok).
 
