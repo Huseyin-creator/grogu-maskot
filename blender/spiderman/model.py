@@ -154,7 +154,7 @@ print('KOSE', n)
 def lin(h):
     h = h.lstrip('#'); v = np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
     return np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
-KIR, SIYAH, AG, BEYAZ, GUMUS, KOYU = lin('#C81A26'), lin('#2A2A33'), lin('#0C080C'), lin('#FFFFFF'), lin('#C8CED8'), lin('#0A0A0E')
+KIR, SIYAH, AG, BEYAZ, GUMUS, KOYU = lin('#B0121E' if os.environ.get('GERCEK') == '1' else '#C81A26'), lin('#121216' if os.environ.get('GERCEK') == '1' else '#2A2A33'), lin('#0C080C'), lin('#FFFFFF'), lin('#C8CED8'), lin('#0A0A0E')
 
 names = list(SEG)
 D = np.stack([seg_dist(P, *SEG[k])[0] for k in names], 1)
@@ -170,9 +170,13 @@ print('KAFA', round(CENE, 3), round(TEPE, 3), round(YUZ_Y, 3), HC.round(3))
 col = np.tile(SIYAH, (n, 1))
 isik = np.zeros(n)
 LW = 0.017                                  # ag cizgisi kalinligi (m); son izgarada ~1.1 piksel
+GERCEK = os.environ.get('GERCEK') == '1'    # 1: Cycles ile gercekci kumas (ince kabarik ag, file doku)
+AD = 0.55 if GERCEK else 1.0                # ag araligi carpani
+if GERCEK:
+    LW = 0.0075
 
 kirmizi = np.isin(base, ['head', 'neck', 'hand', 'foot', 'shoulder'])
-govde = np.isin(base, ['chest', 'spine', 'shoulder'])
+govde = np.isin(base, ['chest', 'spine', 'shoulder']) | ((base == 'hips') & (P[:, 2] > 0.935))
 # gogus (fotograf): omuzlar ve gogus kirmizi, koltuk altindan bele inen siyah yan paneller
 yari = np.interp(z, [0.92, 1.05, 1.20, 1.30, 1.40], [0.10, 0.115, 0.15, 0.20, 0.30])
 kirmizi |= govde & (ax < yari)
@@ -196,12 +200,12 @@ ag = np.zeros(n, bool)
 d = P - HC; r = np.linalg.norm(d, axis=1) + 1e-9
 th = np.arccos(np.clip(-d[:, 1] / r, -1, 1)); ph = np.arctan2(d[:, 2], d[:, 0])
 mh = np.isin(base, ['head', 'neck'])
-ag |= mh & (cizgi(th * r, 0.07, LW) | (cizgi(ph * 10 / (2 * np.pi), 1, LW * 10 / (2 * np.pi) / np.maximum(r * np.sin(th), 1e-3))))
+ag |= mh & (cizgi(th * r, 0.07 * AD, LW) | (cizgi(ph * round(10 / AD) / (2 * np.pi), 1, LW * round(10 / AD) / (2 * np.pi) / np.maximum(r * np.sin(th), 1e-3))))
 # gogus agi: orumcekten disari isinsal + halkalar
 gc = np.array([0.0, 0.0, 1.27])
 dx, dz = x - gc[0], z - gc[2]; r2 = np.hypot(dx, dz) + 1e-9; p2 = np.arctan2(dz, dx)
 mg = kirmizi & govde
-ag |= mg & (cizgi(r2, 0.07, LW) | cizgi(p2 * 12 / (2 * np.pi), 1, LW * 12 / (2 * np.pi) / r2))
+ag |= mg & (cizgi(r2, 0.07 * AD, LW) | cizgi(p2 * round(12 / AD) / (2 * np.pi), 1, LW * round(12 / AD) / (2 * np.pi) / r2))
 # eldiven ve bot: uzuv boyunca cizgiler + halkalar
 for k in names:
     b = k.split('.')[0]
@@ -213,8 +217,9 @@ for k in names:
     q = P[m] - a; q -= np.outer(q @ ax_, ax_)
     u = np.cross(ax_, [0, -1, 0]) if abs(ax_[1]) < 0.9 else np.array([1.0, 0, 0]); u /= np.linalg.norm(u); v = np.cross(ax_, u)
     ang = np.arctan2(q @ v, q @ u); rr = np.linalg.norm(q, axis=1) + 1e-9
-    ag[np.where(m)[0]] |= cizgi(t * L, 0.065, LW * 0.8) | cizgi(ang * 6 / (2 * np.pi), 1, LW * 0.8 * 6 / (2 * np.pi) / rr)
-col[ag & kirmizi] = lin('#6E0C16')     # fotograftaki gibi koyu kirmizi kabarik ag
+    ag[np.where(m)[0]] |= cizgi(t * L, 0.065 * AD, LW * 0.8) | cizgi(ang * round(6 / AD) / (2 * np.pi), 1, LW * 0.8 * round(6 / AD) / (2 * np.pi) / rr)
+col[ag & kirmizi] = lin('#8A1220') if GERCEK else lin('#6E0C16')     # fotograftaki gibi koyu kirmizi kabarik ag
+agmask = (ag & kirmizi).astype(float)
 
 # gozler: kalin siyah cerceveli buyuk beyaz damla
 on = (y < HC[1] + 0.01) & (base == 'head')
@@ -248,6 +253,12 @@ for (sx, sz, ex2, ez2, ex3, ez3) in ((0.012, 0.025, 0.05, 0.065, 0.06, 0.12), (0
 oru = front & (govde_o | kafa_o | bacak)
 kenar = front & ~oru & (((qx / 0.023) ** 2 + (qz / 0.045) ** 2 < 1) | ((qx / 0.018) ** 2 + ((qz - 0.05) / 0.019) ** 2 < 1))
 col[kenar] = GUMUS; col[oru] = KOYU
+metal = kenar.astype(float)
+goz_bolge = np.isclose(col, KOYU).all(1) | (isik > 0)
+siyahmask = (~kirmizi & ~goz_bolge & ~kenar & ~oru).astype(float)
+for ad_, v_ in (('agmask', agmask), ('metal', metal), ('siyahmask', siyahmask)):
+    me.attributes.new(ad_, 'FLOAT', 'POINT').data.foreach_set('value', v_.astype(np.float32))
+me.attributes.new('dinlenme', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', P.astype(np.float32).ravel())
 
 ca = me.color_attributes.new('renk', 'FLOAT_COLOR', 'POINT')
 ca.data.foreach_set('color', np.c_[col, np.ones(n)].astype(np.float32).ravel())
@@ -282,6 +293,31 @@ g = N.new('ShaderNodeMix'); g.data_type = 'RGBA'          # goz beyazi isiktan b
 L.new(ai.outputs['Fac'], g.inputs['Factor']); L.new(rm.outputs['Result'], g.inputs['A']); L.new(an.outputs['Color'], g.inputs['B'])
 em = N.new('ShaderNodeEmission'); L.new(g.outputs['Result'], em.inputs['Color'])
 L.new(em.outputs[0], out.inputs['Surface'])
+if GERCEK:   # fiziksel kumas: kirmizi hafif parlak, siyah file dokulu, ag cizgileri kabarik
+    for x_ in list(N):
+        if x_.type != 'OUTPUT_MATERIAL': N.remove(x_)
+    def at(ad_):
+        a_ = N.new('ShaderNodeAttribute'); a_.attribute_name = ad_; return a_
+    bsd = N.new('ShaderNodeBsdfPrincipled'); L.new(bsd.outputs[0], out.inputs['Surface'])
+    L.new(at('renk').outputs['Color'], bsd.inputs['Base Color'])
+    am = at('metal'); L.new(am.outputs['Fac'], bsd.inputs['Metallic'])
+    sm = at('siyahmask'); ri = at('isik')
+    rough = N.new('ShaderNodeMapRange'); L.new(sm.outputs['Fac'], rough.inputs['Value'])
+    rough.inputs['To Min'].default_value = 0.52; rough.inputs['To Max'].default_value = 0.68
+    L.new(rough.outputs['Result'], bsd.inputs['Roughness'])
+    bsd.inputs['Coat Weight'].default_value = 0.0
+    bsd.inputs['Specular IOR Level'].default_value = 0.35
+    bsd.inputs['Sheen Weight'].default_value = 0.08
+    bsd.inputs['Emission Color'].default_value = (1, 1, 1, 1)
+    em_ = N.new('ShaderNodeMath'); em_.operation = 'MULTIPLY'; em_.inputs[1].default_value = 0.35
+    L.new(ri.outputs['Fac'], em_.inputs[0]); L.new(em_.outputs[0], bsd.inputs['Emission Strength'])
+    # file doku: dinlenme koordinatinda kucuk hucreler (kemik bukunce kaymaz)
+    dv = at('dinlenme'); vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'F1'; vo.inputs['Scale'].default_value = 380
+    L.new(dv.outputs['Vector'], vo.inputs['Vector'])
+    fm = N.new('ShaderNodeMath'); fm.operation = 'MULTIPLY'; L.new(vo.outputs['Distance'], fm.inputs[0]); L.new(sm.outputs['Fac'], fm.inputs[1])
+    ha = N.new('ShaderNodeMath'); ha.operation = 'ADD'; L.new(fm.outputs[0], ha.inputs[0]); L.new(at('agmask').outputs['Fac'], ha.inputs[1])
+    bu = N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = 0.4; bu.inputs['Distance'].default_value = 0.0025
+    L.new(ha.outputs[0], bu.inputs['Height']); L.new(bu.outputs['Normal'], bsd.inputs['Normal'])
 me.materials.append(mat)
 
 # ---------------------------------------------------------------- poz araci
@@ -349,7 +385,7 @@ POZ = {
 
 # ---------------------------------------------------------------- isik ve kamera
 eng = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items]
-sc.render.engine = 'BLENDER_EEVEE' if 'BLENDER_EEVEE' in eng else ('BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in eng else eng[0])
+sc.render.engine = 'CYCLES' if GERCEK else 'BLENDER_EEVEE' if 'BLENDER_EEVEE' in eng else ('BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in eng else eng[0])
 sc.view_settings.view_transform = 'Standard'
 sc.render.film_transparent = True
 wo = bpy.data.worlds.new('dunya'); sc.world = wo; wo.use_nodes = True
@@ -359,9 +395,27 @@ def gunes(ad, rx, rz, e, renk=(1, 1, 1)):
     l = bpy.data.lights.new(ad, 'SUN'); l.energy = e; l.color = renk; l.angle = math.radians(8)
     ob = bpy.data.objects.new(ad, l); sc.collection.objects.link(ob)
     ob.rotation_euler = (math.radians(rx), 0, math.radians(rz)); return ob
-gunes('ana', 52, -35, 3.6)
-gunes('arka', -60, 160, 3.0, (0.75, 0.85, 1.0))     # kenar isigi: siyah kollar okunsun
-gunes('dolgu', 75, 60, 0.8, (1.0, 0.85, 0.8))
+def alan(ad, yer, hedef, w, boy, renk=(1, 1, 1)):
+    l = bpy.data.lights.new(ad, 'AREA'); l.energy = w; l.size = boy; l.color = renk
+    ob = bpy.data.objects.new(ad, l); sc.collection.objects.link(ob); ob.location = yer
+    ob.rotation_euler = (Vector(hedef) - Vector(yer)).to_track_quat('-Z', 'Y').to_euler(); return ob
+if GERCEK:   # stüdyo: yumusak ana isik, dolgu, soguk kenar isigi
+    alan('ana', (-2.2, -3.2, 3.0), (0, 0, 1.1), 420, 2.6)
+    alan('dolgu', (2.8, -2.4, 1.4), (0, 0, 1.0), 110, 3.0, (1.0, 0.92, 0.88))
+    alan('arka', (1.2, 3.0, 2.6), (0, 0, 1.3), 600, 1.5, (0.75, 0.85, 1.0))
+    alan('arka2', (-1.8, 2.6, 1.8), (0, 0, 1.0), 260, 1.5, (0.8, 0.88, 1.0))
+    wo.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.12
+    cy = sc.cycles; cy.samples = int(os.environ.get('ORNEK', '48')); cy.use_denoising = True
+    try:
+        pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'METAL'; pr.get_devices()
+        for dv_ in pr.devices: dv_.use = True
+        cy.device = 'GPU'
+    except Exception as ex_:
+        print('GPU yok', ex_)
+else:
+    gunes('ana', 52, -35, 3.6)
+    gunes('arka', -60, 160, 3.0, (0.75, 0.85, 1.0))     # kenar isigi: siyah kollar okunsun
+    gunes('dolgu', 75, 60, 0.8, (1.0, 0.85, 0.8))
 
 GX, GY, SS = 240, 220, 6                 # izgara ve ust ornekleme
 PX_M = 126 / (KAFA_UST + 0.01)           # izgara pikseli / metre: ayakta boy 126 piksel
