@@ -1,5 +1,6 @@
 """Kadro: her karakterin renkleri, maskesi ve govdesi. Kafa 26x29.5 birim; merkez (0, 0)."""
 import math
+import random
 from pikselkit import *
 
 K_AL = ['#5E0B2A', '#96142C', '#CF2430', '#EA4038', '#FF7A58']
@@ -555,55 +556,131 @@ class Loki(Karakter):
 
 
 class Venom(Karakter):
+    """Venom (film): iri kasli kambur govde, kucuk kafa, genis cene, egri beyaz gozler, duzensiz disler,
+    uzun dil, uzun pencer; parlak siyah-mavi simbiyot, gogsunde damarli beyaz orumcek."""
     ad, id = 'Venom', 'venom'
-    ust_kol = alt_kol = el = baldir = kaval = ayak = omuzluk = K_SIYAH
-    omuz, bel, kalin, kol_ek, ayak_boy = 11.8, 8.0, 1.3, 1.2, 3.4
-    kontur = '#05040C'
+    S = ['#050409', '#0C0B16', '#161829', '#262C48', '#46557E']
+    ust_kol = alt_kol = el = baldir = kaval = ayak = omuzluk = S
+    omuz, bel, kalin, kol_ek, ayak_boy = 13.6, 8.4, 1.0, 0, 3.6
+    bacak = (9.8, 9.4)
+    kol = 10.4
+    omuz_y, kafa_y, govde_boy = -14.0, -27.0, 1.15
+    kalca_x = 4.6
+    uzuv = (4.6, 3.6, 2.6, 4.2, 3.2, 2.8, 3.1)
+    kontur = '#020205'
+    bas_ustu = 36
 
-    def kafa(self, t, e, goz, bakis, p):
-        kabuk(t, e, K_SIYAH, self.kontur, g=13.6, inc=0.6)
-        b = lambda q: [(u + bakis[0] * 0.8, v + bakis[1] * 0.6) for u, v in q]
-        SEK = {'kisik': [(2.4, 1), (6, -2), (12, -5.4), (11, -2.4), (12, -0.6), (8, 2), (5, 2.4)],
-               'uzgun': [(2.4, -4), (7, -4.4), (12, -0.4), (10.4, 1), (11, 3), (7, 2.4), (4, 0)]}
-        if goz in ('kapali', 'mutlu'):
-            maske_goz(t, e, goz, (bakis[0], bakis[1] - 3.6), siyah='#05040C')
-        else:
-            k = 1.15 if goz == 'genis' else 1
-            q = [(a * (k if a > 6 else 1), c * k) for a, c in SEK.get(goz, [(2, 1.4), (4, -3.8), (8, -8), (12.4, -10.4), (11.4, -6), (13, -3.4), (11, -1.4), (11.4, 1.2), (7.4, 1.6), (5, 3)])]
-            for s in (-1, 1):
-                poli(t, e, b([(a * s, c) for a, c in q]), [GOLGE, GOLGE, BEYAZ, BEYAZ, BEYAZ])
-        ac = p.get('agiz', 0.55 if goz != 'kapali' else 0.12)
-        ust = lambda u: 5.0 - (u / 10.4) ** 2 * 2.4
-        alt = lambda u: 5.4 + ac * 8.6 * math.sqrt(max(0, 1 - (u / 10.6) ** 2))
+    def govde(self, t, g, p):
+        gb = self.govde_boy
+
+        def gen(v):  # trapez kaslari boyna yukselir, genis sirt, ince bel
+            if v < -15.2:
+                return 6.2 + (v + 18.2) * 1.3 if v > -18.2 else 0
+            if v < -11.5:
+                return 6.2 + (self.omuz + 0.8 - 6.2) * ((v + 15.2) / 3.7) ** 0.6
+            if v < -3:
+                return self.bel + (self.omuz + 0.8 - self.bel) * ((-3 - v) / 8.5) ** 0.85
+            return self.bel + (7.6 - self.bel) * (v + 3) / 5
 
         def f(u, v):
-            u -= bakis[0] * 0.6
-            v -= bakis[1] * 0.5
-            if abs(u) > 10.4 or not ust(u) <= v <= alt(u):
+            v /= gb
+            if not -18.2 < v < 2.5 or abs(u) > gen(v):
                 return None
-            dis = abs((u / 2.1) % 1 - 0.5) * 2
-            d1, d2 = (v - ust(u)) / (1.2 + 2.8 * ac), (alt(u) - v) / (1.0 + 2.2 * ac)
-            if d1 < 1 - dis or d2 < dis - 0.05:
-                return '#FFF8E8' if v - ust(u) < 2.4 * ac + 0.6 or d2 < 0.5 else '#D8C8B8'
-            return '#7E1238' if v > 7.5 else '#3E0824'
-        t.parca(alan(t, e, 15, f))
-        if ac > 0.4:
-            DIL = ['#6E0E3A', '#A81C4C', '#DE3C5C', '#F2687A', '#FFA0A0']
-            sal = math.sin(p.get('faz', 0) * 6.283) * 2.2
-            n = [(0.6, 8.6), (2.2, 11.4), (3.4 + sal * 0.4, 14.6), (2.4 + sal, 18)]
-            for i, (a, c) in enumerate(zip(n, n[1:])):
-                kapsul(t, e.dunya(*a), e.dunya(*c), 1.9 - i * 0.4, 1.5 - i * 0.4, DIL, '#4A0826')
-            for i, (a, c) in enumerate(zip(n, n[1:])):
-                kapsul(t, e.dunya(*a), e.dunya(*c), 1.9 - i * 0.4, 1.5 - i * 0.4, DIL)
+            return self.govde_boya(u, v, g.isik(u / self.omuz, (v + 6) / 11))
+        t.parca(alan(t, g, 24, f), self.kontur)
 
-    AMBLEM = ['#.....#.......#.....#', '##....##.....##....##', '.##....##...##....##.', '..##....#####....##..', '...####.#####.####...', '.....###########.....',
-              '......#########......', '...####.#####.####...', '..##....#####....##..', '.##....##.#.##....##.', '.#.....#..#..#.....#.', '.#.....#..#..#.....#.', '.......#..#..#.......']
+    def kafa(self, t, e, goz, bakis, p):
+        S = self.S
+        ac = p.get('agiz', 0.5 if goz != 'kapali' else 0.1)
+        bx, by = bakis[0] * 0.5, bakis[1] * 0.4
+
+        def gen(v):  # kucuk kafatasi, genis cene
+            if v < -10.5 or v > 9 + 5 * ac:
+                return 0
+            if v < -3:
+                return 7.4 * math.sqrt(max(0, 1 - ((v + 3) / 7.5) ** 2))
+            if v < 3:
+                return 7.4 + 1.6 * (v + 3) / 6
+            return 9.0 - 3.4 * ((v - 3) / (6 + 5 * ac)) ** 1.6
+
+        def yuz(u, v):
+            if abs(u) > gen(v):
+                return None
+            i = e.isik(u / 9, (v + 1) / 11)
+            if (abs(u) * 0.7 + v * 0.4) % 3.1 < 0.35 and v < 2:  # simbiyot damari
+                return S[3] if i > -0.2 else S[2]
+            return ton(S, i)
+        t.parca(alan(t, e, 16, yuz), self.kontur)
+        # gozler: gozun ici beyaz, disa ve yukari sivrilen
+        if goz in ('kapali', 'mutlu'):
+            for s in (-1, 1):
+                q = [(1.4 * s, -1.2), (4.6 * s, -2.6), (8.6 * s, -6.6), (6.6 * s, -1.8), (3 * s, -0.2)] if goz == 'kapali' else \
+                    [(1.4 * s, -1.6), (4.4 * s, -4.6), (8.4 * s, -7), (6.8 * s, -3.4), (3.2 * s, -2.4)]
+                poli(t, e, [(a + bx, b + by) for a, b in q], '#E8EEF8')
+        else:
+            k = {'genis': 1.2, 'kisik': 0.7, 'uzgun': 0.85}.get(goz, 1.0)
+            for s in (-1, 1):
+                q = [(1.2, 0.6), (2.6, -3.4 * k), (5.6, -6.6 * k), (9.2, -8.8 * k), (8.4, -4.6 * k), (9.0, -1.6), (6.8, 0.4), (3.8, 1.2)]
+                if goz == 'uzgun':
+                    q = [(1.2, -2.6), (4, -3.8), (8.6, -2.6), (8.6, 0), (5.4, 1.2), (2.4, 0.4)]
+                q = [(a * 1.12, b * 1.18 - 0.4) for a, b in q]
+                pts = [(a * s + bx, b + by) for a, b in q]
+                ic_ = [(a * 0.82 * s + bx + 0.5 * s, b * 0.8 + by + 0.3) for a, b in q[2:6]]
+                t.parca(alan(t, e, 14, lambda u, v: None if abs(u) > gen(v) - 0.9 or not ici(u, v, pts) else '#C8D6EE' if ici(u, v, ic_) else '#FFFFFF'))
+        # agiz: genis, kat kat duzensiz disler
+        ust = lambda u: 2.6 + (u / 8.6) ** 2 * 1.8
+        alt = lambda u: ust(u) + 0.8 + ac * 9 * math.sqrt(max(0, 1 - (u / 8.4) ** 2))
+        rnd = random.Random(3)
+        disler = [(rnd.uniform(-8, 8), rnd.uniform(1.6, 3.4)) for _ in range(16)]
+
+        def agiz(u, v):
+            u0, v0 = u - bx * 0.6, v - by * 0.5
+            if abs(u0) > 8.6 or not ust(u0) <= v0 <= alt(u0):
+                return None
+            dis = abs((u0 / 1.55 + (0.4 if v0 > (ust(u0) + alt(u0)) / 2 else 0)) % 1 - 0.5) * 2
+            boy = 1.4 + 2.6 * ac * (1 - (u0 / 8.6) ** 2)
+            if v0 - ust(u0) < boy * (1 - dis) or alt(u0) - v0 < boy * 0.9 * (dis - 0.05):
+                return '#FFF8EC' if dis < 0.6 else '#D8CCC0'
+            return '#6A0E2E' if v0 > (ust(u0) + alt(u0)) / 2 + 1 else '#2A0414'
+        t.parca(alan(t, e, 16, agiz))
+        uz = p.get('dil', 0.0)
+        if ac > 0.45 and uz > 0:  # dil
+            DIL = ['#6E0E3A', '#A81C4C', '#DE3C5C', '#F2687A', '#FFA0A0']
+            sal = math.sin(p.get('faz', 0) * 6.283) * 2.4
+            n = [(0.4, 6 + ac * 3), (2.4, 9 + ac * 3), (3.6 + sal * 0.4, 9 + ac * 3 + 4 * uz), (2.4 + sal, 9 + ac * 3 + 8 * uz), (0.4 + sal * 1.4, 9 + ac * 3 + 11 * uz)]
+            for j in range(2):
+                for i, (a, c) in enumerate(zip(n, n[1:])):
+                    kapsul(t, e.dunya(*a), e.dunya(*c), 1.6 - i * 0.28, 1.3 - i * 0.28, DIL, None if j else '#3A0418')
+
+    def el_ust(self, t, h, dx, dy, tur, ad, p):
+        # uzun beyaz-gri pencer
+        for q in (-1, 0, 1):
+            a = (h[0] + dx * 2.4 - dy * 1.4 * q, h[1] + dy * 2.4 + dx * 1.4 * q)
+            b = (a[0] + dx * 2.6 - dy * 0.6 * q, a[1] + dy * 2.6 + dx * 0.6 * q)
+            t.cizgi(a, b, '#B8C4DC')
 
     def govde_boya(self, u, v, i):
-        r, c = math.floor((v + 12.4) * 2), math.floor(u * 1.5 + 10.5)
-        if 0 <= r < len(self.AMBLEM) and 0 <= c < 21 and self.AMBLEM[r][c] == '#':
-            return '#E8F0FF' if i > -0.35 else '#A8B8DC'
-        return ton(K_SIYAH, i)
+        a = abs(u)
+        S = self.S
+        # damarli beyaz orumcek: govdeden cikan kivrik bacaklar
+        ust_b = abs(v + 10 - 0.9 * math.sin(a * 0.5) * 0) < 0.6 and a < 1.4
+        govde_o = math.hypot(u / 2.0, (v + 9.4) / 3.0) < 1
+        kol1 = abs(v + 10.4 + (a - 1) * 0.55 - 0.05 * (a - 1) ** 2) < 0.7 and 1 < a < 9.5
+        kol2 = abs(v + 9 + (a - 1) * 0.15 - 0.04 * (a - 1) ** 2 * 0) < 0.62 and 1 < a < 8.4
+        kol3 = abs(v + 8.4 - (a - 1) * 0.55) < 0.66 and 1 < a < 7.4
+        kol4 = abs(v + 7.6 - (a - 1) * 1.15) < 0.7 and 1 < a < 5.2
+        if govde_o or kol1 or kol2 or kol3 or kol4 or ust_b:
+            return '#F2F6FF' if i > -0.25 else '#A8B8DC'
+        # kas hatlari: gogus, karin
+        if abs(v + 6.8 - 0.06 * a * a) < 0.28 and a < 8:
+            return S[0]
+        if a < 0.3 and v > -6.6:
+            return S[0]
+        if v > -6 and v < 0 and abs((v + 6) % 2.4) < 0.3 and a < 4:
+            return S[0]
+        if (a * 0.5 - v * 0.8) % 3.6 < 0.3 and v > -1:
+            return S[3]
+        return ton(S, i + (0.25 if 2 < a < 7 and v < -7 else 0))
 
 
 KADRO = {k.id: k for k in (Orumcek(), DemirAdam(), Doom(), Strange(), Deadpool(), Loki(), Venom())}

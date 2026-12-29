@@ -21,42 +21,227 @@
   "replik": {
    "done": [
     "BİZ başardık!",
-    "Şimdi çikolata!"
+    "Şimdi çikolata!",
+    "Kafa yemeye gerek kalmadı",
+    "İş bitti. Acıktık.",
+    "Güzel. Çok güzel.",
+    "Bunu da yuttuk",
+    "Hey Eddie, gördün mü?"
    ],
    "question": [
-    "BİZ bir şey soracağız"
+    "BİZ bir şey soracağız",
+    "Söyle. Hemen.",
+    "Bunu bilmiyoruz. Sen söyle.",
+    "Soru var. Cevap ver ki yemeyelim",
+    "Hangisi? Seç!"
    ],
    "permission": [
-    "İzin ver. BİZ açız."
+    "İzin ver. BİZ açız.",
+    "Onay lazım. Kibarca soruyoruz.",
+    "İzin ver, kimseyi ısırmayacağız",
+    "Evet de. Lütfen.",
+    "Bekliyoruz… sabırsızız"
    ],
    "tool_failure": [
     "GRRAAAH!",
-    "Bu hatayı yiyelim!"
+    "Bu hatayı yiyelim!",
+    "Kötü. Çok kötü.",
+    "Biri bunu bozdu. Kim?",
+    "Sinirlendik!",
+    "Hata mı? Isıralım mı?"
    ],
    "auth_success": [
-    "BİZ Venom'uz"
+    "BİZ Venom'uz",
+    "Döndük!",
+    "Açız. Ve buradayız.",
+    "Merhaba, küçük insan",
+    "Simbiyot hazır"
    ],
    "subagent_running": [
-    "Parçalarımız çalışıyor"
+    "Parçalarımız çalışıyor",
+    "Küçükler iş başında",
+    "Her damla bir yardımcı",
+    "Bölündük, güçlendik",
+    "Damlalar, koşun!"
    ],
    "thinking": [
-    "Eddie, sus. Düşünüyoruz."
+    "Eddie, sus. Düşünüyoruz.",
+    "Hmm… lezzetli bir fikir",
+    "Düşünmek acıktırıyor",
+    "Beyin… yani fikir",
+    "Planı çiğniyoruz"
    ],
    "tiklama": [
     "Çikolata var mı?",
-    "BİZİ gıdıklama!"
+    "BİZİ gıdıklama!",
+    "Dokunma, ısırırız!",
+    "Hey! Parmağın lezzetli",
+    "Ne istiyorsun?",
+    "Kafanı yiyebiliriz… şaka"
    ],
    "tutma": [
-    "BIRAK BİZİ!"
+    "BIRAK BİZİ!",
+    "Yapışırız, bilesin",
+    "Bizi taşıyamazsın!",
+    "Vay. Güçlüsün.",
+    "Ayaklarımız yerde olsun!"
    ],
    "efekt": [
     "BİZ geldik!"
+   ],
+   "bosta": [
+    "Tavuk mu, çikolata mı?",
+    "Sıkıldık. Biraz kaos?",
+    "Eddie uyuyor, biz değil",
+    "Dişlerimizi saydık: çok",
+    "Kötü adam var mı etrafta?",
+    "Kediler bizi sever mi?",
+    "Burası sessiz. Fazla sessiz.",
+    "Tater tots yok mu?"
+   ],
+   "gag-cikolata": [
+    "Çikolata! Mmm.",
+    "Bir tane daha!"
+   ],
+   "gag-dil": [
+    "Bleeeh!",
+    "Dil uzunluğu rekor"
+   ],
+   "gag-kukreme": [
+    "GRRAAAAH!",
+    "Duydun mu bizi?"
+   ],
+   "gag-sekil": [
+    "Kol mu? Balta!",
+    "Şekil değiştir!"
+   ],
+   "gag-oyku": [
+    "Eriyoruz…",
+    "Toparlandık!"
+   ],
+   "gag-guc": [
+    "Dokunaçlar, çalışın!"
+   ],
+   "gag-dans": [
+    "Simbiyot dansı!"
    ]
   },
   "id": "venom",
   "ad": "Venom",
   "yardimciSayisi": 3,
-  "basUstu": 0.691
+  "basUstu": 0.682,
+  "etiketler": {
+   "gag-cikolata": "Çikolata",
+   "gag-dil": "Dil şov",
+   "gag-kukreme": "Kükreme",
+   "gag-sekil": "Kol balta olur",
+   "gag-oyku": "Eriyip toparlanma",
+   "gag-guc": "Dokunaçlar",
+   "gag-dans": "Dans ediyor"
+  },
+  "efektler": [
+   {
+    "ad": "efekt-1",
+    "iz": {
+     "renk": "#0C0B16",
+     "ic": "#46557E",
+     "kalin": 7,
+     "tur": "dalga",
+     "kalis": 0.7
+    },
+    "hiz": 1400,
+    "boy": 1.6,
+    "replik": [
+     "Yakala!",
+     "Gel buraya!",
+     "Uzanalım…"
+    ],
+    "poz": "atis",
+    "birakma": 0.33,
+    "el": [
+     0.754,
+     0.602
+    ]
+   },
+   {
+    "ad": "efekt-2",
+    "mermi": "mermi-2",
+    "mermiBoy": 0.42,
+    "hiz": 950,
+    "yay": 0.9,
+    "boy": 1.6,
+    "replik": [
+     "Al sana!",
+     "Simbiyot topu!",
+     "Paylaşalım!"
+    ],
+    "poz": "atis",
+    "birakma": 0.33,
+    "el": [
+     0.754,
+     0.602
+    ]
+   },
+   {
+    "ad": "efekt-3",
+    "iz": {
+     "renk": "#262C48",
+     "ic": "#8FA4D8",
+     "kalin": 2.2,
+     "kalis": 1.2
+    },
+    "hiz": 2200,
+    "boy": 1.4,
+    "replik": [
+     "Ağ bizde de var",
+     "Yapıştı!",
+     "Siyah ağ!"
+    ],
+    "poz": "atis",
+    "birakma": 0.33,
+    "el": [
+     0.754,
+     0.602
+    ]
+   },
+   {
+    "ad": "efekt-4",
+    "iz": {
+     "renk": "#0C0B16",
+     "kalin": 4,
+     "tur": "zikzak",
+     "kalis": 0.3
+    },
+    "hiz": 1700,
+    "boy": 1.6,
+    "replik": [
+     "Dikenler!",
+     "Yerden geliyoruz!"
+    ],
+    "poz": "atis",
+    "birakma": 0.33,
+    "el": [
+     0.754,
+     0.602
+    ]
+   },
+   {
+    "ad": "efekt",
+    "hedef": "uzak",
+    "boy": 1.8,
+    "poz": "tool_running",
+    "birakma": 0.2,
+    "el": [
+     0.754,
+     0.602
+    ],
+    "replik": [
+     "BİZ geldik!",
+     "Merhaba, yemek!",
+     "Bizi gördün mü?"
+    ]
+   }
+  ]
  },
  "states": {
   "idle": {
@@ -338,23 +523,27 @@
     "10.png",
     "11.png",
     "12.png",
-    "13.png"
+    "13.png",
+    "14.png",
+    "15.png"
    ],
    "durationsMs": [
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
    ],
    "loop": true
   },
@@ -374,9 +563,15 @@
     "11.png",
     "12.png",
     "13.png",
-    "14.png"
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png"
    ],
    "durationsMs": [
+    85,
+    85,
+    85,
     85,
     85,
     85,
@@ -897,6 +1092,465 @@
    ],
    "loop": true
   },
+  "gag-cikolata": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png",
+    "30.png",
+    "31.png",
+    "32.png",
+    "33.png",
+    "34.png",
+    "35.png"
+   ],
+   "durationsMs": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "loop": false
+  },
+  "gag-dil": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png"
+   ],
+   "durationsMs": [
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "loop": false
+  },
+  "gag-kukreme": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png"
+   ],
+   "durationsMs": [
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75
+   ],
+   "loop": false
+  },
+  "gag-sekil": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png"
+   ],
+   "durationsMs": [
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75
+   ],
+   "loop": false
+  },
+  "atis": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png"
+   ],
+   "durationsMs": [
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55
+   ],
+   "loop": false
+  },
+  "efekt": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "efekt-1": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "efekt-2": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "mermi-2": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": true
+  },
+  "efekt-3": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "efekt-4": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
   "yardimci-1": {
    "frames": [
     "00.png",
@@ -977,37 +1631,6 @@
     110
    ],
    "loop": true
-  },
-  "efekt": {
-   "frames": [
-    "00.png",
-    "01.png",
-    "02.png",
-    "03.png",
-    "04.png",
-    "05.png",
-    "06.png",
-    "07.png",
-    "08.png",
-    "09.png",
-    "10.png",
-    "11.png"
-   ],
-   "durationsMs": [
-    70,
-    70,
-    70,
-    70,
-    70,
-    70,
-    70,
-    70,
-    70,
-    70,
-    70,
-    70
-   ],
-   "loop": false
   }
  }
 }
