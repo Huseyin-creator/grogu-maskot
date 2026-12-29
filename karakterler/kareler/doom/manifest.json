@@ -1,0 +1,1583 @@
+{
+ "canvas": {
+  "width": 240,
+  "height": 220
+ },
+ "smooth": true,
+ "facing": "right",
+ "karakter": {
+  "hareket": "suzulme",
+  "yardimci": "ucan",
+  "iz": "#6CF08A",
+  "el": [
+   0.75,
+   0.5
+  ],
+  "tirmanir": false,
+  "sembol": "👑",
+  "oykuAdi": "Fırtına çağırma",
+  "gucAdi": "Yeşil büyü",
+  "etiketYardimci": "Doombot'lar",
+  "replik": {
+   "done": [
+    "Doom başardı. Elbette.",
+    "Bundan şüphen mi vardı?",
+    "Doom asla başarısız olmaz",
+    "Tamamlandı. Alkış serbest.",
+    "Latveria gurur duyuyor",
+    "Richards bunu yapamazdı",
+    "Kusursuz. Doom gibi."
+   ],
+   "question": [
+    "Doom sana soruyor!",
+    "Cevap ver, ölümlü",
+    "Doom bir karar bekliyor",
+    "Hızlı ol. Doom sabırsızdır.",
+    "Seçimini yap!"
+   ],
+   "permission": [
+    "Doom izin istemez… ama ver.",
+    "Onayla ve Doom devam etsin",
+    "Bu bir rica değil",
+    "İznin, Doom içindir",
+    "Evet de. Akıllıca olur."
+   ],
+   "tool_failure": [
+    "RICHARDS!",
+    "Bu bir Doombot'un hatası!",
+    "İmkansız!",
+    "Doom bunu affetmez",
+    "Kim cüret etti?",
+    "Bir sabotaj bu!"
+   ],
+   "auth_success": [
+    "Doom'un huzurundasın",
+    "Latveria hükümdarı geldi",
+    "Diz çök!",
+    "Doom döndü",
+    "Hazırlıklı ol"
+   ],
+   "subagent_running": [
+    "Doombot'lar, ileri!",
+    "Ordum iş başında",
+    "Doom emreder, onlar yapar",
+    "Her yerde Doom'un gözü var",
+    "Görevlerine!"
+   ],
+   "thinking": [
+    "Doom düşünüyor. Sus.",
+    "Bilim ve büyü birleşiyor",
+    "Mükemmel bir plan…",
+    "Hesaplar tamamlanıyor",
+    "Doom her ihtimali görür"
+   ],
+   "tiklama": [
+    "Doom'a dokunulmaz!",
+    "Diz çök!",
+    "Cüretkâr!",
+    "Bir daha dene de görelim",
+    "Doom seni hatırlayacak",
+    "Eldivenime dikkat!"
+   ],
+   "tutma": [
+    "BU NE CÜRET!",
+    "İndir Doom'u!",
+    "Doom uçabilir, bilesin",
+    "Bu son hatan olacak",
+    "Doombotlar! Yardım!"
+   ],
+   "efekt": [
+    "Gücümü gör!"
+   ],
+   "bosta": [
+    "Latveria sessiz. Güzel.",
+    "Richards ne planlıyor?",
+    "Doom sıkılmaz. Doom bekler.",
+    "Bir büyü daha öğrenmeli",
+    "Bu tahtın yeri burası değil",
+    "Doom her şeyi görür",
+    "Zırhın bakım zamanı",
+    "Bir Doombot çay getirsin"
+   ],
+   "gag-kalkan": [
+    "Kalkan!",
+    "Doom yenilmez"
+   ],
+   "gag-taht": [
+    "Tahtım nerede? Ah, burada.",
+    "Krallar oturarak düşünür"
+   ],
+   "gag-kitap": [
+    "Kadim bilgi…",
+    "Bu sayfa ilginç"
+   ],
+   "gag-doombot": [
+    "Doombot, rapor ver!",
+    "Git ve görevi bitir"
+   ],
+   "gag-oyku": [
+    "Fırtına, gel!",
+    "Gök Doom'a itaat eder"
+   ],
+   "gag-guc": [
+    "Yeşil şimşek!"
+   ],
+   "gag-dans": [
+    "Doom dans etmez… bu sefer eder"
+   ]
+  },
+  "id": "doom",
+  "ad": "Doctor Doom",
+  "yardimciSayisi": 3,
+  "basUstu": 0.727,
+  "etiketler": {
+   "gag-kalkan": "Kuvvet kalkanı",
+   "gag-taht": "Demir taht",
+   "gag-kitap": "Büyü kitabı",
+   "gag-doombot": "Doombot çağırma",
+   "gag-oyku": "Fırtına çağırma",
+   "gag-guc": "Yeşil şimşek",
+   "gag-dans": "Dans ediyor"
+  },
+  "efektler": [
+   {
+    "ad": "efekt-1",
+    "iz": {
+     "renk": "#1F9A44",
+     "ic": "#F0FFF0",
+     "kalin": 4,
+     "tur": "zikzak",
+     "parilti": true,
+     "kalis": 0.4
+    },
+    "hiz": 3500,
+    "boy": 1.6,
+    "replik": [
+     "Şimşek!",
+     "Doom çarpar!",
+     "Diz çök!"
+    ],
+    "poz": "atis",
+    "birakma": 0.3,
+    "el": [
+     0.703,
+     0.511
+    ]
+   },
+   {
+    "ad": "efekt-2",
+    "mermi": "mermi-2",
+    "mermiBoy": 0.38,
+    "hiz": 1000,
+    "yay": 0.5,
+    "boy": 1.7,
+    "replik": [
+     "Enerji küresi!",
+     "Al bunu!",
+     "Latveria adına!"
+    ],
+    "poz": "atis",
+    "birakma": 0.3,
+    "el": [
+     0.703,
+     0.511
+    ]
+   },
+   {
+    "ad": "efekt",
+    "iz": {
+     "renk": "#3EDC66",
+     "kalin": 1.5,
+     "parilti": true,
+     "kalis": 0.3
+    },
+    "hiz": 2400,
+    "boy": 2.0,
+    "poz": "tool_running",
+    "birakma": 0.2,
+    "el": [
+     0.703,
+     0.511
+    ],
+    "replik": [
+     "Büyü dairesi!",
+     "Bilim ve büyü!",
+     "Doom her şeyi bilir"
+    ]
+   },
+   {
+    "ad": "efekt-4",
+    "hedef": "yakin",
+    "boy": 1.8,
+    "poz": "gag-kalkan",
+    "birakma": 0.5,
+    "el": [
+     0.703,
+     0.511
+    ],
+    "sure": 2.6,
+    "replik": [
+     "Kalkan!",
+     "Doom yenilmez",
+     "Dokunamazsın"
+    ]
+   }
+  ]
+ },
+ "states": {
+  "idle": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png"
+   ],
+   "durationsMs": [
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
+   ],
+   "loop": true
+  },
+  "walking": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "loop": true
+  },
+  "thinking": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png"
+   ],
+   "durationsMs": [
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150
+   ],
+   "loop": true
+  },
+  "tool_running": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png"
+   ],
+   "durationsMs": [
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "loop": true
+  },
+  "tool_success": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png"
+   ],
+   "durationsMs": [
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75
+   ],
+   "loop": false
+  },
+  "tool_failure": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85
+   ],
+   "loop": true
+  },
+  "question": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95
+   ],
+   "loop": true
+  },
+  "permission": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95
+   ],
+   "loop": true
+  },
+  "subagent_running": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "loop": true
+  },
+  "done": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png"
+   ],
+   "durationsMs": [
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85
+   ],
+   "loop": false
+  },
+  "auth_success": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png"
+   ],
+   "durationsMs": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "loop": false
+  },
+  "asleep": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png"
+   ],
+   "durationsMs": [
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190
+   ],
+   "loop": true
+  },
+  "react-ears": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "react-happy": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "react-held": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png"
+   ],
+   "durationsMs": [
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110
+   ],
+   "loop": true
+  },
+  "jump": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png"
+   ],
+   "durationsMs": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "loop": true
+  },
+  "gag-dans": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png"
+   ],
+   "durationsMs": [
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75
+   ],
+   "loop": true
+  },
+  "gag-oyku": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png",
+    "30.png",
+    "31.png",
+    "32.png",
+    "33.png",
+    "34.png",
+    "35.png",
+    "36.png",
+    "37.png",
+    "38.png",
+    "39.png",
+    "40.png",
+    "41.png",
+    "42.png",
+    "43.png",
+    "44.png",
+    "45.png",
+    "46.png",
+    "47.png"
+   ],
+   "durationsMs": [
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85
+   ],
+   "loop": false
+  },
+  "gag-guc": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png",
+    "30.png",
+    "31.png"
+   ],
+   "durationsMs": [
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "loop": false
+  },
+  "look-r": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-ur": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-u": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-ul": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-l": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-dl": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-d": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-dr": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "gag-kalkan": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png"
+   ],
+   "durationsMs": [
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "loop": false
+  },
+  "gag-taht": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png"
+   ],
+   "durationsMs": [
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110
+   ],
+   "loop": false
+  },
+  "gag-kitap": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png",
+    "30.png",
+    "31.png"
+   ],
+   "durationsMs": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "loop": false
+  },
+  "gag-doombot": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png",
+    "30.png",
+    "31.png",
+    "32.png",
+    "33.png",
+    "34.png",
+    "35.png",
+    "36.png",
+    "37.png",
+    "38.png",
+    "39.png"
+   ],
+   "durationsMs": [
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85
+   ],
+   "loop": false
+  },
+  "atis": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png"
+   ],
+   "durationsMs": [
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55
+   ],
+   "loop": false
+  },
+  "efekt": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "efekt-1": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png"
+   ],
+   "durationsMs": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "loop": false
+  },
+  "efekt-2": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "mermi-2": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png"
+   ],
+   "durationsMs": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "loop": true
+  },
+  "efekt-4": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "yardimci-1": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png"
+   ],
+   "durationsMs": [
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110
+   ],
+   "loop": true
+  },
+  "yardimci-2": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png"
+   ],
+   "durationsMs": [
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110
+   ],
+   "loop": true
+  },
+  "yardimci-3": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png"
+   ],
+   "durationsMs": [
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110
+   ],
+   "loop": true
+  }
+ }
+}

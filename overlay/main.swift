@@ -8,6 +8,8 @@ import QuartzCore
 
 struct Options {
     var framesDir = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Desktop/maskot/grogu/overlay-frames")
+    /// Marvel karakterlerinin klasörü (<id>/manifest.json). Verilmezse kare klasörünün yanındaki "karakterler".
+    var karakterDir: URL?
     var verbose = false
 }
 
@@ -19,13 +21,16 @@ func parseOptions() -> Options {
         case "--frames":
             guard let path = args.popFirst() else { fail("--frames bir klasör yolu bekliyor.") }
             opts.framesDir = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
+        case "--karakterler":
+            guard let path = args.popFirst() else { fail("--karakterler bir klasör yolu bekliyor.") }
+            opts.karakterDir = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
         case "--verbose":
             opts.verbose = true
         case "-h", "--help":
-            print("Kullanım: GroguOverlay [--frames <klasör>] [--verbose]")
+            print("Kullanım: GroguOverlay [--frames <klasör>] [--karakterler <klasör>] [--verbose]")
             exit(0)
         default:
-            fail("Bilinmeyen argüman: \(arg). Kullanım: GroguOverlay [--frames <klasör>] [--verbose]")
+            fail("Bilinmeyen argüman: \(arg). Kullanım: GroguOverlay [--frames <klasör>] [--karakterler <klasör>] [--verbose]")
         }
     }
     return opts
@@ -58,7 +63,8 @@ struct Manifest: Decodable {
     let states: [String: StateSpec]
     /// İsteğe bağlı: karelerdeki karakterin baktığı yön ("right" varsayılan). Yürürken çevirme buna göre.
     let facing: String?
-    let smooth: Bool?   // 3D render kareleri: yumuşak ölçekleme
+    let smooth: Bool?   // yumuşak ölçekleme (3D render ve 2x üretilen Marvel kareleri)
+    let karakter: KarakterBilgi?   // yalnız Marvel karakterlerinde (karakterler.swift)
 }
 
 final class Animation {
@@ -81,7 +87,7 @@ final class Animation {
 /// arka planda yüklenip oynadıktan sonra bırakılır (60+ durumun hepsini bellekte tutmamak için).
 let coreStates = ["idle", "walking", "thinking", "tool_running", "tool_success", "tool_failure",
                   "question", "permission", "subagent_running", "done", "auth_success", "asleep",
-                  "look-r", "look-ur", "look-u", "look-ul", "look-l", "look-dl", "look-d", "look-dr", "react-held", "jump"]
+                  "look-r", "look-ur", "look-u", "look-ul", "look-l", "look-dl", "look-d", "look-dr", "react-held", "jump", "tirman", "atis"]
 
 func loadManifest(_ dir: URL) -> Manifest {
     let url = dir.appendingPathComponent("manifest.json")
@@ -236,15 +242,53 @@ struct Surface {
 /// Kanvasta ayakların altında kalan boş pay (viewBox -40..180, ayak tabanı y=156).
 let feetFraction: CGFloat = 24.0 / 220.0
 
+// MARK: - Masaustu gecisinde sabit kalma (belgelenmemis CGS islevleri, macOS guncellemesiyle bozulabilir)
+
+@_silgen_name("_CGSDefaultConnection") private func CGSDefaultConnection() -> Int32
+@_silgen_name("CGSSpaceCreate") private func CGSSpaceCreate(_ cid: Int32, _ flag: Int32, _ options: CFDictionary?) -> UInt64
+@_silgen_name("CGSSpaceSetAbsoluteLevel") private func CGSSpaceSetAbsoluteLevel(_ cid: Int32, _ space: UInt64, _ level: Int32)
+@_silgen_name("CGSShowSpaces") private func CGSShowSpaces(_ cid: Int32, _ spaces: CFArray)
+@_silgen_name("CGSAddWindowsToSpaces") private func CGSAddWindowsToSpaces(_ cid: Int32, _ windows: CFArray, _ spaces: CFArray)
+
+/// Pencereyi masaustu sayfalarinin ustunde ayri bir katmana koyar; sayfalar kayarken yerinde kalir.
+func pinAboveSpaces(_ window: NSWindow) {
+    let cid = CGSDefaultConnection()
+    let space = CGSSpaceCreate(cid, 1, nil)
+    guard space != 0 else { log("sabit katman olusturulamadi"); return }
+    CGSSpaceSetAbsoluteLevel(cid, space, 1)
+    CGSShowSpaces(cid, [NSNumber(value: space)] as CFArray)
+    CGSAddWindowsToSpaces(cid, [NSNumber(value: window.windowNumber)] as CFArray, [NSNumber(value: space)] as CFArray)
+}
+
 // MARK: - Denetleyici
 
 final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     enum Kind { case claude, idle, walk, asleep, extra, held, move }
     struct Playing { let name: String; let kind: Kind; let startedAt: Date; let endsAt: Date?; let since: Date }
 
-    let manifest: Manifest
-    let framesDir: URL
-    let artFacesRight: Bool
+    var manifest: Manifest
+    var framesDir: URL
+    var artFacesRight: Bool
+    let groguDir: URL
+    let karakterDir: URL
+    lazy var karakterler = karakterListesi()
+    var yardimcilar: [Yardimci] = []
+    var yardimciKareleri: [String: Animation] = [:]
+    var yardimciDeneme: (sayi: Int, bitis: Date)?
+    var efektler: [CALayer] = []
+    var efektKareleri: [String: Animation] = [:]
+    var sonReplik: [String: String] = [:]
+    var sonrakiSohbet = Date().addingTimeInterval(.random(in: 120...240))
+    var efektSayaci = 0   // deneme: kac efekt oynadi
+    var sehirIpBas = CGPoint.zero   // deneme
+    var zorlaHareket: String?   // deneme: siradaki sallanma turu (kopru, takla, salla)
+    var sonrakiEfekt = Date().addingTimeInterval(.random(in: 20...60))
+    /// Efekt seviyesi: 0 Kapalı, 1 Az, 2 Normal, 3 Çok, 4 Çılgın. Eski açık/kapalı ayarından türetilir.
+    var efektSeviye = UserDefaults.standard.object(forKey: "efektSeviye") as? Int ?? ((UserDefaults.standard.object(forKey: "efektler") as? Bool ?? true) ? 2 : 0)
+    let efektSeviyeleri = ["Kapalı", "Az", "Normal", "Çok", "Çılgın"]
+    var efektlerAcik: Bool { efektSeviye > 0 }
+    /// Bekleme sürelerinin çarpanı: Normal 1 (eski davranış), Çılgın en sık.
+    var sıklık: Double { [1, 2.0, 1.0, 0.35, 0.12][min(max(efektSeviye, 0), 4)] }
     let reader = StateReader()
 
     let sizes: [(title: String, points: CGFloat)] = [("Küçük", 80), ("Orta", 110), ("Büyük", 150)]
@@ -297,7 +341,16 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var headroom: CGFloat { (sizePt * 0.12).rounded() }
     var feetOffset: CGFloat { (sizePt * feetFraction).rounded() }
 
-    init(manifest: Manifest, framesDir: URL) {
+    init(manifest grogu: Manifest, framesDir groguDir: URL, karakterDir: URL) {
+        self.groguDir = groguDir
+        self.karakterDir = karakterDir
+        // Son seçilen karakter; klasörü yoksa Grogu.
+        var manifest = grogu, framesDir = groguDir
+        if let id = UserDefaults.standard.string(forKey: "karakter"), id != "grogu",
+           let secili = readManifest(karakterDir.appendingPathComponent(id)) {
+            manifest = secili
+            framesDir = karakterDir.appendingPathComponent(id)
+        }
         self.manifest = manifest
         self.framesDir = framesDir
         self.artFacesRight = (manifest.facing ?? "right").lowercased() != "left"
@@ -330,6 +383,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Dışarıdan deneme: gösteri oynat / zıpla (ör. Swift betiği ya da osascript ile).
         DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.huseyin.grogu.play"), object: nil, queue: .main) { [weak self] n in
             guard let self, let name = n.object as? String else { return }
+            if self.denemeKomutu(name) { return }
             if name == "jump" { _ = self.startJump(Date()); return }
             if name == "fling" { self.freezeMotion(); self.fling(CGVector(dx: -1400, dy: 1500)); return }
             if name == "float" {
@@ -377,6 +431,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         root.addSublayer(walker)
         buildBubble()
         window.orderFrontRegardless()
+        pinAboveSpaces(window)
     }
 
     // MARK: Türkçe gösteri adları
@@ -406,6 +461,21 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     ]
     static let trCoreStates: Set<String> = ["idle", "walking", "thinking", "tool_running", "tool_success", "tool_failure",
                                           "question", "permission", "subagent_running", "done", "auth_success", "asleep"]
+
+    /// Karaktere özel adlar (Marvel) varsa onlar, yoksa ortak Türkçe adlar.
+    func etiket(_ name: String) -> (String, String) {
+        if let k = karakter {
+            if let ad = k.etiketler?[name] { return ("Espriler", ad) }
+            switch name {
+            case "gag-oyku": return ("Espriler", k.oykuAdi)
+            case "gag-guc": return ("Espriler", k.gucAdi)
+            case "gag-dans": return ("Espriler", "Dans ediyor")
+            case "react-ears": return ("Etkileşim", "Kafa sallama")
+            default: break
+            }
+        }
+        return Self.trLabel(name)
+    }
 
     static func trLabel(_ name: String) -> (String, String) {
         if Self.trCoreStates.contains(name) { return ("Claude durumları", baseTR[name]!) }
@@ -452,6 +522,14 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         menu.addItem(item(paused ? "Sürdür" : "Duraklat", #selector(togglePause)))
 
+        if !karakterler.isEmpty { menu.addItem(karakterMenusu()) }
+        if let km = kostumMenusu() { menu.addItem(km) }
+        if karakter?.hareket == "sallanma" {
+            let s = item("Şehirde sallan (3 kez tıkla)", #selector(sehirSimdi))
+            s.isEnabled = !paused && !hidden
+            menu.addItem(s)
+        }
+
         let sizeMenu = NSMenu()
         for (i, size) in sizes.enumerated() {
             let it = item(size.title, #selector(chooseSize(_:)))
@@ -474,10 +552,10 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(roam)
         // Tıklama ayarları: tek ve çift tıklamada hangi animasyon oynasın.
         let clickMenu = NSMenu()
-        let single = NSMenuItem(title: "Tek tıklayınca: \(Self.trLabel(singleClickAnim).1)", action: nil, keyEquivalent: "")
+        let single = NSMenuItem(title: "Tek tıklayınca: \(etiket(tikAnim(singleClickAnim, cift: false)).1)", action: nil, keyEquivalent: "")
         single.submenu = stateMenu(#selector(chooseSingleClick(_:)), selected: singleClickAnim, defaultName: Self.singleClickDefault)
         clickMenu.addItem(single)
-        let double = NSMenuItem(title: "Çift tıklayınca: \(Self.trLabel(doubleClickAnim).1)", action: nil, keyEquivalent: "")
+        let double = NSMenuItem(title: "Çift tıklayınca: \(etiket(tikAnim(doubleClickAnim, cift: true)).1)", action: nil, keyEquivalent: "")
         double.submenu = stateMenu(#selector(chooseDoubleClick(_:)), selected: doubleClickAnim, defaultName: Self.doubleClickDefault)
         clickMenu.addItem(double)
         clickMenu.addItem(.separator())
@@ -488,6 +566,21 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let talk = item("Konuşma balonları", #selector(toggleBubbles))
         talk.state = bubblesOn ? .on : .off
         menu.addItem(talk)
+        if karakter != nil {
+            let seviye = NSMenu()
+            for (i, ad) in efektSeviyeleri.enumerated() {
+                let s = item(ad, #selector(efektSeviyeSec(_:)))
+                s.tag = i
+                s.state = i == efektSeviye ? .on : .off
+                seviye.addItem(s)
+            }
+            let efekt = NSMenuItem(title: "Efekt seviyesi: \(efektSeviyeleri[efektSeviye])", action: nil, keyEquivalent: "")
+            efekt.submenu = seviye
+            menu.addItem(efekt)
+            let simdi = item("Efekti şimdi göster", #selector(efektSimdi))
+            simdi.isEnabled = !paused && !hidden
+            menu.addItem(simdi)
+        }
         menu.addItem(item(hidden ? "Göster" : "Gizle", #selector(toggleHidden)))
         menu.addItem(.separator())
         menu.addItem(item("Çıkış", #selector(quit), key: "q"))
@@ -527,6 +620,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func chooseSize(_ sender: NSMenuItem) {
         sizePt = sizes[sender.tag].points
         UserDefaults.standard.set(Double(sizePt), forKey: "sizePt")
+        yardimcilariKaldir()
+        yardimciKareleri.removeAll()
+        efektKareleri.removeAll()
         reloadCore()
         layout()
         restartDisplay()
@@ -572,8 +668,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func stateMenu(_ action: Selector, selected: String? = nil, defaultName: String? = nil) -> NSMenu {
         let m = NSMenu()
         var groups: [String: [(String, String)]] = [:]
-        for name in manifest.states.keys where !name.hasPrefix("look-") && name != "walking" {
-            let (g, label) = Self.trLabel(name)
+        for name in manifest.states.keys where !name.hasPrefix("look-") && !name.hasPrefix("yardimci-") && !name.hasPrefix("efekt") && !name.hasPrefix("mermi-") && !name.hasPrefix("atis") && !["walking", "tirman"].contains(name) {
+            let (g, label) = etiket(name)
             groups[g, default: []].append((label, name))
         }
         for g in Self.groupOrder where groups[g] != nil {
@@ -704,6 +800,10 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let now = Date()
         let session = reader.latest()
         let state = effectiveState(session, now: now)
+        if let d = yardimciDeneme, now >= d.bitis { yardimciDeneme = nil }
+        let canli = session.map { now.timeIntervalSince($0.updatedAt) < 2 * 3600 ? $0.subagents : 0 } ?? 0
+        yardimcilariGuncelle(yardimciDeneme?.sayi ?? canli)
+        efektZamaniMi(now)
         if state != claudeState {
             log("claude: \(claudeState) -> \(state) (oturum \(session?.sessionId.prefix(12) ?? "yok"))")
             let wasAsleep = current?.kind == .asleep
@@ -716,8 +816,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func scheduleIdleTimers(_ now: Date) {
-        nextWalkAt = now.addingTimeInterval(.random(in: 10...30))
-        nextGagAt = now.addingTimeInterval(.random(in: 60...180))
+        nextWalkAt = now.addingTimeInterval(.random(in: 10...30) * max(sıklık, 0.4))
+        nextGagAt = now.addingTimeInterval(.random(in: 60...180) * sıklık)
     }
 
     func updateDisplay(_ now: Date) {
@@ -740,7 +840,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
             } else {
                 switch c.kind {
-                case .walk, .move: nextWalkAt = now.addingTimeInterval(.random(in: 8...25))
+                case .walk, .move: nextWalkAt = now.addingTimeInterval(.random(in: 8...25) * max(sıklık, 0.4))
                 case .claude: completedOneShot = (c.name, c.since)
                 default: break
                 }
@@ -762,18 +862,24 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         if !reduceMotion, now >= nextWalkAt, core["walking"] != nil, !loadingExtra {
-            if roamOn, Double.random(in: 0...1) < 0.45, startJump(now) { return }
+            if roamOn, Double.random(in: 0...1) < [0.45, 0.3, 0.45, 0.7, 0.85][efektSeviye], startJump(now) { return }
             startWalk(now)
             return
         }
         if now >= nextGagAt {
-            nextGagAt = now.addingTimeInterval(.random(in: 60...180))
+            nextGagAt = now.addingTimeInterval(.random(in: 60...180) * sıklık)
             startGag()
         }
         if current?.kind != .extra { play(lookName ?? "idle", kind: .idle) }
     }
 
     func startGag() {
+        // Spider-Man: gaglerin bir kismi yerine ekranin tepesinden ipte sarkma.
+        if karakter?.hareket == "sallanma", roamOn {
+            let r = Double.random(in: 0...1)
+            if efektSeviye >= 3, r < 0.2, sehirSallanmasi(Date()) { return }
+            if r < 0.45, ipteSarkma(Date()) { return }
+        }
         // Kuvvet hikâyeleri havuzda iki kat ağırlıklı.
         let pool = manifest.states.keys.filter { $0.hasPrefix("gag-") }.flatMap { $0.hasPrefix("gag-force") ? [$0, $0] : [$0] }
         guard let name = pool.randomElement() else { return }
@@ -840,14 +946,17 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         CATransaction.setDisableActions(true)
         walker.removeAnimation(forKey: "walk")
         walker.removeAnimation(forKey: "move")
+        walker.removeAnimation(forKey: "isinlanma")
+        sprite.removeAnimation(forKey: "takla")
         walker.position = p
         CATransaction.commit()
     }
 
     /// Kare değişimini render sunucusuna bırakır: ayrık contents keyframe animasyonu, süreç CPU'su harcamaz.
-    func applyFrames(_ a: Animation, once: Bool) {
+    /// hareketiKoru: suren yer degistirmeyi durdurmadan yalniz kareleri degistirir (hareket ortasinda poz gecisi).
+    func applyFrames(_ a: Animation, once: Bool, hareketiKoru: Bool = false) {
         generation += 1
-        freezeMotion()
+        if !hareketiKoru { freezeMotion() }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         walker.removeAnimation(forKey: "bounce")
@@ -936,18 +1045,112 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard hi > lo else { continue }
             result.append(Surface(id: UInt32(num), y: y, minX: lo, maxX: hi, left: r.minX - frame.minX, size: r.size, alpha: alpha))
         }
+        if let dock = dockSurface() { result.append(dock) }
         return result
     }
 
     func standingY(_ s: Surface) -> CGFloat { s.y - feetOffset }
 
+    // MARK: Gizli Dock (deneme)
+
+    static let dockID = UInt32.max
+    var dockShown = false
+    var dockCache: (at: TimeInterval, value: (height: CGFloat, width: CGFloat)?)?
+    var dockLeftAt: Date?
+
+    /// Yalnız altta duran ve otomatik gizlenen Dock için. Boyutlar Dock ayarlarından tahmin edilir.
+    /// Ayarları ve açık uygulamaları okumak pahalı (pollMouse saniyede 10 kez çağırır); sonuç 5 sn saklanır.
+    func dockMetrics() -> (height: CGFloat, width: CGFloat)? {
+        let now = ProcessInfo.processInfo.systemUptime
+        if let c = dockCache, now - c.at < 5 { return c.value }
+        let value = readDockMetrics()
+        dockCache = (now, value)
+        return value
+    }
+
+    func readDockMetrics() -> (height: CGFloat, width: CGFloat)? {
+        guard let d = UserDefaults(suiteName: "com.apple.dock"), d.bool(forKey: "autohide"),
+              (d.string(forKey: "orientation") ?? "bottom") == "bottom" else { return nil }
+        let tile = CGFloat(d.object(forKey: "tilesize") as? Double ?? 64)
+        let pinned = (d.array(forKey: "persistent-apps") ?? []) + (d.array(forKey: "persistent-others") ?? [])
+        let pinnedIDs = Set(pinned.compactMap { (($0 as? [String: Any])?["tile-data"] as? [String: Any])?["bundle-identifier"] as? String })
+        let extra = NSWorkspace.shared.runningApplications.filter {
+            $0.activationPolicy == .regular && !pinnedIDs.contains($0.bundleIdentifier ?? "") && $0.bundleIdentifier != "com.apple.finder"
+        }.count
+        // +2: Finder ve Cop Sepeti
+        return (tile + 18, CGFloat(pinned.count + extra + 2) * (tile + 4))
+    }
+
+    func dockSurface() -> Surface? {
+        guard dockShown, let dock = dockMetrics(), let screen = NSScreen.screens.first else { return nil }
+        let mid = screen.frame.midX - window.frame.minX
+        let lo = clampX(mid - dock.width / 2 + spriteWidth * 0.3), hi = clampX(mid + dock.width / 2 - spriteWidth * 0.3)
+        guard hi > lo else { return nil }
+        return Surface(id: Self.dockID, y: screen.frame.minY + dock.height - window.frame.minY, minX: lo, maxX: hi, left: 0)
+    }
+
+    // Dock ile es zamanli gorunmesi icin ayarlanacak degerler (saniye).
+    static let dockShowDelay = 0.2    // fare alta degdikten sonra Dock'un harekete gecmesi
+    static let dockHideDelay = 0.1
+    static let dockSlide = 0.3        // kayma suresi
+    var dockTouchAt: Date?
+
+    /// Dock'un ciktigini/gizlendigini fare konumundan tahmin eder ve Grogu'yu onunla birlikte kaydirir.
+    func updateDock(_ mouse: CGPoint, _ now: Date) {
+        // Dock kapalıyken yalnız en alt piksel ilgilendirir; gerisinde hiçbir şey okuma.
+        if !dockShown, let s = NSScreen.screens.first, mouse.y - s.frame.minY >= 1 { dockTouchAt = nil; return }
+        guard let dock = dockMetrics(), let screen = NSScreen.screens.first else { dockShown = false; return }
+        let height = mouse.y - screen.frame.minY
+        if !dockShown {
+            guard height < 1 else { dockTouchAt = nil; return }   // Dock yalniz en alt pikselde acilir
+            let since = dockTouchAt ?? now
+            dockTouchAt = since
+            guard now.timeIntervalSince(since) >= (UserDefaults(suiteName: "com.apple.dock")?.object(forKey: "autohide-delay") as? Double ?? Self.dockShowDelay) else { return }
+            dockShown = true
+            dockLeftAt = nil
+            if surface.id == 0, current?.kind != .move, let target = dockSurface() { rideDock(to: target, now: now) }
+        } else if height > dock.height + 12 {
+            let left = dockLeftAt ?? now
+            dockLeftAt = left
+            guard now.timeIntervalSince(left) >= Self.dockHideDelay else { return }
+            dockShown = false
+            dockTouchAt = nil
+            if surface.id == Self.dockID { rideDock(to: floorSurface(), now: now) }
+        } else {
+            dockLeftAt = nil
+        }
+    }
+
+    /// Zipla(ma)dan, Dock gibi duz kayar.
+    func rideDock(to target: Surface, now: Date) {
+        freezeMotion()
+        let from = walker.position
+        let x = target.id == 0 ? from.x : min(max(from.x, target.minX), target.maxX)
+        let to = CGPoint(x: x, y: standingY(target))
+        let path = CGMutablePath()
+        path.move(to: from)
+        path.addLine(to: to)
+        let duration = reduceMotion ? 0.01 : Self.dockSlide
+        if let idle = core["idle"] { applyFrames(idle, once: false) }
+        animatePosition(path: path, to: to, duration: duration, timing: CAMediaTimingFunction(name: .easeInEaseOut))
+        surface = target
+        current = Playing(name: "dock", kind: .move, startedAt: now, endsAt: now.addingTimeInterval(duration), since: claudeSince)
+        tickAfter(duration)
+        updateSurfaceTimer()
+    }
+
     /// Başka bir yüzeye (pencere tepesi ya da yer) kavisli zıplama. Uygun hedef yoksa false.
     func startJump(_ now: Date) -> Bool {
         let here = walker.position
         var options = scanSurfaces().filter { $0.id != surface.id }
-        if surface.id != 0 { options.append(floorSurface()) }
+        // Marvel karakterleri uygun pencere olmasa da (ör. tam ekran uygulama) yerde sallanır, uçar, ışınlanır.
+        if surface.id != 0 || karakter != nil { options.append(floorSurface()) }
         guard let target = options.randomElement() else { return false }
-        let near = min(max(here.x + .random(in: -160...160), target.minX), target.maxX)
+        var near = min(max(here.x + .random(in: -160...160), target.minX), target.maxX)
+        if target.id == 0, surface.id == 0 {
+            let saga = here.x < window.frame.width * 0.3 || (here.x < window.frame.width * 0.7 && Bool.random())
+            near = here.x + (saga ? 1 : -1) * .random(in: 260...600)
+        }
         let to = CGPoint(x: target.id == 0 ? clampX(near) : near, y: standingY(target))
         let dist = hypot(to.x - here.x, to.y - here.y)
         guard dist > 20, dist < window.frame.height * 1.2 else { return false }
@@ -957,6 +1160,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func moveArc(to: CGPoint, surface target: Surface, now: Date) {
+        if ozelHareket(to: to, surface: target, now: now) { return }
         let from = walker.presentation()?.position ?? walker.position
         let apex = max(from.y, to.y) + max(40, sizePt * 0.55)
         let ctrl = CGPoint(x: (from.x + to.x) / 2, y: 2 * apex - (from.y + to.y) / 2)
@@ -1060,7 +1264,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let now = Date()
         current = Playing(name: "fling", kind: .move, startedAt: now, endsAt: now.addingTimeInterval(duration), since: claudeSince)
         tickAfter(duration)
-        say(["Yuppii!", "Uçuyorum!", "Vıııı!"].randomElement()!, for: min(2, duration + 0.4))
+        say(replik("tutma") ?? ["Yuppii!", "Uçuyorum!", "Vıııı!"].randomElement()!, for: min(2, duration + 0.4))
         log(String(format: "fırlat: v=(%.0f,%.0f) %.2f sn yüzey %u", v0.dx, v0.dy, duration, landed.id))
     }
 
@@ -1139,6 +1343,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !paused, !hidden, window != nil else { return }
         if dragging { return }
         let m = NSEvent.mouseLocation
+        updateDock(m, Date())
         let local = CGPoint(x: m.x - window.frame.minX, y: m.y - window.frame.minY)
         let inside = hitRect().contains(local)
         if window.ignoresMouseEvents == inside { window.ignoresMouseEvents = !inside }
@@ -1204,7 +1409,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             surface = floorSurface()
             if let held = core["react-held"] { applyFrames(held, once: false) }
             current = Playing(name: "react-held", kind: .held, startedAt: Date(), endsAt: nil, since: claudeSince)
-            say(["Uçuyorum!", "Vay!", "Bırak beni!"].randomElement()!, for: 1.6)
+            say(replik("tutma") ?? ["Uçuyorum!", "Vay!", "Bırak beni!"].randomElement()!, for: 1.6)
         }
         let t = ProcessInfo.processInfo.systemUptime
         dragSamples.append((t, m))
@@ -1236,6 +1441,12 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Çift tıklama penceresi 0,25 sn; tek tıklama tepkisi 0,15 sn sonra başlar.
         let clickNow = ProcessInfo.processInfo.systemUptime
         let isDouble = (e?.clickCount ?? 1) >= 2 && clickNow - lastClickAt <= doubleWindow
+        // Uc tik: Spider-Man ekranin ust kismindan ag ata ata karsiya sallanir.
+        if (e?.clickCount ?? 1) >= 3, clickNow - lastClickAt <= doubleWindow, karakter?.hareket == "sallanma" {
+            lastClickAt = clickNow
+            clickToken += 1
+            if sehirSallanmasi(Date()) { return }
+        }
         lastClickAt = clickNow
         if isDouble {
             clickToken += 1   // bekleyen tek tıklama tepkisini iptal et
@@ -1253,15 +1464,23 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    /// Seçili tıklama animasyonu bu karakterde yoksa karakterin varsayılanı.
+    func tikAnim(_ name: String, cift: Bool) -> String {
+        if manifest.states[name] != nil { return name }
+        return !cift ? Self.singleClickDefault : karakter != nil ? "gag-guc" : Self.doubleClickDefault
+    }
+
     /// Tıklamaya seçilen animasyonu bir kez oynatır. Varsayılan tepkilerin kendi balonları var,
     /// diğerleri Gösteri menüsündeki balonu kullanır.
     func playClick(_ name: String) {
-        let pick = manifest.states[name] != nil ? name : (name == doubleClickAnim ? Self.doubleClickDefault : Self.singleClickDefault)
+        let pick = tikAnim(name, cift: name == doubleClickAnim)
         manualShow = pick
         withAnimation(pick) { [weak self] anim in
             guard let self else { return }
             self.play(pick, kind: .extra, anim: anim, once: true)
-            if pick == "react-happy" {
+            if let r = self.replik("tiklama") {
+                self.say(r, for: 2)
+            } else if pick == "react-happy" {
                 self.say(["Hehe!", "Gıdıklanıyor!", "Patu!", "Kurabiye var mı?", "Merhaba!"].randomElement()!, for: 1.8)
             } else if pick == "gag-cookie" {
                 self.say(["Kurabiye!", "Teşekkürler!", "Nom nom"].randomElement()!, for: 2)
@@ -1321,7 +1540,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let wx = walker.presentation()?.position.x ?? walker.position.x
         let half = w / 2 + 4, W = window.frame.width
         let shift = min(max(wx, half), max(half, W - half)) - wx
-        bubble.position = CGPoint(x: spriteWidth / 2 + shift, y: sizePt * 0.63)
+        bubble.position = CGPoint(x: spriteWidth / 2 + shift, y: sizePt * CGFloat(karakter?.basUstu ?? 0.63))
         bubbleText.string = attr
         bubbleText.frame = CGRect(x: padX, y: tail + padY - 1, width: ceil(ts.width), height: ceil(ts.height))
         CATransaction.commit()
@@ -1345,6 +1564,12 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func sayForState(_ state: String, wasAsleep: Bool) {
         if bubbleSticky { hideBubble() }
+        if karakter != nil {
+            // "thinking" sık geldiği için ara sıra söylenir.
+            if state == "thinking", !wasAsleep, Double.random(in: 0...1) > 0.25 { return }
+            if let r = replik(state) { say(r, for: state == "question" || state == "permission" ? nil : 3) }
+            return
+        }
         switch state {
         case "done": say(["Bitti!", "Tamamdır!", "İş bitti!"].randomElement()!, for: 3)
         case "question": say("Sana bir soru var!", for: nil)
@@ -1358,6 +1583,15 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func sayForShow(_ name: String) {
+        if karakter != nil {
+            guard let r = replik(name) else { return }
+            let gen = generation
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self, self.generation == gen else { return }
+                self.say(r, for: 2.4)
+            }
+            return
+        }
         let lines: [String: (String, Double)] = [
             "gag-force-stone": ("Gel buraya, taş…", 2.4), "gag-force-cookie": ("Kurabiye zamanı!", 2.2),
             "gag-force": ("Hmm…", 1.6), "gag-cookie": ("Nom nom", 1.8), "gag-soup": ("Çorba!", 1.6), "gag-coffee": ("Çorba!", 1.6),
@@ -1378,7 +1612,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
 let manifest = loadManifest(options.framesDir)
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
-let controller = Controller(manifest: manifest, framesDir: options.framesDir)
+let controller = Controller(manifest: manifest, framesDir: options.framesDir,
+                            karakterDir: options.karakterDir ?? options.framesDir.deletingLastPathComponent().appendingPathComponent("karakterler"))
 app.delegate = controller
 log("kareler: \(options.framesDir.path) (\(manifest.states.count) durum)")
 app.run()

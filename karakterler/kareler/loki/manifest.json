@@ -1,0 +1,1784 @@
+{
+ "canvas": {
+  "width": 240,
+  "height": 220
+ },
+ "smooth": true,
+ "facing": "right",
+ "karakter": {
+  "hareket": "isinlanma",
+  "yardimci": "yerde",
+  "iz": "#46D88A",
+  "el": [
+   0.75,
+   0.5
+  ],
+  "tirmanir": false,
+  "sembol": "🐍",
+  "oykuAdi": "Kılık değiştirme",
+  "gucAdi": "İllüzyon",
+  "etiketYardimci": "İllüzyon kopyaları",
+  "replik": {
+   "done": [
+    "Şanlı bir amaç, tamamlandı",
+    "Hepsi planımdı",
+    "Alkışlarınızı kabul ediyorum",
+    "Tanrılara yakışır bir iş",
+    "Tabii ki başardım",
+    "Kimse fark etmedi bile",
+    "Bu kadar kolay olacağını söylemiştim"
+   ],
+   "question": [
+    "Sana bir teklifim var…",
+    "Bir soru. Dürüstçe cevapla.",
+    "Seçim senin… sözde",
+    "Hangisini seçersin, ölümlü?",
+    "İlginç. Ne dersin?"
+   ],
+   "permission": [
+    "İznini istiyorum. Şimdilik.",
+    "Bir tanrı izin ister mi? Bu sefer.",
+    "Evet de, pişman olmazsın",
+    "Anlaşma yapalım mı?",
+    "Kibarca soruyorum, nadiren olur"
+   ],
+   "tool_failure": [
+    "Bu da planın parçasıydı!",
+    "Kim yaptı bunu? Thor mu?",
+    "Bir illüzyondu zaten",
+    "Hmm. Beklenmedik.",
+    "Kimse görmedi, değil mi?",
+    "Bir dahaki sefere…"
+   ],
+   "auth_success": [
+    "Asgard selam verir",
+    "Beni özledin mi?",
+    "Ben geldim. Sevinebilirsin.",
+    "Yaramazlık tanrısı burada",
+    "Sahne benim"
+   ],
+   "subagent_running": [
+    "Hangisi gerçek benim?",
+    "Kopyalarım hallediyor",
+    "Biri ben, biri ben, biri… ben",
+    "Ordum hazır",
+    "İllüzyonlar işte"
+   ],
+   "thinking": [
+    "Bir oyun kuruyorum…",
+    "Plan içinde plan",
+    "Hmm, ne hileli bir fikir",
+    "Herkesten bir adım öndeyim",
+    "Düşünüyorum. Sessiz."
+   ],
+   "tiklama": [
+    "O benim kopyamdı!",
+    "Küstah ölümlü!",
+    "Bana dokunmaya cüret mi?",
+    "Gerçek ben burada değil",
+    "Ne istiyorsun?",
+    "Dikkat et, ısırırım"
+   ],
+   "tutma": [
+    "Ben bir tanrıyım!",
+    "Bırak beni, zavallı",
+    "Beni taşımak bir onurdur",
+    "Uçmayı da bilirim",
+    "Bu bir illüzyon!"
+   ],
+   "efekt": [
+    "İllüzyon!"
+   ],
+   "bosta": [
+    "Thor yine nerede?",
+    "Bir krallık, bir taht… az şey",
+    "Sıkıldım. Biraz yaramazlık?",
+    "Miğferim nerede kaldı?",
+    "Bugün kimseyi kandırmadım",
+    "Bu masaüstü bir tahta benzemiyor",
+    "Plan B, plan C, plan D…",
+    "Bir yılan olmayı özledim"
+   ],
+   "gag-kopya": [
+    "Sayın bakalım",
+    "Hangisi ben?"
+   ],
+   "gag-hancer": [
+    "Dikkat, keskin",
+    "Hokkabazlık sanatı"
+   ],
+   "gag-yilan": [
+    "Tısss!",
+    "Sürpriz!"
+   ],
+   "gag-boynuz": [
+    "Miğfer zamanı",
+    "Şimdi tanıdın mı?"
+   ],
+   "gag-asa": [
+    "Asanın gücü!"
+   ],
+   "gag-oyku": [
+    "Bakalım kim olacağım",
+    "Kılık değiştirme!"
+   ],
+   "gag-guc": [
+    "Yeşil büyü!"
+   ],
+   "gag-dans": [
+    "Asgard dansı"
+   ]
+  },
+  "id": "loki",
+  "ad": "Loki",
+  "yardimciSayisi": 3,
+  "basUstu": 0.727,
+  "isinlanma": "efekt",
+  "etiketler": {
+   "gag-kopya": "Kopyalar",
+   "gag-hancer": "Hançer hokkabazlığı",
+   "gag-yilan": "Yılana dönüşme",
+   "gag-boynuz": "Miğfer",
+   "gag-asa": "Asa ışını",
+   "gag-oyku": "Kılık değiştirme",
+   "gag-guc": "İllüzyon",
+   "gag-dans": "Dans ediyor"
+  },
+  "efektler": [
+   {
+    "ad": "efekt-1",
+    "mermi": "mermi-1",
+    "mermiBoy": 0.3,
+    "yonlu": true,
+    "hiz": 1700,
+    "yay": 0.3,
+    "boy": 1.4,
+    "replik": [
+     "Hançer!",
+     "Yakala bakalım",
+     "Iskalamam"
+    ],
+    "poz": "atis",
+    "birakma": 0.3,
+    "el": [
+     0.742,
+     0.567
+    ]
+   },
+   {
+    "ad": "efekt-2",
+    "mermi": "mermi-2",
+    "mermiBoy": 0.35,
+    "hiz": 1000,
+    "yay": 0.7,
+    "boy": 1.6,
+    "replik": [
+     "Yeşil büyü!",
+     "İllüzyon!",
+     "Sürpriz!"
+    ],
+    "poz": "atis",
+    "birakma": 0.3,
+    "el": [
+     0.742,
+     0.567
+    ]
+   },
+   {
+    "ad": "efekt-3",
+    "iz": {
+     "renk": "#2B6FD8",
+     "ic": "#BFE4FF",
+     "kalin": 4,
+     "parilti": true,
+     "kalis": 0.4
+    },
+    "hiz": 3000,
+    "boy": 1.5,
+    "poz": "gag-asa",
+    "birakma": 0.5,
+    "el": [
+     0.742,
+     0.567
+    ],
+    "replik": [
+     "Asanın gücü!",
+     "Diz çök!",
+     "Mavi taş konuşuyor"
+    ]
+   },
+   {
+    "ad": "efekt-4",
+    "hedef": "uzak",
+    "boy": 1.0,
+    "poz": "tool_running",
+    "birakma": 0.2,
+    "el": [
+     0.742,
+     0.567
+    ],
+    "sure": 2.4,
+    "replik": [
+     "Ben oradayım. Ya da değilim.",
+     "Hangisi gerçek?",
+     "Kopyam selam söylüyor"
+    ]
+   },
+   {
+    "ad": "efekt-5",
+    "mermi": "mermi-5",
+    "mermiBoy": 0.3,
+    "yonlu": true,
+    "hiz": 800,
+    "yay": 0.2,
+    "boy": 1.4,
+    "replik": [
+     "Tıss!",
+     "Yılan zamanı",
+     "Bir yılan, neden olmasın?"
+    ],
+    "poz": "atis",
+    "birakma": 0.3,
+    "el": [
+     0.742,
+     0.567
+    ]
+   }
+  ]
+ },
+ "states": {
+  "idle": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png"
+   ],
+   "durationsMs": [
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
+   ],
+   "loop": true
+  },
+  "walking": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "loop": true
+  },
+  "thinking": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png"
+   ],
+   "durationsMs": [
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150
+   ],
+   "loop": true
+  },
+  "tool_running": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png"
+   ],
+   "durationsMs": [
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "loop": true
+  },
+  "tool_success": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png"
+   ],
+   "durationsMs": [
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75
+   ],
+   "loop": false
+  },
+  "tool_failure": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85
+   ],
+   "loop": true
+  },
+  "question": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95
+   ],
+   "loop": true
+  },
+  "permission": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95,
+    95
+   ],
+   "loop": true
+  },
+  "subagent_running": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "loop": true
+  },
+  "done": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png"
+   ],
+   "durationsMs": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "loop": false
+  },
+  "auth_success": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png"
+   ],
+   "durationsMs": [
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85
+   ],
+   "loop": false
+  },
+  "asleep": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png"
+   ],
+   "durationsMs": [
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190,
+    190
+   ],
+   "loop": true
+  },
+  "react-ears": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "react-happy": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "react-held": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png"
+   ],
+   "durationsMs": [
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110
+   ],
+   "loop": true
+  },
+  "jump": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png"
+   ],
+   "durationsMs": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "loop": true
+  },
+  "gag-dans": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png"
+   ],
+   "durationsMs": [
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75
+   ],
+   "loop": true
+  },
+  "gag-oyku": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png",
+    "30.png",
+    "31.png",
+    "32.png",
+    "33.png",
+    "34.png",
+    "35.png",
+    "36.png",
+    "37.png",
+    "38.png",
+    "39.png",
+    "40.png",
+    "41.png",
+    "42.png",
+    "43.png",
+    "44.png",
+    "45.png",
+    "46.png",
+    "47.png"
+   ],
+   "durationsMs": [
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85
+   ],
+   "loop": false
+  },
+  "gag-guc": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png",
+    "30.png",
+    "31.png"
+   ],
+   "durationsMs": [
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "loop": false
+  },
+  "look-r": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-ur": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-u": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-ul": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-l": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-dl": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-d": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "look-dr": {
+   "frames": [
+    "00.png"
+   ],
+   "durationsMs": [
+    1000
+   ],
+   "loop": true
+  },
+  "gag-kopya": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png",
+    "30.png",
+    "31.png"
+   ],
+   "durationsMs": [
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85
+   ],
+   "loop": false
+  },
+  "gag-hancer": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png"
+   ],
+   "durationsMs": [
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75
+   ],
+   "loop": false
+  },
+  "gag-yilan": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png",
+    "30.png",
+    "31.png",
+    "32.png",
+    "33.png",
+    "34.png",
+    "35.png",
+    "36.png",
+    "37.png",
+    "38.png",
+    "39.png",
+    "40.png",
+    "41.png",
+    "42.png",
+    "43.png"
+   ],
+   "durationsMs": [
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85
+   ],
+   "loop": false
+  },
+  "gag-boynuz": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png"
+   ],
+   "durationsMs": [
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85
+   ],
+   "loop": false
+  },
+  "gag-asa": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png"
+   ],
+   "durationsMs": [
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "loop": false
+  },
+  "atis": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png"
+   ],
+   "durationsMs": [
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55
+   ],
+   "loop": false
+  },
+  "efekt": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "efekt-1": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "mermi-1": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png"
+   ],
+   "durationsMs": [
+    50,
+    50,
+    50,
+    50
+   ],
+   "loop": true
+  },
+  "efekt-2": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "mermi-2": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": true
+  },
+  "efekt-3": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "efekt-4": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png"
+   ],
+   "durationsMs": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "loop": false
+  },
+  "efekt-5": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png"
+   ],
+   "durationsMs": [
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "loop": false
+  },
+  "mermi-5": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": true
+  },
+  "yardimci-1": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png"
+   ],
+   "durationsMs": [
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110
+   ],
+   "loop": true
+  },
+  "yardimci-2": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png"
+   ],
+   "durationsMs": [
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110
+   ],
+   "loop": true
+  },
+  "yardimci-3": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png"
+   ],
+   "durationsMs": [
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110
+   ],
+   "loop": true
+  }
+ }
+}

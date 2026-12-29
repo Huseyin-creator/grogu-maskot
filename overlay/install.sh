@@ -11,6 +11,8 @@ mkdir -p "$DEST"
 cp build/GroguOverlay "$DEST/GroguOverlay"
 rm -rf "$DEST/frames.new" && cp -R ../grogu/overlay-frames "$DEST/frames.new"
 rm -rf "$DEST/frames" && mv "$DEST/frames.new" "$DEST/frames"
+rm -rf "$DEST/karakterler.new" && cp -R ../karakterler/kareler "$DEST/karakterler.new"
+rm -rf "$DEST/karakterler" && mv "$DEST/karakterler.new" "$DEST/karakterler"
 sed "s#__DEST__#$DEST#g" com.huseyin.grogu-overlay.plist > "$PLIST"
 plutil -lint "$PLIST" >/dev/null
 launchctl bootout "gui/$(id -u)/com.huseyin.grogu-overlay" 2>/dev/null || true

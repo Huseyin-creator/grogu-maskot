@@ -23,3 +23,7 @@ overlay/build/
 *.log
 mascot-studio/public/mascot/grogu/
 mascot-studio/public/mascot/grogu.html
+
+# Python onbellegi ve yarim kalan uretim
+karakterler/__pycache__/
+*.yeni/

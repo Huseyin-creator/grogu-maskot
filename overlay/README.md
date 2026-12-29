@@ -61,3 +61,23 @@ Gerekli durumlar: `idle, walking, thinking, tool_running, tool_success, tool_fai
 ## Deneme kancası
 
 Başka bir süreçten `DistributedNotificationCenter` ile `com.huseyin.grogu.play` bildirimi gönderilebilir; `object` bir durum adı ya da `jump`, `click`, `float`, `fling` olabilir.
+
+## Marvel karakterleri
+
+Pati menüsü > **Karakter**: Grogu, Spider-Man, Iron Man, Doctor Doom, Doctor Strange, Deadpool, Loki, Venom. Seçim saklanır. Kod `karakterler.swift` içinde, Grogu seçiliyken çalışmaz.
+
+| Karakter | Alt ajanlar | Ekran efekti | Hareket |
+|---|---|---|---|
+| Spider-Man | İpten sarkan örümcekler | Ağ | Ağla sallanma, pencere kenarına tırmanma |
+| Iron Man | Vision ve zırhlar | Repulsor | Uçma |
+| Doctor Doom | Doombot'lar | Yeşil büyü çemberi | Süzülme |
+| Doctor Strange | Portal kopyaları | Portal | Portaldan geçiş |
+| Deadpool | Varyantlar | BAM! | Havada takla |
+| Loki | İllüzyon kopyaları | İllüzyon | Işınlanma |
+| Venom | Simbiyot damlaları | Sıçrayan simbiyot | Sıçrama, tırmanma |
+
+- **Alt ajanlar:** en güncel oturumun `activeSubagentCount` değeri kadar yardımcı görünür (en fazla 6).
+- **Ekran efekti:** 1,5–4 dakikada bir, 4,2 saniyede silinir, tıklamaları engellemez. Menüden kapatılır ya da "Efekti şimdi göster" ile denenir.
+- **Kareler:** `karakterler/kareler/<id>/`. Çizimi değiştirince `python3 karakterler/uret.py [id]` (Pillow gerekir), sonra `./install.sh`.
+- **Elle çalıştırma:** `build/GroguOverlay --frames ../grogu/overlay-frames --karakterler ../karakterler/kareler`
+- **Deneme bildirimleri:** `karakter:<id>`, `yardimci:<n>` (30 sn), `efekt`, `tirman`, `resim` (yalnız uygulamanın kendi çizimini geçici klasöre yazar).

@@ -1,0 +1,214 @@
+{
+  "_rule": "Never delete or reword a task (id, title, done_when); new tasks may be added. Only status and evidence change. status: todo -> in_progress when work on it starts -> done only when every part of done_when is met, including any sign-off it names (passing tests alone do not close a task that also needs the user's approval) -> blocked when it cannot move, with the reason in evidence. evidence: what proves the status, e.g. the command run and its result, a file path, a date.",
+  "updated": "2026-12-29",
+  "tasks": [
+    {
+      "id": "EXAMPLE-01",
+      "title": "...",
+      "priority": 1,
+      "done_when": "A measurable finish line: which check passes, who signs off",
+      "status": "todo",
+      "evidence": ""
+    },
+    {
+      "id": "SPIDER-01",
+      "title": "Spider-Man poz sayfası",
+      "priority": 1,
+      "done_when": "Duruş, yürüme, ağda sallanma, düşünme, hata ve uyku pozları tek sayfada; kullanıcı onayladı (brief 5.1)",
+      "status": "done",
+      "evidence": "2026-12-29: kullanıcı 'çok güzel' dedi, netlik ve gerçeğe yakınlık istedi; çizim tam çözünürlükte yenilendi (karakterler/onizleme/spiderman.png)."
+    },
+    {
+      "id": "SPIDER-02",
+      "title": "Karakter seçimi menüsü",
+      "priority": 2,
+      "done_when": "Menüden Grogu <-> Spider-Man geçişi çalışıyor, seçim yeniden başlatınca korunuyor (brief 5.3)",
+      "status": "done",
+      "evidence": "2026-12-29: karakter değişimi ve yeniden kurulumdan sonra seçimin korunduğu çalışan uygulamada görüldü."
+    },
+    {
+      "id": "SPIDER-03",
+      "title": "Spider-Man durum animasyonları",
+      "priority": 3,
+      "done_when": "overlay/build.sh hatasız; overlay/README.md'deki zorunlu 12 durumun hepsi Spider-Man manifest'inde var (brief 5.2)",
+      "status": "done",
+      "evidence": "2026-12-29: overlay/build.sh derlendi; zorunlu 12 durum karakterler/kareler/spiderman/manifest.json içinde."
+    },
+    {
+      "id": "SPIDER-04",
+      "title": "Alt ajan örümcekleri",
+      "priority": 4,
+      "done_when": "activeSubagentCount 3 iken 3 örümcek görünüyor, 0 olunca 5 saniye içinde gidiyorlar (brief 5.4)",
+      "status": "done",
+      "evidence": "2026-12-29: durum dosyasında activeSubagentCount=3 iken 3 yardımcı; dosya kalkınca yaklaşık 3 sn sonra 0."
+    },
+    {
+      "id": "SPIDER-05",
+      "title": "Ekrana ağ atma efekti",
+      "priority": 5,
+      "done_when": "Efekt tıklamaları engellemiyor ve en geç 6 saniyede siliniyor (brief 5.5)",
+      "status": "done",
+      "evidence": "2026-12-29: efekt sırasında pencere fareyi geçiriyor (fareGecer=true), damga 4,2 sn'de siliniyor."
+    },
+    {
+      "id": "SPIDER-06",
+      "title": "Ağla sallanma ve tırmanma",
+      "priority": 6,
+      "done_when": "Spider-Man pencereler arasında ağla sallanıyor ve pencereye tırmanıyor; boşta işlemci %2'nin altında (brief 5.6)",
+      "status": "done",
+      "evidence": "2026-12-29: ağla sallanma ve deneme penceresine tırmanma çalıştı; işlemci %0,6."
+    },
+    {
+      "id": "SPIDER-07",
+      "title": "Spider-Man balonları ve canlı onay",
+      "priority": 7,
+      "done_when": "Türkçe balonlar çalışıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
+      "status": "in_progress",
+      "evidence": "2026-12-29: balonlar çalışıyor; kullanıcının masaüstünde canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalite ölçüsü sayıldı, açık onay sorulacak."
+    },
+    {
+      "id": "IRON-MAN-01",
+      "title": "Iron Man karakteri",
+      "priority": 8,
+      "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
+      "status": "in_progress",
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalitesinde değil; TUR2 görevlerinde yenilenecek."
+    },
+    {
+      "id": "DOCTOR-DOOM-01",
+      "title": "Doctor Doom karakteri",
+      "priority": 9,
+      "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
+      "status": "in_progress",
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalitesinde değil; TUR2 görevlerinde yenilenecek."
+    },
+    {
+      "id": "DOCTOR-STRANGE-01",
+      "title": "Doctor Strange karakteri",
+      "priority": 10,
+      "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
+      "status": "in_progress",
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalitesinde değil; TUR2 görevlerinde yenilenecek."
+    },
+    {
+      "id": "DEADPOOL-01",
+      "title": "Deadpool karakteri",
+      "priority": 11,
+      "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
+      "status": "in_progress",
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalitesinde değil; TUR2 görevlerinde yenilenecek."
+    },
+    {
+      "id": "LOKI-01",
+      "title": "Loki karakteri",
+      "priority": 12,
+      "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
+      "status": "in_progress",
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalitesinde değil; TUR2 görevlerinde yenilenecek."
+    },
+    {
+      "id": "VENOM-01",
+      "title": "Venom karakteri",
+      "priority": 13,
+      "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
+      "status": "in_progress",
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalitesinde değil; TUR2 görevlerinde yenilenecek."
+    },
+    {
+      "id": "TUR2-01",
+      "title": "Strange'i yenile",
+      "priority": 14,
+      "done_when": "Uzun dar yüzlü, Benedict Cumberbatch'in Strange'ine benzeyen çizim; en az 3 farklı ekran efekti; kullanıcı beğendiğini söyledi",
+      "status": "in_progress",
+      "evidence": "2026-12-29 (69dffa5): Strange yeni yuz/oran, 9 sahne, 6 uzaga atis efekti canlida yakalandi. Kullanici onayi bekleniyor."
+    },
+    {
+      "id": "TUR2-02",
+      "title": "Venom'u yenile",
+      "priority": 15,
+      "done_when": "İri kaslı gövde, küçük kafa, sivri diş ve uzun dil; en az 3 farklı ekran efekti; kullanıcı beğendiğini söyledi",
+      "status": "in_progress",
+      "evidence": "2026-12-29 (e88e906): Venom iri govde, film yuzu, 15 sahne, 5 efekt canlida yakalandi. Kullanici onayi bekleniyor."
+    },
+    {
+      "id": "TUR2-03",
+      "title": "Iron Man'i yenile",
+      "priority": 16,
+      "done_when": "Kask gövdeye oranla küçüldü, panel çizgileri eklendi; en az 3 farklı ekran efekti; kullanıcı beğendiğini söyledi",
+      "status": "in_progress",
+      "evidence": "2026-12-29 (58e2640): Iron Man kucuk kask, paneller, 15 sahne, 5 efekt canlida yakalandi. Kullanici onayi bekleniyor."
+    },
+    {
+      "id": "TUR2-04",
+      "title": "Loki'yi yenile",
+      "priority": 17,
+      "done_when": "Filmdeki Loki'ye benzeyen ince uzun yüz; en az 3 farklı ekran efekti; kullanıcı beğendiğini söyledi",
+      "status": "in_progress",
+      "evidence": "2026-12-29 (b19dd03): Loki ince yuz, 17 sahne, 5 efekt canlida yakalandi. Kullanici onayi bekleniyor."
+    },
+    {
+      "id": "TUR2-05",
+      "title": "Doom ve Deadpool'u yenile",
+      "priority": 18,
+      "done_when": "İkisinde de oran ve kostüm ayrıntısı yenilendi, en az 3 farklı ekran efekti var; kullanıcı beğendiğini söyledi",
+      "status": "in_progress",
+      "evidence": "2026-12-29 (3522fcf): Doom 4 efektin hepsi (simsek, kure, buyu dairesi, kalkan) ve Deadpool 5 efektin hepsi (katana, tabanca, chimichanga, bomba, tek boynuzlu at) canlida yakalandi. Kullanici onayi bekleniyor."
+    },
+    {
+      "id": "TUR2-06",
+      "title": "Çok sayıda söz ve sahne",
+      "priority": 19,
+      "done_when": "Her karakterde durum başına en az 5 söz, en az 3 yeni gag sahnesi; aynı söz art arda gelmiyor",
+      "status": "in_progress",
+      "evidence": "2026-12-29: 7 karakterde durum basina 5+ soz, bosta sohbet, gag sahneleri; replik() ayni sozu art arda vermiyor. Kullanici kontrolu bekleniyor."
+    },
+    {
+      "id": "TUR2-07",
+      "title": "Boyut ve performans kontrolü",
+      "priority": 20,
+      "done_when": "Küçük, Orta ve Büyük boyda bozuk kare yok; her karakterde boşta işlemci %2'nin altında; Grogu ve Spider-Man çizimi değişmedi",
+      "status": "in_progress",
+      "evidence": "2026-12-29: boy:Küçük/Büyük ile 7 karakter tam figur canlida cekildi, bozuk kare gorulmedi (tek poz/karakter). CPU top ile %0.4-0.8, ama Claude calisirken (tool_running) olculdu; bosta olcum yapilmadi. Spider-Man eski kareleri degismedi."
+    },
+    {
+      "id": "TUR2-08",
+      "title": "Uzağa fırlatma efektleri",
+      "priority": 21,
+      "done_when": "Spider-Man dahil her karakterde en az 3 farklı uzağa fırlatma efekti var; hedef ekranın uzak noktalarına ulaşıyor, tıklamaları engellemiyor ve en geç 6 saniyede siliniyor; kullanıcı beğendiğini söyledi",
+      "status": "in_progress",
+      "evidence": "2026-12-29: 7 karakterde 4-6 uzaga atis efekti; her efekt cek.sh ile en az bir kez canlida yakalandi. Sure: birakma+ucus+sure en fazla ~5.8 sn (Spider-Man kose agi 4.4 sn'ye indirildi). Bosta poz oynatma denenmedi: Claude calisirken poz oynamiyor, karakter yalniz hedefe donuyor. Kullanici onayi bekleniyor."
+    },
+    {
+      "id": "SPIDER-08",
+      "title": "Spider-Man kostum secenegi (Tom Holland film kostumu)",
+      "status": "in_progress",
+      "priority": "medium",
+      "done_when": "Pati menusunden Spider-Man icin klasik ve Tom Holland kostumu secilebiliyor; secim yeniden acilista korunuyor; kullanici iki kostumu de deneyip onayladi",
+      "evidence": "2026-12-29: spiderman-holland kostumu (canli kirmizi, siyah ag, kalin goz cercevesi, lacivert bacak) uretildi; menude Kostum alt menusu, secim kostum.<id> ile korunuyor; canlida karakter:spiderman-holland ile gecis goruldu. Kullanici onayi bekleniyor."
+    },
+    {
+      "id": "SPIDER-09",
+      "title": "Spider-Man yeni hareketler ve yenilenmis gorunum",
+      "status": "in_progress",
+      "priority": "high",
+      "done_when": "Ipte sarkma, ag koprusu ve sallanirken takla canlida calisiyor; yeni oran/kostum; kullanici begendi",
+      "evidence": "2026-12-29: uc hareket cek.sh (sarkma, kopru, takla) ile tetiklenip konum izlendi ve goruntu alindi; gorunum yenilendi (kucuk kafa, uzun bacak, film gozleri, mavi paneller). Kullanici onayi bekleniyor."
+    },
+    {
+      "id": "SPIDER-10",
+      "title": "Uc tikla sehir sallanmasi",
+      "status": "in_progress",
+      "priority": "high",
+      "done_when": "Spider-Man ya da kostumune uc kez tiklayinca ekranin ust kismindan ag ata ata karsi tarafa yavasca sallanip iniyor; ip ele bagli; kullanici begendi",
+      "evidence": "2026-12-29: cek.sh sehir ile tetiklendi; konum izi ekranin bir ucundan otekine ust bantta sarkac salinimi, ~4.8 sn; ip her karede gorunen konumdan ciziliyor (ipBas). Uc tik gercek fareyle denenmedi. Kullanici onayi bekleniyor."
+    },
+    {
+      "id": "BLENDER-01",
+      "title": "Blender denemesi: tek karakter (Spider-Man) 3D model, render, piksele cevirme",
+      "status": "in_progress",
+      "priority": "high",
+      "done_when": "Blender (/Applications/Blender.app, 5.3.1) ile arka planda Python betigiyle Spider-Man modeli ve en az 4 poz render edildi, piksele cevrildi; mevcut piksel cizimle yan yana karsilastirma sayfasi kullaniciya gosterildi ve kullanici karar verdi",
+      "evidence": "2026-12-29: kullanici Blender kurdu ve \"tek karakterle dene\" dedi. 2026-12-29: blender/spiderman/model.py (CC0 Human Base Meshes govdesi, iskelet, kose rengiyle kostum, 5 poz) ve piksel.py yazildi; karsilastirma sayfalari karakterler/onizleme/blender-spiderman-*.png. Kullanici karari bekleniyor."
+    }
+  ]
+}
