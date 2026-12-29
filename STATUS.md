@@ -7,11 +7,13 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 - Working: Grogu gizli Dock ile birlikte çıkıp iniyor (`e7dd8c4`); masaüstü geçişlerinde yerinde kalıyor (`1de01ad`). İkisi de `overlay/main.swift` içinde.
 - Verified: commit mesajlarına göre `overlay/install.sh` ile derlendi, çalıştı ve davranışı kullanıcı elle denedi.
 - Not verified: `claude-code-mascot-statusline` testleri ve `mascot-studio` derlemesi çalıştırılmadı.
-- Yedi Marvel karakteri çalışıyor ve kurulu (`karakterler/`, `overlay/karakterler.swift`). Kullanıcının masaüstünde canlı onayı bekleniyor.
+- Yedi Marvel karakteri çalışıyor ve kurulu (`karakterler/`, `overlay/karakterler.swift`). Kullanıcı denedi: Spider-Man ölçü, diğer 6 karakter kalite olarak yetersiz. 2. tur planı: `docs/briefs/marvel-tur2.md`, henüz başlamadı.
 
 ## Constraints (rules the user set)
 - "Ama bu kalitede hatta daha iyi olmalı kesinlikle." (kapsam: yeni Marvel karakterleri, ölçü mevcut Grogu) (added 2026-12-29, Opus 5.6)
 - "saatlik limite göre gitmen gerekiyor ... az kalınca durursun sonra otomatik devam edersin" (added 2026-12-29, Opus 5.6)
+- "yüzleri falan çok şişkin", "gerçekçi olsun vücutlar falan da gerçekçi olsun", "benedict e benzesin mesela strange", "venom gerçeğe benzsib" (kapsam: Spider-Man dışındaki Marvel karakterleri) (added 2026-12-29, Opus 5.6)
+- "sözlere bir sürü şey ekle araştır hareketler bir sürü olsun efekt ve hareketler falan" (added 2026-12-29, Opus 5.6)
 
 ## Environment
 - Gerekenler: Mac, Xcode Command Line Tools, Node.js 20+; çizimi yeniden üretmek için Python 3 + Pillow. Tam liste: `NASIL-YAPTIK.md`.
@@ -20,15 +22,17 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 - Stop: menü çubuğundaki pati > Çıkış, ya da `launchctl bootout gui/$(id -u)/com.huseyin.grogu-overlay`
 - Kareleri yeniden üretme: `mascot-studio` içinde `npm run build && python3 scripts/export-grogu.py`
 - Marvel karelerini üretme: `python3 karakterler/uret.py [id]`
+- Canlı deneme: `overlay/deneme/cek.sh` (kullanımı dosyanın başında)
 - Test: `overlay` için otomatik test bulunamadı, elle deneniyor. `claude-code-mascot-statusline` içinde `npm test` (vitest) tanımlı (unverified).
 
 ## Next
-1. Kullanıcı 7 karakteri masaüstünde dener; beğenilmeyenler düzeltilir (`SPIDER-07` ve diğer onay görevleri).
+1. Kullanıcı "devam" deyince `docs/briefs/marvel-tur2.md` oku ve `TUR2-01`'den başla (önce web araştırması). Durmadan ilerle, limiti oku.
 
 ## Open questions
 1. `dock-denemesi` dalı `main`'e birleştirilecek mi?
 
 ## Failed attempts and lessons
+- 7 karakterde aynı kafa kalıbı, aynı iskelet ve ortak pozlar -> Spider-Man dışındakiler şişkin ve özensiz bulundu -> karaktere özel oran, yüz ve sahneler yapılacak (TUR2)
 - Terminalde Grogu (durum satırı, sonra iTerm2 yan paneli) -> beğenilmedi -> yalnızca masaüstünde kaldı. (Kaynak: `NASIL-YAPTIK.md`)
 - Blender ile 3D Grogu -> piksel hâli daha sevimli bulundu -> piksele dönüldü. (Kaynak: `NASIL-YAPTIK.md`)
 - İşlemci %9: `pollMouse` saniyede 10 kez Dock ayarlarını ve açık uygulamaları okuyordu -> `dockMetrics` sonucu 5 sn saklanıyor, fare en altta değilken okunmuyor -> %0,6.

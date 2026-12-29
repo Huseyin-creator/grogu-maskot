@@ -64,7 +64,7 @@
       "priority": 7,
       "done_when": "Türkçe balonlar çalışıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
       "status": "in_progress",
-      "evidence": "2026-12-29: balonlar çalışıyor; kullanıcının masaüstünde canlı onayı bekleniyor."
+      "evidence": "2026-12-29: balonlar çalışıyor; kullanıcının masaüstünde canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalite ölçüsü sayıldı, açık onay sorulacak."
     },
     {
       "id": "IRON-MAN-01",
@@ -72,7 +72,7 @@
       "priority": 8,
       "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
       "status": "in_progress",
-      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor."
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalitesinde değil; TUR2 görevlerinde yenilenecek."
     },
     {
       "id": "DOCTOR-DOOM-01",
@@ -80,7 +80,7 @@
       "priority": 9,
       "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
       "status": "in_progress",
-      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor."
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalitesinde değil; TUR2 görevlerinde yenilenecek."
     },
     {
       "id": "DOCTOR-STRANGE-01",
@@ -88,7 +88,7 @@
       "priority": 10,
       "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
       "status": "in_progress",
-      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor."
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalitesinde değil; TUR2 görevlerinde yenilenecek."
     },
     {
       "id": "DEADPOOL-01",
@@ -96,7 +96,7 @@
       "priority": 11,
       "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
       "status": "in_progress",
-      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor."
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalitesinde değil; TUR2 görevlerinde yenilenecek."
     },
     {
       "id": "LOKI-01",
@@ -104,7 +104,7 @@
       "priority": 12,
       "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
       "status": "in_progress",
-      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor."
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalitesinde değil; TUR2 görevlerinde yenilenecek."
     },
     {
       "id": "VENOM-01",
@@ -112,7 +112,63 @@
       "priority": 13,
       "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
       "status": "in_progress",
-      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor."
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor. Kullanıcı geri bildirimi: Spider-Man kalitesinde değil; TUR2 görevlerinde yenilenecek."
+    },
+    {
+      "id": "TUR2-01",
+      "title": "Strange'i yenile",
+      "priority": 14,
+      "done_when": "Uzun dar yüzlü, Benedict Cumberbatch'in Strange'ine benzeyen çizim; en az 3 farklı ekran efekti; kullanıcı beğendiğini söyledi",
+      "status": "todo",
+      "evidence": ""
+    },
+    {
+      "id": "TUR2-02",
+      "title": "Venom'u yenile",
+      "priority": 15,
+      "done_when": "İri kaslı gövde, küçük kafa, sivri diş ve uzun dil; en az 3 farklı ekran efekti; kullanıcı beğendiğini söyledi",
+      "status": "todo",
+      "evidence": ""
+    },
+    {
+      "id": "TUR2-03",
+      "title": "Iron Man'i yenile",
+      "priority": 16,
+      "done_when": "Kask gövdeye oranla küçüldü, panel çizgileri eklendi; en az 3 farklı ekran efekti; kullanıcı beğendiğini söyledi",
+      "status": "todo",
+      "evidence": ""
+    },
+    {
+      "id": "TUR2-04",
+      "title": "Loki'yi yenile",
+      "priority": 17,
+      "done_when": "Filmdeki Loki'ye benzeyen ince uzun yüz; en az 3 farklı ekran efekti; kullanıcı beğendiğini söyledi",
+      "status": "todo",
+      "evidence": ""
+    },
+    {
+      "id": "TUR2-05",
+      "title": "Doom ve Deadpool'u yenile",
+      "priority": 18,
+      "done_when": "İkisinde de oran ve kostüm ayrıntısı yenilendi, en az 3 farklı ekran efekti var; kullanıcı beğendiğini söyledi",
+      "status": "todo",
+      "evidence": ""
+    },
+    {
+      "id": "TUR2-06",
+      "title": "Çok sayıda söz ve sahne",
+      "priority": 19,
+      "done_when": "Her karakterde durum başına en az 5 söz, en az 3 yeni gag sahnesi; aynı söz art arda gelmiyor",
+      "status": "todo",
+      "evidence": ""
+    },
+    {
+      "id": "TUR2-07",
+      "title": "Boyut ve performans kontrolü",
+      "priority": 20,
+      "done_when": "Küçük, Orta ve Büyük boyda bozuk kare yok; her karakterde boşta işlemci %2'nin altında; Grogu ve Spider-Man çizimi değişmedi",
+      "status": "todo",
+      "evidence": ""
     }
   ]
 }
