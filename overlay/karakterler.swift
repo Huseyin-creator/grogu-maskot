@@ -294,6 +294,7 @@ extension Controller {
             face(right: saga)
             play("tool_running", kind: .extra, anim: guc, once: true)
         }
+        if current?.kind == .claude { face(right: saga) }
         if let r = replik("efekt") { say(r, for: 1.8) }
 
         var gecikme = 0.1
@@ -456,7 +457,7 @@ extension Controller {
         let yon: CGFloat = saga == artFacesRight ? 1 : -1
         let yollar = nok.map { p -> CGPath in
             let c = CGMutablePath()
-            c.move(to: CGPoint(x: p.x + yon * spriteWidth * 0.165, y: p.y + sizePt * 0.63))
+            c.move(to: CGPoint(x: p.x + yon * spriteWidth * 0.15, y: p.y + sizePt * 0.47))
             c.addLine(to: sabit)
             return c
         }

@@ -239,7 +239,6 @@ def hata(k, p, i):
     f, el = figur(k, x=59.5 + d * 0.5, goz='uzgun' if kopuk < 0.3 else 'genis', kafa_dy=1.4 - 9 * kopuk, kafa_aci=-5 + 14 * kopuk * sin(p * 2), sol_el=(-15.5, -29 - 5 * kopuk), sag_el=(15.5, -29 - 5 * kopuk), sol_dirsek=-1, sag_dirsek=1,
                   on=('sol', 'sag'), sol_ayak=(-6, 17.2), sag_ayak=(6, 17.2), faz=p)
     renk, ic = ('#FFD23A', '#FFF6B0') if k.id == 'spiderman' else ('#E8404A', '#FFB0A8')
-    ust = 78 - k.bas_ustu - (12 if k.id != 'loki' else 6)
     if k.id == 'loki':
         yazi(f, 92, 34, '!', renk, 1.6, k.kontur)
         return f
@@ -668,7 +667,7 @@ def uret(kid):
     yaz('efekt', 12, 70, kid in ('strange', 'doom', 'loki'), lambda i: efekt(k, i, 12))
     if kid in ('strange', 'doom', 'loki'):  # buyume bir kez, sonra donen kisim
         durum['efekt']['loop'] = False
-    b = dict(BILGI[kid], id=kid, ad=k.ad, yardimciSayisi=len(y), basUstu=round((H - (78 - k.bas_ustu - 8)) / H, 3))
+    b = dict(BILGI[kid], id=kid, ad=k.ad, yardimciSayisi=len(y), basUstu=round((H - k.bas_ustu + 1) / H, 3))
     (gecici / 'manifest.json').write_text(json.dumps(dict(canvas=dict(width=W * 2, height=H * 2), smooth=True, facing='right', karakter=b, states=durum), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     if hedef.exists():
         shutil.rmtree(hedef)

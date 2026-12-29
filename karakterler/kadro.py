@@ -109,7 +109,7 @@ class Karakter:
     omuzluk = None
     ayak_boy = 2.8
     pelerin = None
-    bas_ustu = 35  # basin en ust birimi, balon yeri icin
+    bas_ustu = 35  # ayaktayken basin en ust noktasi (y birimi); balon bunun ustune gelir
 
     def arka(self, t, g, e, p):
         if self.pelerin:

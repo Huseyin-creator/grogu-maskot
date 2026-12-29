@@ -15,104 +15,104 @@
       "title": "Spider-Man poz sayfası",
       "priority": 1,
       "done_when": "Duruş, yürüme, ağda sallanma, düşünme, hata ve uyku pozları tek sayfada; kullanıcı onayladı (brief 5.1)",
-      "status": "in_progress",
-      "evidence": "2026-12-29: karakterler/onizleme/spiderman-pozlar.png üretildi (python3 karakterler/spiderman.py). Kullanıcı onayı bekleniyor."
+      "status": "done",
+      "evidence": "2026-12-29: kullanıcı 'çok güzel' dedi, netlik ve gerçeğe yakınlık istedi; çizim tam çözünürlükte yenilendi (karakterler/onizleme/spiderman.png)."
     },
     {
       "id": "SPIDER-02",
       "title": "Karakter seçimi menüsü",
       "priority": 2,
       "done_when": "Menüden Grogu <-> Spider-Man geçişi çalışıyor, seçim yeniden başlatınca korunuyor (brief 5.3)",
-      "status": "todo",
-      "evidence": ""
+      "status": "done",
+      "evidence": "2026-12-29: karakter değişimi ve yeniden kurulumdan sonra seçimin korunduğu çalışan uygulamada görüldü."
     },
     {
       "id": "SPIDER-03",
       "title": "Spider-Man durum animasyonları",
       "priority": 3,
       "done_when": "overlay/build.sh hatasız; overlay/README.md'deki zorunlu 12 durumun hepsi Spider-Man manifest'inde var (brief 5.2)",
-      "status": "todo",
-      "evidence": ""
+      "status": "done",
+      "evidence": "2026-12-29: overlay/build.sh derlendi; zorunlu 12 durum karakterler/kareler/spiderman/manifest.json içinde."
     },
     {
       "id": "SPIDER-04",
       "title": "Alt ajan örümcekleri",
       "priority": 4,
       "done_when": "activeSubagentCount 3 iken 3 örümcek görünüyor, 0 olunca 5 saniye içinde gidiyorlar (brief 5.4)",
-      "status": "todo",
-      "evidence": ""
+      "status": "done",
+      "evidence": "2026-12-29: durum dosyasında activeSubagentCount=3 iken 3 yardımcı; dosya kalkınca yaklaşık 3 sn sonra 0."
     },
     {
       "id": "SPIDER-05",
       "title": "Ekrana ağ atma efekti",
       "priority": 5,
       "done_when": "Efekt tıklamaları engellemiyor ve en geç 6 saniyede siliniyor (brief 5.5)",
-      "status": "todo",
-      "evidence": ""
+      "status": "done",
+      "evidence": "2026-12-29: efekt sırasında pencere fareyi geçiriyor (fareGecer=true), damga 4,2 sn'de siliniyor."
     },
     {
       "id": "SPIDER-06",
       "title": "Ağla sallanma ve tırmanma",
       "priority": 6,
       "done_when": "Spider-Man pencereler arasında ağla sallanıyor ve pencereye tırmanıyor; boşta işlemci %2'nin altında (brief 5.6)",
-      "status": "todo",
-      "evidence": ""
+      "status": "done",
+      "evidence": "2026-12-29: ağla sallanma ve deneme penceresine tırmanma çalıştı; işlemci %0,6."
     },
     {
       "id": "SPIDER-07",
       "title": "Spider-Man balonları ve canlı onay",
       "priority": 7,
       "done_when": "Türkçe balonlar çalışıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29: balonlar çalışıyor; kullanıcının masaüstünde canlı onayı bekleniyor."
     },
     {
       "id": "IRON-MAN-01",
       "title": "Iron Man karakteri",
       "priority": 8,
       "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor."
     },
     {
       "id": "DOCTOR-DOOM-01",
       "title": "Doctor Doom karakteri",
       "priority": 9,
       "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor."
     },
     {
       "id": "DOCTOR-STRANGE-01",
       "title": "Doctor Strange karakteri",
       "priority": 10,
       "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor."
     },
     {
       "id": "DEADPOOL-01",
       "title": "Deadpool karakteri",
       "priority": 11,
       "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor."
     },
     {
       "id": "LOKI-01",
       "title": "Loki karakteri",
       "priority": 12,
       "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor."
     },
     {
       "id": "VENOM-01",
       "title": "Venom karakteri",
       "priority": 13,
       "done_when": "Brief 5.2-5.6 bu karakter için sağlanıyor; kullanıcı masaüstünde deneyip onayladı (brief 5.7)",
-      "status": "todo",
-      "evidence": ""
+      "status": "in_progress",
+      "evidence": "2026-12-29: çizim, yardımcı, efekt ve hareket çalışan uygulamada denendi; kullanıcının canlı onayı bekleniyor."
     }
   ]
 }

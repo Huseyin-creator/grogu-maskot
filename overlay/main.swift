@@ -1112,9 +1112,14 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func startJump(_ now: Date) -> Bool {
         let here = walker.position
         var options = scanSurfaces().filter { $0.id != surface.id }
-        if surface.id != 0 { options.append(floorSurface()) }
+        // Marvel karakterleri uygun pencere olmasa da (ör. tam ekran uygulama) yerde sallanır, uçar, ışınlanır.
+        if surface.id != 0 || karakter != nil { options.append(floorSurface()) }
         guard let target = options.randomElement() else { return false }
-        let near = min(max(here.x + .random(in: -160...160), target.minX), target.maxX)
+        var near = min(max(here.x + .random(in: -160...160), target.minX), target.maxX)
+        if target.id == 0, surface.id == 0 {
+            let saga = here.x < window.frame.width * 0.3 || (here.x < window.frame.width * 0.7 && Bool.random())
+            near = here.x + (saga ? 1 : -1) * .random(in: 260...600)
+        }
         let to = CGPoint(x: target.id == 0 ? clampX(near) : near, y: standingY(target))
         let dist = hypot(to.x - here.x, to.y - here.y)
         guard dist > 20, dist < window.frame.height * 1.2 else { return false }

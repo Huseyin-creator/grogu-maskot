@@ -6,8 +6,8 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 - Aktif dal: `marvel-karakterleri` (`dock-denemesi` üzerinden açıldı). Brief: `docs/briefs/marvel-karakterleri.md`, karar yetkileri 7. bölümde.
 - Working: Grogu gizli Dock ile birlikte çıkıp iniyor (`e7dd8c4`); masaüstü geçişlerinde yerinde kalıyor (`1de01ad`). İkisi de `overlay/main.swift` içinde.
 - Verified: commit mesajlarına göre `overlay/install.sh` ile derlendi, çalıştı ve davranışı kullanıcı elle denedi.
-- Not verified: bu dosya yazılırken hiçbir derleme ya da test çalıştırılmadı. Aşağıdaki komutlar README ve betiklerden okundu.
-- Spider-Man poz sayfası çizildi (`karakterler/`), kullanıcı onayı bekleniyor; onaydan önce animasyona geçilmez.
+- Not verified: `claude-code-mascot-statusline` testleri ve `mascot-studio` derlemesi çalıştırılmadı.
+- Yedi Marvel karakteri çalışıyor ve kurulu (`karakterler/`, `overlay/karakterler.swift`). Kullanıcının masaüstünde canlı onayı bekleniyor.
 
 ## Constraints (rules the user set)
 - "Ama bu kalitede hatta daha iyi olmalı kesinlikle." (kapsam: yeni Marvel karakterleri, ölçü mevcut Grogu) (added 2026-12-29, Opus 5.6)
@@ -19,10 +19,11 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 - Start (derler, kurar, başlatır): `overlay/install.sh`
 - Stop: menü çubuğundaki pati > Çıkış, ya da `launchctl bootout gui/$(id -u)/com.huseyin.grogu-overlay`
 - Kareleri yeniden üretme: `mascot-studio` içinde `npm run build && python3 scripts/export-grogu.py`
+- Marvel karelerini üretme: `python3 karakterler/uret.py [id]`
 - Test: `overlay` için otomatik test bulunamadı, elle deneniyor. `claude-code-mascot-statusline` içinde `npm test` (vitest) tanımlı (unverified).
 
 ## Next
-1. Spider-Man poz sayfası (`SPIDER-01`), sonra kullanıcı onayı.
+1. Kullanıcı 7 karakteri masaüstünde dener; beğenilmeyenler düzeltilir (`SPIDER-07` ve diğer onay görevleri).
 
 ## Open questions
 1. `dock-denemesi` dalı `main`'e birleştirilecek mi?
@@ -30,6 +31,8 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 ## Failed attempts and lessons
 - Terminalde Grogu (durum satırı, sonra iTerm2 yan paneli) -> beğenilmedi -> yalnızca masaüstünde kaldı. (Kaynak: `NASIL-YAPTIK.md`)
 - Blender ile 3D Grogu -> piksel hâli daha sevimli bulundu -> piksele dönüldü. (Kaynak: `NASIL-YAPTIK.md`)
+- İşlemci %9: `pollMouse` saniyede 10 kez Dock ayarlarını ve açık uygulamaları okuyordu -> `dockMetrics` sonucu 5 sn saklanıyor, fare en altta değilken okunmuyor -> %0,6.
+- 120x110 ızgarada çizip 2 kat büyütmek -> ayrıntı kayboluyordu -> 240x220'de çizilip 2x kaydediliyor, yumuşak küçültülüyor.
 
 ## Decisions and assumptions
 | Topic | Decision / assumption |
@@ -46,3 +49,5 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 | Yetki (kullanıcı, 2026-12-29) | Sormadan: kod, çizim, derleme, `install.sh`, yeni dalda yerel commit. Push, silme, para harcama: sorulur |
 | Limit takibi | Yüzde ve sıfırlanma saati: `~/Library/Application Support/Adalmon/ClaudeStatusLine/` içindeki en yeni `last-sent-*` dosyası |
 | Çizim yöntemi | Marvel karakterleri Clawd kaplaması değil, `karakterler/pikselkit.py` içindeki eklemli iskeletle Python'da çizilir (sallanma ve baş aşağı pozlar için); kanvas ve ayak hizası Grogu ile aynı |
+| Kural | `pollMouse` gibi sık çağrılan yerlerde sistem ayarı ya da uygulama listesi okunmaz, sonuç saklanır |
+| Onay sırası (kullanıcı, 2026-12-29) | "devam et hepsini bitir": karakterler arasında onay beklenmedi, canlı onay en sonda |

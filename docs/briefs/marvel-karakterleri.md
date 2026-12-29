@@ -63,3 +63,5 @@ Kareler Grogu ile yan yana incelenir. Bozuk piksel, kayan ayak ya da titreyen ka
 ## 10. Log
 - 2026-12-29 drafted, kullanıcı onayladı
 - 2026-12-29 Tek başına karar: çizim için ortak eklemli iskelet (`karakterler/pikselkit.py`), aynı kalıp diğer karakterlerde kullanılacak
+- 2026-12-29 Kullanıcı: "devam et hepsini bitir". Karakterler arası onay kaldırıldı, canlı onay sona alındı
+- 2026-12-29 Tek başına karar: uygun pencere yoksa Marvel karakterleri özel hareketlerini yerde yapar
