@@ -21,44 +21,224 @@
   "replik": {
    "done": [
     "Bitti! Alkış? Yok mu?",
-    "Maksimum efor!"
+    "Maksimum efor!",
+    "Bunu senarist bile beklemiyordu",
+    "İş tamam, chimichanga zamanı",
+    "Bir yıldız ver bari",
+    "Gördün mü? Hiç bir şey patlamadı",
+    "Ve… perde!"
    ],
    "question": [
-    "Pışt, ekranın önündeki! Soru var!"
+    "Pışt, ekranın önündeki! Soru var!",
+    "Evet, sen! Bir sorum var",
+    "Seçim zamanı, okuyucu",
+    "Bunu bana bırakma, ben karar veremem",
+    "A mı B mi? Ya da chimichanga?"
    ],
    "permission": [
-    "İzin ver, yoksa şarkı söylerim"
+    "İzin ver, yoksa şarkı söylerim",
+    "Hadi ama, evet de",
+    "Onay butonuna bas, kimse bakmıyor",
+    "Lütfen? Tatlı olurum",
+    "İzin? Yoksa dördüncü duvarı yıkarım"
    ],
    "tool_failure": [
     "Kafam koptu, sorun yok, uzar",
-    "Senarist hatası!"
+    "Senarist hatası!",
+    "Bütçe yetmedi",
+    "Bu sahne kesilecek",
+    "Ay! Bu acıttı. Biraz.",
+    "Hata mı? Ben ona özellik derim"
    ],
    "auth_success": [
-    "Özledin mi beni?"
+    "Özledin mi beni?",
+    "Ta-daa!",
+    "Kahraman inişi! Dizim…",
+    "Deadpool burada, sevinin",
+    "Yeniden ben!"
    ],
    "subagent_running": [
-    "Varyantlar, toplanın!"
+    "Varyantlar, toplanın!",
+    "Deadpool ordusu iş başında",
+    "Hepsi ben, hepsi yakışıklı",
+    "Ekip kurduk",
+    "Klonlar çalışıyor, ben izliyorum"
    ],
    "thinking": [
-    "Düşünüyor gibi yapıyorum"
+    "Düşünüyor gibi yapıyorum",
+    "Hmm… chimichanga mı, taco mu?",
+    "Beyin yükleniyor…",
+    "Düşünmek acıtıyor",
+    "Bir planım var. Kötü bir plan."
    ],
    "tiklama": [
     "Gıdıklanıyorum!",
     "Bir daha, bir daha!",
-    "Bu imleç biraz sivri"
+    "Bu imleç biraz sivri",
+    "Hey, yavaş!",
+    "Bana dokundu! Gördünüz mü?",
+    "İmza ister misin?"
    ],
    "tutma": [
     "Kahraman inişi geliyor!",
-    "Uçuyorum anne!"
+    "Uçuyorum anne!",
+    "Beni düşürme, kafam kopar",
+    "Bu bir çeşit lunapark mı?",
+    "Wiii!"
    ],
    "efekt": [
     "BAM!"
+   ],
+   "bosta": [
+    "Bu masaüstü çok sessiz",
+    "Kimse beni izlemiyor mu?",
+    "Wolverine burada mı?",
+    "Bir chimichanga olsa…",
+    "Şu an dördüncü duvardayım",
+    "Tek boynuzlu atım nerede?",
+    "Kodun güzel, yalan yok",
+    "Şarkı söylemememi ister misin? Söylerim."
+   ],
+   "gag-chimichanga": [
+    "Chimichanga!",
+    "Mmm, kızarmış!"
+   ],
+   "gag-tabanca": [
+    "Pew pew!",
+    "Kovboy modu"
+   ],
+   "gag-inis": [
+    "Kahraman inişi!",
+    "Dizim… dizim gitti"
+   ],
+   "gag-unicorn": [
+    "Bak, tek boynuzlu at!",
+    "Büyülü!"
+   ],
+   "gag-oyku": [
+    "Kalp kalp!",
+    "Sizi seviyorum!"
+   ],
+   "gag-guc": [
+    "Katana!"
+   ],
+   "gag-dans": [
+    "Dans pisti benim!"
    ]
   },
   "id": "deadpool",
   "ad": "Deadpool",
   "yardimciSayisi": 3,
-  "basUstu": 0.691
+  "basUstu": 0.718,
+  "etiketler": {
+   "gag-chimichanga": "Chimichanga",
+   "gag-tabanca": "Pew pew",
+   "gag-inis": "Kahraman inişi",
+   "gag-unicorn": "Tek boynuzlu at",
+   "gag-oyku": "Kalpler",
+   "gag-guc": "Katana",
+   "gag-dans": "Dans ediyor"
+  },
+  "efektler": [
+   {
+    "ad": "efekt-1",
+    "mermi": "mermi-1",
+    "mermiBoy": 0.45,
+    "hiz": 1200,
+    "yay": 0.5,
+    "boy": 1.5,
+    "replik": [
+     "Katana yolda!",
+     "Pardon, kaydı!",
+     "Dikkat, sivri!"
+    ],
+    "poz": "atis",
+    "birakma": 0.3,
+    "el": [
+     0.749,
+     0.587
+    ]
+   },
+   {
+    "ad": "efekt",
+    "mermi": "mermi-2",
+    "mermiBoy": 0.12,
+    "yonlu": true,
+    "iz": {
+     "renk": "#E8E8F0",
+     "kalin": 1,
+     "kalis": 0.2
+    },
+    "hiz": 3000,
+    "boy": 1.5,
+    "replik": [
+     "Pew pew!",
+     "BAM!",
+     "Tam on ikiden!"
+    ],
+    "poz": "gag-tabanca",
+    "birakma": 0.15,
+    "el": [
+     0.79,
+     0.48
+    ]
+   },
+   {
+    "ad": "efekt-3",
+    "mermi": "mermi-3",
+    "mermiBoy": 0.32,
+    "hiz": 900,
+    "yay": 1.2,
+    "boy": 1.4,
+    "replik": [
+     "Chimichanga atağı!",
+     "Sıcak servis!",
+     "Ye bunu!"
+    ],
+    "poz": "atis",
+    "birakma": 0.3,
+    "el": [
+     0.749,
+     0.587
+    ]
+   },
+   {
+    "ad": "efekt-4",
+    "mermi": "mermi-4",
+    "mermiBoy": 0.28,
+    "hiz": 850,
+    "yay": 2.2,
+    "boy": 1.9,
+    "replik": [
+     "Bomba! Kaç!",
+     "Ups.",
+     "Bu biraz fazla mı oldu?"
+    ],
+    "poz": "atis",
+    "birakma": 0.3,
+    "el": [
+     0.749,
+     0.587
+    ]
+   },
+   {
+    "ad": "efekt-5",
+    "hedef": "uzak",
+    "boy": 1.6,
+    "poz": "gag-unicorn",
+    "birakma": 0.6,
+    "el": [
+     0.5,
+     0.2
+    ],
+    "sure": 3.4,
+    "replik": [
+     "Tek boynuzlu at!",
+     "Sihirli an!",
+     "Ağlamıyorum, sen ağlıyorsun"
+    ]
+   }
+  ]
  },
  "states": {
   "idle": {
@@ -245,9 +425,17 @@
     "08.png",
     "09.png",
     "10.png",
-    "11.png"
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png"
    ],
    "durationsMs": [
+    85,
+    85,
+    85,
+    85,
     85,
     85,
     85,
@@ -338,25 +526,21 @@
     "08.png",
     "09.png",
     "10.png",
-    "11.png",
-    "12.png",
-    "13.png"
+    "11.png"
    ],
    "durationsMs": [
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95,
-    95
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
    ],
    "loop": true
   },
@@ -412,23 +596,27 @@
     "10.png",
     "11.png",
     "12.png",
-    "13.png"
+    "13.png",
+    "14.png",
+    "15.png"
    ],
    "durationsMs": [
-    90,
-    90,
-    90,
-    90,
-    90,
-    90,
-    90,
-    90,
-    90,
-    90,
-    90,
-    90,
-    90,
-    90
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
    ],
    "loop": false
   },
@@ -876,6 +1064,526 @@
    ],
    "loop": true
   },
+  "gag-chimichanga": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png",
+    "30.png",
+    "31.png",
+    "32.png",
+    "33.png",
+    "34.png",
+    "35.png"
+   ],
+   "durationsMs": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "loop": false
+  },
+  "gag-tabanca": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "gag-inis": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "gag-unicorn": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png",
+    "16.png",
+    "17.png",
+    "18.png",
+    "19.png",
+    "20.png",
+    "21.png",
+    "22.png",
+    "23.png",
+    "24.png",
+    "25.png",
+    "26.png",
+    "27.png",
+    "28.png",
+    "29.png"
+   ],
+   "durationsMs": [
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    85
+   ],
+   "loop": false
+  },
+  "atis": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png"
+   ],
+   "durationsMs": [
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55
+   ],
+   "loop": false
+  },
+  "efekt": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "efekt-1": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "mermi-1": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png"
+   ],
+   "durationsMs": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "loop": true
+  },
+  "mermi-2": {
+   "frames": [
+    "00.png",
+    "01.png"
+   ],
+   "durationsMs": [
+    60,
+    60
+   ],
+   "loop": true
+  },
+  "efekt-3": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "mermi-3": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png"
+   ],
+   "durationsMs": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "loop": true
+  },
+  "efekt-4": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "mermi-4": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": true
+  },
+  "efekt-5": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png",
+    "12.png",
+    "13.png",
+    "14.png",
+    "15.png"
+   ],
+   "durationsMs": [
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "loop": false
+  },
   "yardimci-1": {
    "frames": [
     "00.png",
@@ -956,37 +1664,6 @@
     110
    ],
    "loop": true
-  },
-  "efekt": {
-   "frames": [
-    "00.png",
-    "01.png",
-    "02.png",
-    "03.png",
-    "04.png",
-    "05.png",
-    "06.png",
-    "07.png",
-    "08.png",
-    "09.png",
-    "10.png",
-    "11.png"
-   ],
-   "durationsMs": [
-    70,
-    70,
-    70,
-    70,
-    70,
-    70,
-    70,
-    70,
-    70,
-    70,
-    70,
-    70
-   ],
-   "loop": false
   }
  }
 }
