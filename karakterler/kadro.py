@@ -178,44 +178,84 @@ class Karakter:
 
 
 class Orumcek(Karakter):
+    """Spider-Man (klasik kirmizi-mavi, film ayrintilari): atletik oran, kucuk kafa,
+    kalin cerceveli sivri gozler, kabarik gumus ag hatlari, buyuk gogus orumcegi, mavi yan paneller."""
     ad, id = 'Spider-Man', 'spiderman'
-    ag = '#6E0E2A'
-    ust_kol, baldir = K_MAVI, K_MAVI
-    kol_halka = bacak_halka = (2.4, '#8A1230', True)
-    omuzluk = K_AL
+    KIR = ['#3E0812', '#741022', '#A8182C', '#CC2836', '#EC5A58']
+    MAV = ['#0C1638', '#172B66', '#22449A', '#3466C8', '#6E9AEC']
+    ag = '#4A0A1C'
+    hat = '#F0A0A8'  # kabarik ag hattinin parlak yuzu
+    ust_kol = baldir = MAV
+    alt_kol = el = kaval = ayak = KIR
+    kol_halka = bacak_halka = (2.2, '#4A0A1C', True)
+    omuzluk = KIR
+    kontur = '#16080E'
+    omuz, bel = 9.2, 5.4
+    bacak = (10.6, 10.4)
+    kol = 9.6
+    omuz_y, kafa_y, govde_boy = -14.4, -26.6, 1.18
+    kalca_x = 3.5
+    uzuv = (3.4, 2.6, 2.1, 2.4, 2.0, 1.8, 2.3)
+    bas_ustu = 38
+    G, UST, ALT = 9.4, 11.0, 10.6  # kafa yari genislik, ust, alt
+
+    def ag_deseni(self, u, v, m, dilim, halkalar, kal=0.26):
+        """Merkez m etrafinda isinlar + sarkan halkalar; koyu hat, ustunde ince parlak kenar."""
+        du, dv = u - m[0], v - m[1]
+        r, aci = math.hypot(du, dv), math.atan2(dv, du)
+        k = (aci / dilim + 0.5) % 1
+        d = abs(k - 0.5) * dilim * r
+        if r > 0.9 and d < kal:
+            return self.ag
+        if r > 0.9 and d < kal + 0.2 and (k - 0.5) < 0:
+            return 'hat'
+        sark = r * (0.94 + 0.14 * abs(2 * k - 1))
+        for h in halkalar:
+            if abs(sark - h) < kal:
+                return self.ag
+            if 0 < h - sark < kal + 0.22:
+                return 'hat'
 
     def kafa(self, t, e, goz, bakis, p):
-        bu, bv = bakis[0] * 0.9, 2.2 + bakis[1] * 0.9
+        bu, bv = bakis[0] * 0.7, 1.4 + bakis[1] * 0.7
         dilim = math.pi / 8
 
-        def ag(u, v, i):
-            du, dv = u - bu, v - bv
-            r, aci = math.hypot(du, dv), math.atan2(dv, du)
-            k = (aci / dilim + 0.5) % 1
-            if r > 1.2 and abs(k - 0.5) * dilim * r < 0.27:
-                return self.ag
-            sark = r * (0.93 + 0.15 * abs(2 * k - 1))  # halkalar iki tel arasinda iceri sarkar
-            if any(abs(sark - h) < 0.27 for h in (2.9, 5.9, 8.9, 11.9, 14.9)):
-                return self.ag
-        kabuk(t, e, K_AL, self.kontur, boya=ag)
-        maske_goz(t, e, goz, bakis)
-
-    AMBLEM = ['...##.....##...', '..#..#...#..#..', '..#...#.#...#..', '...##.###.##...', '.....#####.....', '..########### ..'.replace(' ', ''),
-              '.#...#####...#.', '#...#.###.#...#', '#..#..###..#..#', '..#....#....#..', '..#....#....#..', '...#...#...#...']
+        def boya(u, v, i):
+            c = self.ag_deseni(u, v, (bu, bv), dilim, (2.3, 4.6, 6.9, 9.2, 11.5))
+            if c == 'hat':
+                return ton(self.KIR, i + 0.22)
+            return c
+        kabuk(t, e, self.KIR, self.kontur, g=self.G, ust=self.UST, alt=self.ALT, us=1.6, inc=0.9, boya=boya)
+        # film gozleri: sivri, kalin siyah cerceveli, alt kenarda gri golge
+        maske_goz(t, e, goz, (bakis[0] * 0.8, bakis[1] * 0.8), olcek=0.78, merkez=(4.6, -0.2), cerceve=1.15)
 
     def govde_boya(self, u, v, i):
         a = abs(u)
-        r, c = math.floor((v + 11.5) * 2), math.floor(u * 2 + 7.5)
-        if 0 <= r < 12 and 0 <= c < 15 and self.AMBLEM[r][c] == '#':
-            return '#120C18'
-        kirmizi = a < (7.6 if v < -10 else 5.4 + (-3 - v) * 0.3 if v < -3 else 0)
-        if -3.4 < v < -1:
-            return self.ag if abs(v + 3.2) < 0.25 or abs(v + 1.2) < 0.25 else ton(K_AL, i)
-        if not kirmizi:
-            return ton(K_MAVI, i)
-        if a > 1 and abs((a * 0.9 + 0.25) % 2.6 - 1.3) < 0.24 or abs((v + 0.12 * a * a / 2) % 2.5) < 0.42:
-            return self.ag
-        return ton(K_AL, i)
+        # buyuk gogus orumcegi: govde, kafa, 8 bacak
+        sx, sy = u, v + 9.4
+        if (sx / 0.95) ** 2 + (sy / 1.7) ** 2 < 1 or (sx / 0.7) ** 2 + ((sy + 2.0) / 0.75) ** 2 < 1:
+            return '#120A12'
+        for yn in (-1, 1):
+            for (x0, y0, x1, y1) in ((0.6, -1.2, 3.0, -3.2), (0.7, -0.5, 3.6, -1.2), (0.7, 0.3, 3.4, 1.4), (0.6, 0.9, 2.6, 3.2)):
+                ax, ay, bx, by = x0 * yn, y0, x1 * yn, y1
+                L = math.hypot(bx - ax, by - ay)
+                q = ((sx - ax) * (bx - ax) + (sy - ay) * (by - ay)) / (L * L)
+                if 0 <= q <= 1 and math.hypot(sx - ax - q * (bx - ax), sy - ay - q * (by - ay)) < 0.34:
+                    return '#120A12'
+        # mavi yan paneller (belde daralir), mavi kalca bandi yok: klasik kirmizi kemer ve mavi bacak ust
+        w = govde_sekli(v, self.omuz, self.bel)
+        kenar = w * (0.8 if v < -11 else 0.8 - (v + 11) * 0.025)
+        mavi = a > kenar and v < -1.2
+        if mavi:
+            if abs(a - kenar) < 0.45:
+                return '#0A0E22'
+            return ton(self.MAV, i)
+        if v > -1.2:
+            return ton(self.MAV, i) if v > -0.2 else self.ag
+        c = self.ag_deseni(u, v, (0, -9.4), math.pi / 6, (3.0, 5.6, 8.2, 10.8, 13.4), 0.2)
+        if c == 'hat':
+            return ton(self.KIR, i + 0.22)
+        return c or ton(self.KIR, i)
 
 
 class DemirAdam(Karakter):

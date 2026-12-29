@@ -564,11 +564,15 @@ extension Controller {
         let dist = Double(hypot(to.x - from.x, to.y - from.y))
         switch k.hareket {
         case "sallanma":
+            let zorla = zorlaHareket; zorlaHareket = nil
+            let r = zorla == "kopru" ? 0 : zorla == "takla" ? 0.9 : zorla == "salla" ? 0.5 : Double.random(in: 0...1)
+            if r < 0.3, abs(to.x - from.x) > sizePt * 1.6, agKoprusu(from: from, to: to, target: target, now: now) { return true }
             let sure = min(2.0, 0.9 + dist / Double(sizePt * 8))
             hareketBaslat("jump", yon: to.x >= from.x)
             let nok = sallanma(from, to)
             animatePosition(path: yolCiz(nok), to: to, duration: sure, timing: CAMediaTimingFunction(name: .linear))
             agIpi(nok, sure: sure, saga: to.x >= from.x)
+            if r > 0.7 { taklaDon(sure: sure, saga: to.x >= from.x, bas: 0.3, bit: 0.72) }
             hareketBitir("jump", target, now, sure)
         case "ucus", "suzulme":
             let sure = min(2.6, 0.9 + dist / Double(sizePt * (k.hareket == "ucus" ? 6 : 3.6)))
@@ -590,19 +594,158 @@ extension Controller {
             path.move(to: from)
             path.addQuadCurve(to: to, control: CGPoint(x: (from.x + to.x) / 2, y: 2 * tepe - (from.y + to.y) / 2))
             animatePosition(path: path, to: to, duration: sure, timing: CAMediaTimingFunction(name: .easeInEaseOut))
-            // Yatay cevirme ayni transform'da oldugu icin donus acikca birlestirilir.
-            let taban = sprite.affineTransform(), saga = to.x >= from.x
-            let don = CAKeyframeAnimation(keyPath: "transform")
-            don.values = (0...24).map { i in
-                let aci = -2 * CGFloat.pi * CGFloat(i) / 24 * (saga ? 1 : -1)
-                return NSValue(caTransform3D: CATransform3DMakeAffineTransform(taban.concatenating(CGAffineTransform(rotationAngle: aci))))
-            }
-            don.duration = sure
-            sprite.add(don, forKey: "takla")
+            taklaDon(sure: sure, saga: to.x >= from.x)
             hareketBitir("jump", target, now, sure)
         default:
             return false
         }
+        return true
+    }
+
+    /// Hareketin bas..bit araliginda tam tur takla. Yatay cevirme ayni transform'da oldugu icin donus acikca birlestirilir.
+    func taklaDon(sure: Double, saga: Bool, bas: Double = 0, bit: Double = 1) {
+        let taban = sprite.affineTransform()
+        let don = CAKeyframeAnimation(keyPath: "transform")
+        var degerler = [NSValue(caTransform3D: CATransform3DMakeAffineTransform(taban))]
+        var zaman: [NSNumber] = [0]
+        for i in 0...24 {
+            let aci = -2 * CGFloat.pi * CGFloat(i) / 24 * (saga ? 1 : -1)
+            degerler.append(NSValue(caTransform3D: CATransform3DMakeAffineTransform(taban.concatenating(CGAffineTransform(rotationAngle: aci)))))
+            zaman.append(NSNumber(value: bas + (bit - bas) * Double(i) / 24))
+        }
+        degerler.append(degerler.last!); zaman.append(1)
+        don.values = degerler
+        don.keyTimes = zaman
+        don.duration = sure
+        sprite.add(don, forKey: "takla")
+    }
+
+    /// Ag kopru: iki nokta arasina sarkik ag atar, altinda asili karsiya gecer, hedefe iner.
+    func agKoprusu(from: CGPoint, to: CGPoint, target: Surface, now: Date) -> Bool {
+        guard let k = karakter, let root = window.contentView?.layer else { return false }
+        let tavan = window.frame.height - sizePt * 0.2
+        let yuk = min(tavan, max(from.y, to.y) + sizePt * 1.7)
+        let el = sizePt * 0.55   // tirman pozunda eller kanvasin altindan bu kadar yukarida
+        let a = CGPoint(x: from.x, y: yuk), b = CGPoint(x: to.x, y: yuk)
+        let sark = min(sizePt * 0.6, abs(b.x - a.x) * 0.07)
+        let orta = CGPoint(x: (a.x + b.x) / 2, y: yuk - 2 * sark)
+        let kopru = CGMutablePath()
+        kopru.move(to: a); kopru.addQuadCurve(to: b, control: orta)
+        // ucta ag capalari
+        for u in [a, b] {
+            for j in 0..<5 {
+                let aci = CGFloat(j) / 5 * .pi + .pi / 2
+                kopru.move(to: u); kopru.addLine(to: CGPoint(x: u.x + cos(aci) * sizePt * 0.12 * (u == a ? -1 : 1), y: u.y + sin(aci) * sizePt * 0.12))
+            }
+        }
+        let cik = 0.35, gec = min(2.4, max(0.9, Double(abs(b.x - a.x) / (sizePt * 4.5)))), in_ = 0.4
+        let toplam = 0.25 + cik + gec + in_
+        let l = CAShapeLayer()
+        l.actions = sessizEylem
+        l.path = kopru
+        l.fillColor = nil
+        l.strokeColor = hexColor(k.iz)
+        l.lineWidth = 1.6
+        l.shadowOpacity = 0.4; l.shadowRadius = 0.8; l.shadowOffset = .zero
+        root.insertSublayer(l, below: walker)
+        efektler.append(l)
+        let at = CABasicAnimation(keyPath: "strokeEnd"); at.fromValue = 0; at.toValue = 1; at.duration = 0.25
+        let sol = CAKeyframeAnimation(keyPath: "opacity"); sol.values = [1, 1, 0]; sol.keyTimes = [0, NSNumber(value: toplam / (toplam + 1.2)), 1]; sol.duration = toplam + 1.2
+        l.add(at, forKey: "at"); l.add(sol, forKey: "solma")
+        efektSil(l, sonra: toplam + 1.2)
+        // yol: bekle (ag atilir) -> kopruye cik -> kopru boyunca asili -> in
+        var deger: [CGPoint] = [from, from], zaman: [Double] = [0, 0.25 / toplam]
+        let n = 24
+        for i in 0...n {
+            let t = CGFloat(i) / CGFloat(n), s = 1 - t
+            let p = CGPoint(x: s * s * a.x + 2 * s * t * orta.x + t * t * b.x, y: s * s * a.y + 2 * s * t * orta.y + t * t * b.y - el)
+            deger.append(p); zaman.append((0.25 + cik + gec * Double(t)) / toplam)
+        }
+        deger.append(to); zaman.append(1)
+        hareketBaslat("atis", yon: to.x >= from.x)
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        let m = CAKeyframeAnimation(keyPath: "position")
+        m.values = deger.map { NSValue(point: $0) }
+        m.keyTimes = zaman.map { NSNumber(value: $0) }
+        m.duration = toplam
+        walker.position = to
+        walker.add(m, forKey: "move")
+        CATransaction.commit()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            guard let self, self.current?.name == "kopru" else { return }
+            if let j = self.core["jump"] { self.applyFrames(j, once: false, hareketiKoru: true) }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25 + cik) { [weak self] in
+            guard let self, self.current?.name == "kopru" else { return }
+            if let c = self.core["tirman"] ?? self.core["jump"] { self.applyFrames(c, once: false, hareketiKoru: true) }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25 + cik + gec) { [weak self] in
+            guard let self, self.current?.name == "kopru" else { return }
+            if let j = self.core["jump"] { self.applyFrames(j, once: false, hareketiKoru: true) }
+        }
+        if Bool.random(), let r = ["Ağ köprüsü!", "Köprü kuruldu!", "Karşıya geçiyorum"].randomElement() { say(r, for: 1.6) }
+        hareketBitir("kopru", target, now, toplam)
+        log("ag kopru: \(Int(a.x)) -> \(Int(b.x))")
+        return true
+    }
+
+    /// Ekranin tepesine ag atar, yukari cekilir, bas asagi sallanip el sallar, sonra iner.
+    func ipteSarkma(_ now: Date) -> Bool {
+        guard let k = karakter, k.hareket == "sallanma", manifest.states["sarkma"] != nil, !reduceMotion, surface.id == 0 || true,
+              let root = window.contentView?.layer else { return false }
+        let p = walker.presentation()?.position ?? walker.position
+        let H = window.frame.height
+        let ust = CGPoint(x: p.x, y: max(p.y + sizePt, H - sizePt * 1.25))
+        let at = 0.25, cik = 0.9, asili = 3.6, in_ = 1.0
+        let toplam = at + cik + asili + in_
+        var deger: [CGPoint] = [p, p, ust], zaman: [Double] = [0, at, at + cik]
+        for i in 1...6 {
+            deger.append(CGPoint(x: ust.x + sizePt * 0.06 * sin(CGFloat(i) * 1.6), y: ust.y + (i % 2 == 0 ? 1 : -1) * sizePt * 0.07))
+            zaman.append(at + cik + asili * Double(i) / 6.5)
+        }
+        deger.append(ust); zaman.append(at + cik + asili)
+        deger.append(p); zaman.append(toplam)
+        let kt = zaman.map { NSNumber(value: $0 / toplam) }
+        hareketBaslat("jump", yon: sagaBakiyor == artFacesRight)
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        let m = CAKeyframeAnimation(keyPath: "position")
+        m.values = deger.map { NSValue(point: $0) }
+        m.keyTimes = kt
+        m.duration = toplam
+        walker.position = p
+        walker.add(m, forKey: "move")
+        // ip: ekranin tepesinden karakterin elinin/ayaginin hizasina, karakterle birlikte
+        let l = CAShapeLayer()
+        l.actions = sessizEylem
+        l.strokeColor = hexColor(k.iz)
+        l.lineWidth = 1.5
+        l.shadowOpacity = 0.4; l.shadowRadius = 0.8; l.shadowOffset = .zero
+        let yollar = deger.map { q -> CGPath in
+            let c = CGMutablePath(); c.move(to: CGPoint(x: q.x, y: q.y + sizePt * 0.86)); c.addLine(to: CGPoint(x: q.x, y: H)); return c
+        }
+        l.path = yollar.last
+        root.insertSublayer(l, below: walker)
+        efektler.append(l)
+        let ya = CAKeyframeAnimation(keyPath: "path"); ya.values = yollar; ya.keyTimes = kt; ya.duration = toplam
+        let ac = CABasicAnimation(keyPath: "strokeEnd"); ac.fromValue = 0; ac.toValue = 1; ac.duration = at
+        let sol = CAKeyframeAnimation(keyPath: "opacity"); sol.values = [1, 1, 0]; sol.keyTimes = [0, 0.94, 1]; sol.duration = toplam
+        l.add(ya, forKey: "yol"); l.add(ac, forKey: "at"); l.add(sol, forKey: "solma")
+        CATransaction.commit()
+        efektSil(l, sonra: toplam)
+        withAnimation("sarkma") { [weak self] a in
+            DispatchQueue.main.asyncAfter(deadline: .now() + max(0, at + cik - 0.05)) { [weak self] in
+                guard let self, self.current?.name == "sarkma" else { return }
+                self.applyFrames(a, once: false, hareketiKoru: true)
+                if let r = ["Yukarıdan selam!", "Manzara güzel!", "Baş aşağı daha iyi", "Hey, buradayım!", "Ağım sağlam, merak etme"].randomElement() { self.say(r, for: 2.2) }
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + at + cik + asili) { [weak self] in
+            guard let self, self.current?.name == "sarkma" else { return }
+            if let j = self.core["jump"] { self.applyFrames(j, once: false, hareketiKoru: true) }
+        }
+        current = Playing(name: "sarkma", kind: .move, startedAt: now, endsAt: now.addingTimeInterval(toplam), since: claudeSince)
+        tickAfter(toplam)
+        log("ipte sarkma")
         return true
     }
 
@@ -750,7 +893,7 @@ extension Controller {
             try? png.write(to: tmp.appendingPathComponent("grogu-resim.png"))
         }
         let katman = root.sublayers?.count ?? 0
-        let durum = "karakter=\(karakter?.id ?? "grogu") yardimci=\(yardimcilar.count) efekt=\(efektler.count) toplamEfekt=\(efektSayaci) seviye=\(efektSeviye) katman=\(katman) claude=\(claudeState) oynayan=\(current?.name ?? "-") yuzey=\(surface.id) fareGecer=\(window.ignoresMouseEvents)"
+        let durum = "karakter=\(karakter?.id ?? "grogu") yardimci=\(yardimcilar.count) efekt=\(efektler.count) toplamEfekt=\(efektSayaci) seviye=\(efektSeviye) katman=\(katman) claude=\(claudeState) oynayan=\(current?.name ?? "-") yuzey=\(surface.id) fareGecer=\(window.ignoresMouseEvents) konum=\(Int((walker.presentation() ?? walker).position.x)),\(Int((walker.presentation() ?? walker).position.y)) animler=\(walker.animationKeys() ?? [])"
         try? durum.write(to: tmp.appendingPathComponent("grogu-durum.txt"), atomically: true, encoding: .utf8)
     }
 
@@ -765,6 +908,8 @@ extension Controller {
             return true
         }
         if ad.hasPrefix("karakter:") { karakterDegistir(String(ad.dropFirst(9))); return true }
+        if ["kopru", "takla", "salla"].contains(ad) { zorlaHareket = ad; _ = startJump(Date()); return true }
+        if ad == "sarkma" { _ = ipteSarkma(Date()); return true }
         if ad.hasPrefix("seviye:"), let i = efektSeviyeleri.firstIndex(of: String(ad.dropFirst(7))) { efektSeviyeAyarla(i); return true }
         if ad.hasPrefix("boy:"), let i = sizes.firstIndex(where: { $0.title == String(ad.dropFirst(4)) }) {
             let m = NSMenuItem(); m.tag = i; chooseSize(m); return true

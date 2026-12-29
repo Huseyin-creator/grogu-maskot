@@ -87,7 +87,7 @@ final class Animation {
 /// arka planda yüklenip oynadıktan sonra bırakılır (60+ durumun hepsini bellekte tutmamak için).
 let coreStates = ["idle", "walking", "thinking", "tool_running", "tool_success", "tool_failure",
                   "question", "permission", "subagent_running", "done", "auth_success", "asleep",
-                  "look-r", "look-ur", "look-u", "look-ul", "look-l", "look-dl", "look-d", "look-dr", "react-held", "jump", "tirman"]
+                  "look-r", "look-ur", "look-u", "look-ul", "look-l", "look-dl", "look-d", "look-dr", "react-held", "jump", "tirman", "atis"]
 
 func loadManifest(_ dir: URL) -> Manifest {
     let url = dir.appendingPathComponent("manifest.json")
@@ -280,6 +280,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var sonReplik: [String: String] = [:]
     var sonrakiSohbet = Date().addingTimeInterval(.random(in: 120...240))
     var efektSayaci = 0   // deneme: kac efekt oynadi
+    var zorlaHareket: String?   // deneme: siradaki sallanma turu (kopru, takla, salla)
     var sonrakiEfekt = Date().addingTimeInterval(.random(in: 20...60))
     /// Efekt seviyesi: 0 Kapalı, 1 Az, 2 Normal, 3 Çok, 4 Çılgın. Eski açık/kapalı ayarından türetilir.
     var efektSeviye = UserDefaults.standard.object(forKey: "efektSeviye") as? Int ?? ((UserDefaults.standard.object(forKey: "efektler") as? Bool ?? true) ? 2 : 0)
@@ -866,6 +867,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func startGag() {
+        // Spider-Man: gaglerin bir kismi yerine ekranin tepesinden ipte sarkma.
+        if karakter?.hareket == "sallanma", roamOn, Double.random(in: 0...1) < 0.3, ipteSarkma(Date()) { return }
         // Kuvvet hikâyeleri havuzda iki kat ağırlıklı.
         let pool = manifest.states.keys.filter { $0.hasPrefix("gag-") }.flatMap { $0.hasPrefix("gag-force") ? [$0, $0] : [$0] }
         guard let name = pool.randomElement() else { return }
@@ -939,9 +942,10 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// Kare değişimini render sunucusuna bırakır: ayrık contents keyframe animasyonu, süreç CPU'su harcamaz.
-    func applyFrames(_ a: Animation, once: Bool) {
+    /// hareketiKoru: suren yer degistirmeyi durdurmadan yalniz kareleri degistirir (hareket ortasinda poz gecisi).
+    func applyFrames(_ a: Animation, once: Bool, hareketiKoru: Bool = false) {
         generation += 1
-        freezeMotion()
+        if !hareketiKoru { freezeMotion() }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         walker.removeAnimation(forKey: "bounce")

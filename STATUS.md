@@ -28,6 +28,7 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 - Test: `overlay` için otomatik test bulunamadı, elle deneniyor. `claude-code-mascot-statusline` içinde `npm test` (vitest) tanımlı (unverified).
 
 ## Next
+0. SPIDER-08: Spider-Man icin Tom Holland kostum secenegi (kullanici sonraki is olarak istedi).
 1. Kullanıcı 7 karakteri canlı denesin; beğenmediklerini tek tek düzelt (TUR2-01..06, 08 ve *-01 görevleri onay bekliyor).
 2. Onaydan sonra `main`'e birleştirmeyi sor (push yok).
 

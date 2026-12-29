@@ -99,8 +99,8 @@ def dusun(k, p, i):
     if k.id == 'spiderman':
         x = 59.5 + 1.6 * n
         t = Tuval()
-        ip(t, (59.5, 0), (x, 30))
-        return birlestir(t, figur(k, x=x, y=32, aci=180 - 3 * n, goz='kapali' if i == 9 else 'kisik', bakis=(1.4 * sin(p + 0.2), 1), sol_ayak=(-1.6, 9), sag_ayak=(1.6, 9), ayak_yon=(1, -1),
+        ip(t, (59.5, 0), (x, 26))
+        return birlestir(t, figur(k, x=x, y=46, aci=180 - 3 * n, goz='kapali' if i == 9 else 'kisik', bakis=(1.4 * sin(p + 0.2), 1), sol_ayak=(-1.3, 19.5), sag_ayak=(1.3, 19.5), ayak_yon=(1, -1),
                                  sag_el=(5, -14.5), on=('sag',), sol_el=(4, -6), sol_dirsek=-1, kafa_aci=5)[0])
     if k.id == 'strange':
         y = 80 + 2 * n
@@ -384,11 +384,11 @@ def oykü(k, p, i):
         if p < 0.15 or p > 0.88:
             return ziplat(k, 0, 1 if 0.05 < p < 0.15 or 0.88 < p < 0.94 else 0, goz='acik')
         q = (p - 0.15) / 0.73
-        y = 32 + 6 * sin(q * 1.5)
+        y = 46 + 6 * sin(q * 1.5)
         x = 59.5 + 9 * sin(q * 2)
         t = Tuval()
-        ip(t, (59.5, 0), (x, y - 2))
-        return birlestir(t, figur(k, x=x, y=y, aci=180 - 14 * sin(q * 2), goz='mutlu' if q > 0.5 else 'genis', sol_ayak=(-1.6, 9), sag_ayak=(1.6, 9), ayak_yon=(1, -1), sol_el=(-19, -16), sag_el=(19, -20 - 3 * sin(q * 6)), sag_tur='acik', sol_tur='thwip')[0])
+        ip(t, (59.5, 0), (x, y - 20))
+        return birlestir(t, figur(k, x=x, y=y, aci=180 - 14 * sin(q * 2), goz='mutlu' if q > 0.5 else 'genis', sol_ayak=(-1.3, 19.5), sag_ayak=(1.3, 19.5), ayak_yon=(1, -1), sol_el=(-19, -16), sag_el=(19, -20 - 3 * sin(q * 6)), sag_tur='acik', sol_tur='thwip')[0])
     if k.id == 'strange':
         q = min(1, p / 0.2) if p < 0.2 else min(1, (1 - p) / 0.15) if p > 0.85 else 1
         t = Tuval()

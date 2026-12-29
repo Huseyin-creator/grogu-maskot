@@ -177,6 +177,22 @@
       "done_when": "Spider-Man dahil her karakterde en az 3 farklı uzağa fırlatma efekti var; hedef ekranın uzak noktalarına ulaşıyor, tıklamaları engellemiyor ve en geç 6 saniyede siliniyor; kullanıcı beğendiğini söyledi",
       "status": "in_progress",
       "evidence": "2026-12-29: 7 karakterde 4-6 uzaga atis efekti; her efekt cek.sh ile en az bir kez canlida yakalandi. Sure: birakma+ucus+sure en fazla ~5.8 sn (Spider-Man kose agi 4.4 sn'ye indirildi). Bosta poz oynatma denenmedi: Claude calisirken poz oynamiyor, karakter yalniz hedefe donuyor. Kullanici onayi bekleniyor."
+    },
+    {
+      "id": "SPIDER-08",
+      "title": "Spider-Man kostum secenegi (Tom Holland film kostumu)",
+      "status": "todo",
+      "priority": "medium",
+      "done_when": "Pati menusunden Spider-Man icin klasik ve Tom Holland kostumu secilebiliyor; secim yeniden acilista korunuyor; kullanici iki kostumu de deneyip onayladi",
+      "evidence": "2026-12-29: kullanici istedi (\"o bi sonraki iş önce diğerinde bi güzelleştirmeleri yapalım\")"
+    },
+    {
+      "id": "SPIDER-09",
+      "title": "Spider-Man yeni hareketler ve yenilenmis gorunum",
+      "status": "in_progress",
+      "priority": "high",
+      "done_when": "Ipte sarkma, ag koprusu ve sallanirken takla canlida calisiyor; yeni oran/kostum; kullanici begendi",
+      "evidence": "2026-12-29: uc hareket cek.sh (sarkma, kopru, takla) ile tetiklenip konum izlendi ve goruntu alindi; gorunum yenilendi (kucuk kafa, uzun bacak, film gozleri, mavi paneller). Kullanici onayi bekleniyor."
     }
   ]
 }

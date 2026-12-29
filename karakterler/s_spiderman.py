@@ -113,8 +113,21 @@ def e_tuzak(i, n):
     return t
 
 
+def sarkma(k, p, i):
+    """Ekranin ustunden ipe asili, bas asagi: el sallar, hafifce salinir. Ip kanvasin tepesinden ayaklara."""
+    n = sin(p)
+    x = 59.5 + 1.2 * n
+    w = 3 * sin(p * 2)
+    f, el = figur(k, x=x, y=46, aci=180 - 4 * n, goz='mutlu' if i % 12 < 6 else 'acik', bakis=(0, 1), sol_ayak=(-1.3, 19.5), sag_ayak=(1.3, 19.5), ayak_yon=(1, -1),
+                  sag_el=(14 + w, 12), sag_tur='acik', sol_el=(-9, 6), kafa_aci=4 * n)
+    t = Tuval()
+    ip(t, (59.5, 0), (x, 26))
+    return birlestir(t, f)
+
+
 def durumlar(k):
     return {
+        'sarkma': (12, 110, True, sarkma),
         'atis': (9, 55, False, lambda k, p, i: atis(k, p, i)[0]),
         'mermi-1': (4, 60, True, lambda k, p, i: m_top(i, 4)),
         'efekt-1': (10, 70, False, lambda k, p, i: e_yapisma(i, 10)),
