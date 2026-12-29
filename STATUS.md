@@ -38,6 +38,7 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 1. `dock-denemesi` dalı `main`'e birleştirilecek mi?
 
 ## Failed attempts and lessons
+- Blender'da CC0 govde + kodla boyanmis kostum (EEVEE toon ve Cycles gercekci, `blender/spiderman/`) -> kullanici "fena degil ama begenmedim" dedi (2026-12-29) -> kodla kostum cizmenin tavani bu; gercege yakinlik icin hazir model ya da piksel cizimde kalmak secenek.
 - 7 karakterde aynı kafa kalıbı, aynı iskelet ve ortak pozlar -> Spider-Man dışındakiler şişkin ve özensiz bulundu -> karaktere özel oran, yüz ve sahneler yapılacak (TUR2)
 - Terminalde Grogu (durum satırı, sonra iTerm2 yan paneli) -> beğenilmedi -> yalnızca masaüstünde kaldı. (Kaynak: `NASIL-YAPTIK.md`)
 - Blender ile 3D Grogu -> piksel hâli daha sevimli bulundu -> piksele dönüldü. (Kaynak: `NASIL-YAPTIK.md`)
