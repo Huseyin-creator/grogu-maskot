@@ -584,46 +584,148 @@ class Deadpool(Karakter):
 
 
 class Loki(Karakter):
+    """Loki (film): uzun ince yuz, sivri cene, cikik elmacik, geriye taranmis omuza inen siyah sac,
+    solgun ten, yesil gozler, alayci gulus; yesil-siyah deri, altin zirh parcalari, yesil pelerin.
+    Boynuzlu migfer yalniz p['migfer'] ile."""
     ad, id = 'Loki', 'loki'
-    ust_kol, alt_kol, el = K_YESIL, K_GRI, K_SOLUK
-    baldir, kaval, ayak = K_GRI, K_GRI, K_SIYAH
-    omuzluk, pelerin = K_ALTIN, K_YESIL
-    kol_halka = (3.0, '#B06A18', False)
-    kontur = '#0E1018'
-    bas_ustu = 14
+    YES = ['#06261A', '#0E4028', '#18603A', '#25844E', '#48B070']
+    SIY = ['#06060C', '#0E0E18', '#1A1A28', '#2A2C40', '#46485E']
+    ALT = ['#6A4410', '#A07018', '#D6A42C', '#F2CC52', '#FFF0A0']
+    TEN = ['#8A6A70', '#B8949A', '#DCBCBA', '#EED6D0', '#FFF0EA']
+    SAC = ['#040308', '#0A0810', '#14101C', '#22202E', '#38364A']
+    ust_kol, alt_kol, el = SIY, YES, TEN
+    baldir, kaval, ayak = SIY, SIY, SIY
+    omuzluk, pelerin = ALT, YES
+    kol_halka = (2.8, '#A07018', False)
+    kontur = '#06080E'
+    bacak = (10.8, 10.6)
+    kol = 9.6
+    omuz, bel = 8.4, 5.4
+    omuz_y, kafa_y, govde_boy = -14.4, -31.0, 1.2
+    pelerin_ust, pelerin_alt = -16.2, 19
+    uzuv = (3.1, 2.5, 2.0, 2.5, 2.0, 1.8, 2.1)
+    bas_ustu = 31
 
     def arka(self, t, g, e, p):
         self.pelerin_ciz(t, g, p)
-        sac = ['#08070E', '#100E1A', '#1C1A2A', '#2E2C44', '#4C4A6C']
-        poli(t, e, [(-12.8, -6), (12.8, -6), (14.6, 8), (15.8, 16), (11, 17), (-11, 17), (-15.8, 16), (-14.6, 8)], sac, self.kontur)
+        # sac arkada omuzlara iner, uclari hafif disa kivrik
+        def f(u, v):
+            a = abs(u)
+            if v < -6 or v > 11.5:
+                return None
+            gen = 7.4 + 0.4 * (v / 11) + (0.9 * ((v - 7.5) / 4) if v > 7.5 else 0)
+            if a > gen:
+                return None
+            i = e.isik(u / 9, (v - 4) / 10)
+            return self.SAC[1] if (u * 0.9 + v * 0.15) % 2.2 < 0.4 else ton(self.SAC, i + 0.2)
+        t.parca(alan(t, e, 18, f), self.kontur)
 
     def kafa(self, t, e, goz, bakis, p):
+        T, bx, by = self.TEN, bakis[0] * 0.5, bakis[1] * 0.35
+
+        def gen(v):
+            if v < -10.6 or v > 11:
+                return 0
+            if v < -5:
+                return 6.6 * math.sqrt(max(0, 1 - ((v + 5) / 5.6) ** 2))
+            if v < 1.6:
+                return 6.6 + 0.3 * (v + 5) / 6.6
+            q = (v - 1.6) / 9.4
+            return 6.9 - 5.4 * q ** 1.15
+
+        def yuz(u, v):
+            a = abs(u)
+            if a > gen(v):
+                return None
+            i = e.isik(u / 7, (v - 1) / 11)
+            if 3.8 < a < 6.4 and 2 < v < 6 and (v - 2) > (a - 3.8) * 0.6:  # elmacik alti golge
+                i -= 0.5
+            if a > gen(v) - 1.0 and v > 4:  # keskin cene hatti
+                i -= 0.45
+            return ton(T, i)
+        t.parca(alan(t, e, 12, yuz), self.kontur)
+
+        def sac(u, v):  # geriye taranmis; alin ortasinda hafif sivri sac cizgisi
+            a = abs(u)
+            ust = -11.9 + 3.4 * (a / 7.2) ** 2
+            alt = -6.4 + 0.9 * a * 0.25 - (0.9 if a < 1.2 else 0) if a < 5.8 else -6.4 + (a - 5.8) * 3.2 + 1.5
+            if v < ust or v > alt or a > 7.4 or (a > 6.0 and v > 2):
+                return None
+            i = e.isik(u / 7, (v + 9) / 5)
+            return self.SAC[2] if (u * 1.4 - v * 0.2) % 2.0 < 0.5 else ton(self.SAC, i + 0.4)
+        t.parca(alan(t, e, 14, sac))
+        for s in (-1, 1):  # sakaktan kulak arkasina taranan sac
+            poli(t, e, [(5.6 * s, -6.2), (7.0 * s, -5.8), (7.2 * s, 0.6), (6.6 * s, 1.4), (6.0 * s, -3)], self.SAC)
+        kas = {'kisik': 0.6, 'uzgun': -0.8, 'genis': -0.6, 'kapali': 0.1}.get(goz, 0.15)
+        for s in (-1, 1):  # ince, kemerli kaslar; biri alayci yukari
+            alay = 0.5 if s > 0 and goz in ('acik', 'kisik', 'mutlu') else 0
+            cizgi_l(t, e, (1.0 * s, -2.6 + kas * 0.4), (3.0 * s, -3.6 - kas - alay), self.SAC[1], 2)
+            cizgi_l(t, e, (3.0 * s, -3.6 - kas - alay), (5.2 * s, -3.0 - kas * 0.5 - alay), self.SAC[1])
+        acik = {'acik': 0.95, 'genis': 1.4, 'kisik': 0.5, 'uzgun': 0.8}.get(goz, 0)
         for s in (-1, 1):
-            n = [(7.6, -11), (12.4, -16.6), (14.6, -23), (13, -29.4), (8.6, -34)]
-            for i, (a, b) in enumerate(zip(n, n[1:])):
-                kapsul(t, e.dunya(a[0] * s, a[1]), e.dunya(b[0] * s, b[1]), 2.6 - i * 0.55, 2.05 - i * 0.55, K_ALTIN, self.kontur)
-            for i, (a, b) in enumerate(zip(n, n[1:])):
-                kapsul(t, e.dunya(a[0] * s, a[1]), e.dunya(b[0] * s, b[1]), 2.6 - i * 0.55, 2.05 - i * 0.55, K_ALTIN)
-        kabuk(t, e, K_SOLUK, self.kontur, g=11.8, inc=0.66)
-        insan_goz(t, e, goz, bakis, '#2FA06A', '#14101C')
-        cizgi_l(t, e, (0.6, 3), (1.1, 5), '#BE9490'); cizgi_l(t, e, (-0.6, 5.4), (1.1, 5.4), '#8A6072')
-        cizgi_l(t, e, (-2.4, 9), (1.2, 9.3), '#8A4858'); cizgi_l(t, e, (1.2, 9.3), (3, 8.2), '#8A4858')
-        mig = [(-13, 5), (-12.8, -5), (-10.4, -11.6), (-5, -15.4), (0, -16.2), (5, -15.4), (10.4, -11.6), (12.8, -5), (13, 5), (10.6, 8.6),
-               (10, -2.6), (6, -5.4), (2.4, -5.8), (0, -1.8), (-2.4, -5.8), (-6, -5.4), (-10, -2.6), (-10.6, 8.6)]
-        poli(t, e, mig, K_ALTIN, self.kontur)
-        cizgi_l(t, e, (0, -14), (0, -4), '#B06A18')
+            m = (3.1 * s, -0.8)
+            if goz in ('kapali', 'mutlu'):
+                y = m[1] + (0.3 if goz == 'mutlu' else 0)
+                cizgi_l(t, e, (m[0] - 1.4, y), (m[0] + 1.4, y), '#2A1620')
+                continue
+
+            def g(u, v, m=m):
+                du, dv = u - m[0], v - m[1]
+                if abs(du) > 1.9:
+                    return None
+                h = acik * math.sqrt(max(0, 1 - (du / 1.9) ** 2))
+                if -h <= dv <= h * 0.8:
+                    iu, iv = du - bx, dv - by
+                    if iu * iu + iv * iv < 0.75:
+                        return '#0A0A10' if iu * iu + iv * iv < 0.2 else '#3CB070' if iv > -0.1 else '#1E7A48'
+                    return '#F0ECEC'
+                if -h - 0.6 <= dv < -h:
+                    return '#1A1018'
+            t.parca(alan(t, e, 8, g))
+        cizgi_l(t, e, (0.5, -0.6), (0.8, 3.6), T[1]); cizgi_l(t, e, (-0.6, 4.0), (0.9, 4.0), T[0])
+        # alayci gulus: sag kose yukari
+        if goz == 'mutlu':
+            cizgi_l(t, e, (-2.0, 6.4), (0, 6.9), '#8A4858'); cizgi_l(t, e, (0, 6.9), (2.2, 6.0), '#8A4858')
+        elif goz in ('uzgun', 'genis'):
+            cizgi_l(t, e, (-1.6, 6.8), (1.6, 6.8), '#8A4858')
+        else:
+            cizgi_l(t, e, (-1.8, 6.8), (0.8, 6.8), '#8A4858'); cizgi_l(t, e, (0.8, 6.8), (2.2, 6.0), '#8A4858')
+        cizgi_l(t, e, (-1.2, 9.0), (1.2, 9.0), T[1])
+        if p.get('migfer'):
+            self.migfer(t, e, p.get('migfer'))
+
+    def migfer(self, t, e, q=1.0):
+        A = self.ALT
         for s in (-1, 1):
-            cizgi_l(t, e, (3 * s, -14), (8.6 * s, -5.6), '#B06A18')
+            n = [(4.6, -8.6), (7.6, -13.4), (9.4, -19), (8.6, -24.6 * q - 0.4 * (1 - q)), (6.2, -28.6 * q)]
+            n = [(a, -8.6 + (b + 8.6) * q) for a, b in n]
+            for i, (a, b) in enumerate(zip(n, n[1:])):
+                kapsul(t, e.dunya(a[0] * s, a[1]), e.dunya(b[0] * s, b[1]), 2.0 - i * 0.42, 1.6 - i * 0.42, A, self.kontur)
+            for i, (a, b) in enumerate(zip(n, n[1:])):
+                kapsul(t, e.dunya(a[0] * s, a[1]), e.dunya(b[0] * s, b[1]), 2.0 - i * 0.42, 1.6 - i * 0.42, A)
+        mig = [(-7.6, 4), (-7.4, -5), (-5.6, -9.6), (-2.6, -11.6), (0, -12), (2.6, -11.6), (5.6, -9.6), (7.4, -5), (7.6, 4), (6.2, 6.6),
+               (6.0, -2.4), (3.6, -4.8), (1.4, -5.2), (0, -2.0), (-1.4, -5.2), (-3.6, -4.8), (-6.0, -2.4), (-6.2, 6.6)]
+        poli(t, e, mig, A, self.kontur)
+        cizgi_l(t, e, (0, -10.4), (0, -3.6), A[1])
+        for s in (-1, 1):
+            cizgi_l(t, e, (2.0 * s, -10.6), (5.6 * s, -5.2), A[1])
 
     def govde_boya(self, u, v, i):
         a = abs(u)
-        if abs(a - (-v - 3) * 0.62) < 0.7 and v < -3:
-            return ton(K_ALTIN, i)
-        if -3.4 < v < -1.2:
-            return ton(K_ALTIN, i) if a < 2.4 else ton(K_KAHVE, i)
-        if a < (-v - 3) * 0.62:
-            return ton(K_GRI, i)
-        return ton(K_YESIL, i)
+        Y, S, A = self.YES, self.SIY, self.ALT
+        if -4.0 < v < -1.0:  # kemer, ortada altin toka
+            if a < 1.6:
+                return ton(A, i + 0.2)
+            return S[0] if abs((v + 4) % 1.5) < 0.3 else ton(S, i + 0.1)
+        if v < -4 and abs(a - 2.2 - (-v - 4) * 0.42) < 0.55:  # caprazlama altin seritler
+            return ton(A, i)
+        if v < -4 and a < 2.2 + (-v - 4) * 0.42:
+            return ton(Y, i)
+        if v < -10.6 and a > 4.5:
+            return ton(A, i - 0.1)
+        if v > -1:
+            return ton(Y, i - 0.15) if a < 3.2 else ton(S, i)
+        return ton(S, i + 0.2) if (a * 0.6 + v * 0.3) % 2.6 > 0.35 else S[1]
 
 
 class Venom(Karakter):
