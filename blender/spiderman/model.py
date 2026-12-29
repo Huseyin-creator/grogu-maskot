@@ -57,14 +57,14 @@ q = np.sqrt((dd[:, 0] / rx) ** 2 + (dd[:, 1] / ry) ** 2 + (dd[:, 2] / RAD[2]) **
 yumurta = HC0 + dd / q[:, None]
 we = ramp(P[:, 2], 1.49, 1.55) * 0.9
 P = P + (yumurta - P) * we[:, None]
-KAFA_OLCEK = float(os.environ.get('KAFA_OLCEK', '1.24'))   # 1.24 gercekci, 1.5 buyuk kafali
+KAFA_OLCEK = float(os.environ.get('KAFA_OLCEK', '1.38'))   # 1.24 gercekci, 1.55 buyuk kafali
 wb = ramp(P[:, 2], 1.43, 1.52)
 c = np.array([0.0, -0.01, 1.45])
-P = c + (P - c) * (1 + (KAFA_OLCEK - 1) * wb)[:, None] * np.array([1, 1, 1 - 0.06 * 1])[None, :] ** wb[:, None]
+P = c + (P - c) * (1 + (KAFA_OLCEK - 1) * wb)[:, None] * np.array([1.04, 1, 0.88])[None, :] ** wb[:, None]
 # omuz ve gogus biraz genis, bel ince (atletik)
 wg = ramp(P[:, 2], 1.0, 1.25) * (1 - ramp(P[:, 2], 1.42, 1.5))
-P[:, 0] *= 1 + 0.07 * wg
-P[:, 1] *= 1 + 0.06 * wg
+P[:, 0] *= 1 + 0.13 * wg
+P[:, 1] *= 1 + np.where(P[:, 1] < 0, 0.14, 0.06) * wg   # gogus kaslari one
 me.vertices.foreach_set('co', P.ravel())
 me.update()
 
@@ -105,6 +105,19 @@ def seg_dist(P, a, b):
     ab = b - a; t = np.clip(((P - a) @ ab) / (ab @ ab), 0, 1)
     return np.linalg.norm(P - (a + t[:, None] * ab), axis=1), t
 
+# kaslar: uzuvlari eksenleri etrafinda kalinlastir (yumusak gecisli)
+FAK = {'upper_arm': 1.28, 'forearm': 1.16, 'shoulder': 1.30, 'thigh': 1.14, 'shin': 1.10}
+dl = []
+for k, (a, b) in SEG.items():
+    ab = b - a; t = np.clip(((P - a) @ ab) / (ab @ ab), 0, 1); pr = a + t[:, None] * ab
+    dl.append((FAK.get(k.split('.')[0], 1.0), np.linalg.norm(P - pr, axis=1), pr))
+dmin = np.min([d for _, d, _ in dl], axis=0)
+disp = np.zeros_like(P); ws = np.zeros(len(P))
+for f, d, pr in dl:
+    w = np.exp(-(d - dmin) / 0.012); disp += w[:, None] * (f - 1) * (P - pr); ws += w
+P = P + disp / ws[:, None]
+me.vertices.foreach_set('co', P.ravel()); me.update()
+
 # ---------------------------------------------------------------- iskeleti kur ve bagla
 arm = bpy.data.armatures.new('iskelet'); ao = bpy.data.objects.new('iskelet', arm)
 sc.collection.objects.link(ao)
@@ -141,7 +154,7 @@ print('KOSE', n)
 def lin(h):
     h = h.lstrip('#'); v = np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
     return np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
-KIR, SIYAH, AG, BEYAZ, GUMUS, KOYU = lin('#C81A26'), lin('#16161C'), lin('#0C080C'), lin('#FFFFFF'), lin('#C8CED8'), lin('#0A0A0E')
+KIR, SIYAH, AG, BEYAZ, GUMUS, KOYU = lin('#C81A26'), lin('#2A2A33'), lin('#0C080C'), lin('#FFFFFF'), lin('#C8CED8'), lin('#0A0A0E')
 
 names = list(SEG)
 D = np.stack([seg_dist(P, *SEG[k])[0] for k in names], 1)
@@ -158,11 +171,19 @@ col = np.tile(SIYAH, (n, 1))
 isik = np.zeros(n)
 LW = 0.017                                  # ag cizgisi kalinligi (m); son izgarada ~1.1 piksel
 
-kirmizi = np.isin(base, ['head', 'neck', 'hand', 'foot'])
+kirmizi = np.isin(base, ['head', 'neck', 'hand', 'foot', 'shoulder'])
 govde = np.isin(base, ['chest', 'spine', 'shoulder'])
-# gogus: omuzlardan bele dogru daralan kirmizi V
-yari = np.interp(z, [0.95, 1.10, 1.30, 1.44], [0.035, 0.07, 0.15, 0.24])
+# gogus (fotograf): omuzlar ve gogus kirmizi, koltuk altindan bele inen siyah yan paneller
+yari = np.interp(z, [0.92, 1.05, 1.20, 1.30, 1.40], [0.10, 0.115, 0.15, 0.20, 0.30])
 kirmizi |= govde & (ax < yari)
+# omuz kasi (deltoid) kirmizi: ust kolun ilk ucte biri
+for k in ('upper_arm.L', 'upper_arm.R'):
+    m = part == k; _, t = seg_dist(P[m], *SEG[k]); idx = np.where(m)[0]; kirmizi[idx[t < 0.33]] = True
+# on kolun dis yuzunde eldivene inen kirmizi serit
+for sg, k in ((1, 'forearm.L'), (-1, 'forearm.R')):
+    m = part == k; a_, b_ = SEG[k]; _, t = seg_dist(P[m], a_, b_); idx = np.where(m)[0]
+    pr = a_ + t[:, None] * (b_ - a_); dis = (P[m] - pr); dis /= np.linalg.norm(dis, axis=1)[:, None] + 1e-9
+    kirmizi[idx[(t > 0.45) & (dis[:, 0] * sg > 0.55)]] = True
 kirmizi |= (base == 'shin') & (z < 0.43)       # dizden asagi bot
 kirmizi |= ~np.isin(base, ['upper_arm', 'forearm', 'hand']) & (z > 0.90) & (z < 0.94) & (ax < 0.22)   # bel bandi
 col[kirmizi] = KIR
@@ -192,23 +213,25 @@ for k in names:
     q = P[m] - a; q -= np.outer(q @ ax_, ax_)
     u = np.cross(ax_, [0, -1, 0]) if abs(ax_[1]) < 0.9 else np.array([1.0, 0, 0]); u /= np.linalg.norm(u); v = np.cross(ax_, u)
     ang = np.arctan2(q @ v, q @ u); rr = np.linalg.norm(q, axis=1) + 1e-9
-    ag[np.where(m)[0]] |= cizgi(t * L, 0.065, LW) | cizgi(ang * 6 / (2 * np.pi), 1, LW * 6 / (2 * np.pi) / rr)
-col[ag & kirmizi] = AG
+    ag[np.where(m)[0]] |= cizgi(t * L, 0.065, LW * 0.8) | cizgi(ang * 6 / (2 * np.pi), 1, LW * 0.8 * 6 / (2 * np.pi) / rr)
+col[ag & kirmizi] = lin('#6E0C16')     # fotograftaki gibi koyu kirmizi kabarik ag
 
 # gozler: kalin siyah cerceveli buyuk beyaz damla
-on = (y < -0.02) & (base == 'head')
+on = (y < HC[1] + 0.01) & (base == 'head')
+HW = 2 * float(ax[hm & (z > CENE + 0.1)].max()); print('HW', round(HW, 3))
 zg = CENE + 0.50 * (TEPE - CENE)
-GW = 0.30 * (TEPE - CENE)   # goz genisligi olcegi
 for sg in (1, -1):
-    ex, ez = (x - sg * 0.68 * GW) * sg, z - zg
-    a = math.radians(-22)
-    u, v = ex * math.cos(a) - ez * math.sin(a), ex * math.sin(a) + ez * math.cos(a)
-    e = (np.abs(u / (0.42 * GW)) ** 2.2 + np.abs((v + 0.09 * GW * (u / (0.42 * GW))) / (0.36 * GW)) ** 2.2)   # damla
+    # badem goz: ic ucu burna dogru sivri ve asagida, dis ucu yuvarlak ve yukari kalkik
+    ex, ez = (x - sg * 0.25 * HW) * sg, z - zg
+    a = math.radians(24)
+    u, v = ex * math.cos(a) + ez * math.sin(a), -ex * math.sin(a) + ez * math.cos(a)
+    A = 0.19 * HW; Bv = 0.15 * HW * np.clip(0.66 + 0.40 * (u / A), 0.35, 1.15)
+    e = np.abs(u / A) ** 2.4 + np.abs(v / Bv) ** 2.0
     ic = on & (e < 1.0)
-    cer = on & (e < 2.3) & ~ic
+    cer = on & (e < 2.7) & ~ic
     col[cer] = KOYU; col[ic] = BEYAZ; isik[ic] = 1.0
 # gogus orumcegi: gumus kenarli, uzun bacakli
-oc = np.array([0.0, 1.27]); OS = 0.9
+oc = np.array([0.0, 1.235]); OS = 0.72
 front = (y < 0) & govde
 qx, qz = x / OS, (z - oc[1]) / OS
 govde_o = (qx / 0.018) ** 2 + (qz / 0.040) ** 2 < 1
@@ -221,7 +244,7 @@ for (sx, sz, ex2, ez2, ex3, ez3) in ((0.012, 0.025, 0.05, 0.065, 0.06, 0.12), (0
             A = np.array([a1[0], a1[1]]); B = np.array([a2[0], a2[1]])
             Q = np.stack([qx, qz], 1); AB = B - A
             t = np.clip(((Q - A) @ AB) / (AB @ AB), 0, 1); dd = np.linalg.norm(Q - (A + t[:, None] * AB), axis=1)
-            bacak |= dd < 0.0105
+            bacak |= dd < 0.0085
 oru = front & (govde_o | kafa_o | bacak)
 kenar = front & ~oru & (((qx / 0.023) ** 2 + (qz / 0.045) ** 2 < 1) | ((qx / 0.018) ** 2 + ((qz - 0.05) / 0.019) ** 2 < 1))
 col[kenar] = GUMUS; col[oru] = KOYU
@@ -230,14 +253,35 @@ ca = me.color_attributes.new('renk', 'FLOAT_COLOR', 'POINT')
 ca.data.foreach_set('color', np.c_[col, np.ones(n)].astype(np.float32).ravel())
 ia = me.attributes.new('isik', 'FLOAT', 'POINT'); ia.data.foreach_set('value', isik.astype(np.float32))
 
+# toon gölgeleme: isik birkac net tona bolunur, piksele cevirince leke kalmaz
 mat = bpy.data.materials.new('kostum'); mat.use_nodes = True
-nt = mat.node_tree; bs = nt.nodes['Principled BSDF']
-an = nt.nodes.new('ShaderNodeAttribute'); an.attribute_name = 'renk'
-ai = nt.nodes.new('ShaderNodeAttribute'); ai.attribute_name = 'isik'
-nt.links.new(an.outputs['Color'], bs.inputs['Base Color'])
-nt.links.new(an.outputs['Color'], bs.inputs['Emission Color'])
-nt.links.new(ai.outputs['Fac'], bs.inputs['Emission Strength'])
-bs.inputs['Roughness'].default_value = 0.7
+nt = mat.node_tree; N = nt.nodes; L = nt.links
+for x_ in list(N):
+    if x_.type != 'OUTPUT_MATERIAL': N.remove(x_)
+out = [x_ for x_ in N if x_.type == 'OUTPUT_MATERIAL'][0]
+an = N.new('ShaderNodeAttribute'); an.attribute_name = 'renk'
+ai = N.new('ShaderNodeAttribute'); ai.attribute_name = 'isik'
+dif = N.new('ShaderNodeBsdfDiffuse'); dif.inputs['Color'].default_value = (1, 1, 1, 1)
+s2r = N.new('ShaderNodeShaderToRGB'); L.new(dif.outputs[0], s2r.inputs[0])
+bw = N.new('ShaderNodeRGBToBW'); L.new(s2r.outputs['Color'], bw.inputs[0])
+mu = N.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 0.22; L.new(bw.outputs[0], mu.inputs[0])
+cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.interpolation = 'CONSTANT'; L.new(mu.outputs[0], cr.inputs[0])
+el = cr.color_ramp.elements
+el[0].position = 0.0; el[0].color = (0.42, 0.42, 0.46, 1)
+el[1].position = 0.17; el[1].color = (0.68, 0.68, 0.7, 1)
+e3 = el.new(0.38); e3.color = (0.92, 0.92, 0.92, 1)
+e4 = el.new(0.75); e4.color = (1.12, 1.1, 1.08, 1)
+mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0
+L.new(an.outputs['Color'], mx.inputs['A']); L.new(cr.outputs['Color'], mx.inputs['B'])
+# kenar parlamasi: siyah kumas okunsun
+lw_ = N.new('ShaderNodeLayerWeight'); lw_.inputs['Blend'].default_value = 0.25
+rim = N.new('ShaderNodeMath'); rim.operation = 'GREATER_THAN'; rim.inputs[1].default_value = 0.72; L.new(lw_.outputs['Facing'], rim.inputs[0])
+rm = N.new('ShaderNodeMix'); rm.data_type = 'RGBA'; rm.blend_type = 'ADD'
+L.new(rim.outputs[0], rm.inputs['Factor']); L.new(mx.outputs['Result'], rm.inputs['A']); rm.inputs['B'].default_value = (0.05, 0.05, 0.07, 1)
+g = N.new('ShaderNodeMix'); g.data_type = 'RGBA'          # goz beyazi isiktan bagimsiz
+L.new(ai.outputs['Fac'], g.inputs['Factor']); L.new(rm.outputs['Result'], g.inputs['A']); L.new(an.outputs['Color'], g.inputs['B'])
+em = N.new('ShaderNodeEmission'); L.new(g.outputs['Result'], em.inputs['Color'])
+L.new(em.outputs[0], out.inputs['Surface'])
 me.materials.append(mat)
 
 # ---------------------------------------------------------------- poz araci
