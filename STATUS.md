@@ -14,6 +14,7 @@ Last updated: 2026-12-29. Bu dosya bugünkü durumu anlatır. Geçmiş `PROGRESS
 - "saatlik limite göre gitmen gerekiyor ... az kalınca durursun sonra otomatik devam edersin" (added 2026-12-29, Opus 5.6)
 - "yüzleri falan çok şişkin", "gerçekçi olsun vücutlar falan da gerçekçi olsun", "benedict e benzesin mesela strange", "venom gerçeğe benzsib" (kapsam: Spider-Man dışındaki Marvel karakterleri) (added 2026-12-29, Opus 5.6)
 - "sözlere bir sürü şey ekle araştır hareketler bir sürü olsun efekt ve hareketler falan" (added 2026-12-29, Opus 5.6)
+- "ağları falan da uzağa fırlatabilsin bir sürü şey yap yani o kısımoarda her karakterde" (added 2026-12-29, Opus 5.6)
 
 ## Environment
 - Gerekenler: Mac, Xcode Command Line Tools, Node.js 20+; çizimi yeniden üretmek için Python 3 + Pillow. Tam liste: `NASIL-YAPTIK.md`.

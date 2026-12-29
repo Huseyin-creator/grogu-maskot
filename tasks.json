@@ -169,6 +169,14 @@
       "done_when": "Küçük, Orta ve Büyük boyda bozuk kare yok; her karakterde boşta işlemci %2'nin altında; Grogu ve Spider-Man çizimi değişmedi",
       "status": "todo",
       "evidence": ""
+    },
+    {
+      "id": "TUR2-08",
+      "title": "Uzağa fırlatma efektleri",
+      "priority": 21,
+      "done_when": "Spider-Man dahil her karakterde en az 3 farklı uzağa fırlatma efekti var; hedef ekranın uzak noktalarına ulaşıyor, tıklamaları engellemiyor ve en geç 6 saniyede siliniyor; kullanıcı beğendiğini söyledi",
+      "status": "todo",
+      "evidence": ""
     }
   ]
 }
