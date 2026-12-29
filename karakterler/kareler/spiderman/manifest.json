@@ -22,44 +22,202 @@
    "done": [
     "Mahallenin dostu görevde!",
     "İş tamam!",
-    "Ağ gibi ördüm!"
+    "Ağ gibi ördüm!",
+    "Bir kötü adam daha az",
+    "Kolay oldu… sayılır",
+    "Ödevden zordu ama bitti",
+    "Bunu Bay Stark'a anlatmalıyım"
    ],
    "question": [
-    "Bir sorum var!"
+    "Bir sorum var!",
+    "Hey, bakar mısın?",
+    "Bunu bilmiyorum, sen söyle",
+    "Soru! Örümcek hissim cevabı bilmiyor",
+    "Hangisini seçeyim?"
    ],
    "permission": [
-    "İznin lazım!"
+    "İznin lazım!",
+    "Onay verir misin lütfen?",
+    "Büyük güç, büyük sorumluluk: izin?",
+    "Bunu yapmadan önce sorayım dedim",
+    "Evet mi, hayır mı?"
    ],
    "tool_failure": [
     "Örümcek hissim uyarmıştı…",
-    "Tüh, ağ koptu!"
+    "Tüh, ağ koptu!",
+    "Bu iyi gitmedi",
+    "Hop! Tamam, tamam, düzeltirim",
+    "Ağ kartuşu bitti galiba",
+    "Ah, yine mi?"
    ],
    "auth_success": [
-    "Selam komşu!"
+    "Selam komşu!",
+    "Döndüm!",
+    "Mahallene hoş geldin",
+    "Spidey burada!",
+    "Hazırım!"
    ],
    "subagent_running": [
-    "Örümcekler iş başında!"
+    "Örümcekler iş başında!",
+    "Küçük yardımcılarım çalışıyor",
+    "Sekiz bacak, sekiz kat hız",
+    "Ekip kuruldu!",
+    "Ağ ağı genişliyor"
    ],
    "thinking": [
-    "Baş aşağı daha iyi düşünürüm"
+    "Baş aşağı daha iyi düşünürüm",
+    "Hmm, bir dakika…",
+    "Örümcek hissim bir şey diyor…",
+    "Kafa çalışıyor",
+    "Bilim zamanı"
    ],
    "tiklama": [
     "Hey!",
     "Thwip!",
-    "Selam komşu!"
+    "Selam komşu!",
+    "Gıdıklanıyorum!",
+    "Örümcek hissim seni fark etti",
+    "Kostüm yeni, dikkat!"
    ],
    "tutma": [
     "Hop! Ağım nerede?",
-    "Vuhuu!"
+    "Vuhuu!",
+    "Uçmayı bilmem ki!",
+    "Bırakınca ağ atarım",
+    "Yükseklik sorun değil"
    ],
    "efekt": [
     "Thwip!"
+   ],
+   "bosta": [
+    "Burası sakin… fazla sakin",
+    "Kötü adam yok mu bugün?",
+    "May Hala'ya kek almalıyım",
+    "Bir pizza olsa…",
+    "Ağ kartuşlarım dolu",
+    "Duvara tırmansam mı?",
+    "Örümcek hissim rahat",
+    "Kodun iyi görünüyor"
    ]
   },
   "id": "spiderman",
   "ad": "Spider-Man",
   "yardimciSayisi": 3,
-  "basUstu": 0.691
+  "basUstu": 0.691,
+  "efektler": [
+   {
+    "ad": "efekt-1",
+    "mermi": "mermi-1",
+    "mermiBoy": 0.3,
+    "iz": {
+     "renk": "#F4F8FF",
+     "ic": "#A9BBDC",
+     "kalin": 1.4,
+     "kalis": 0.5
+    },
+    "hiz": 1500,
+    "yay": 0.35,
+    "boy": 1.5,
+    "replik": [
+     "Thwip!",
+     "Ağ topu!",
+     "Yapıştı mı? Yapıştı!"
+    ],
+    "poz": "atis",
+    "birakma": 0.3,
+    "el": [
+     0.71,
+     0.567
+    ]
+   },
+   {
+    "ad": "efekt-2",
+    "iz": {
+     "renk": "#F4F8FF",
+     "ic": "#A9BBDC",
+     "kalin": 1.4,
+     "kalis": 1.4
+    },
+    "hiz": 2600,
+    "boy": 0.9,
+    "replik": [
+     "Uzun atış!",
+     "Thwip! Tuttum!",
+     "Menzil: ekran!"
+    ],
+    "poz": "atis",
+    "birakma": 0.3,
+    "el": [
+     0.71,
+     0.567
+    ]
+   },
+   {
+    "ad": "efekt-3",
+    "hedef": "kose",
+    "iz": {
+     "renk": "#F4F8FF",
+     "ic": "#A9BBDC",
+     "kalin": 1.4,
+     "kalis": 0.6
+    },
+    "hiz": 2400,
+    "boy": 2.6,
+    "sure": 5.0,
+    "replik": [
+     "Köşeye ağ!",
+     "Burası artık benim",
+     "Dekorasyon!"
+    ],
+    "poz": "atis",
+    "birakma": 0.3,
+    "el": [
+     0.71,
+     0.567
+    ]
+   },
+   {
+    "ad": "efekt-4",
+    "mermi": "mermi-4",
+    "mermiBoy": 0.45,
+    "hiz": 1100,
+    "yay": 0.6,
+    "boy": 1.6,
+    "replik": [
+     "Ağ tuzağı!",
+     "Yakaladım!",
+     "Kaçış yok!"
+    ],
+    "poz": "atis",
+    "birakma": 0.3,
+    "el": [
+     0.71,
+     0.567
+    ]
+   },
+   {
+    "ad": "efekt",
+    "hedef": "yakin",
+    "iz": {
+     "renk": "#F4F8FF",
+     "ic": "#A9BBDC",
+     "kalin": 1.4,
+     "kalis": 0.5
+    },
+    "hiz": 2000,
+    "boy": 1.6,
+    "replik": [
+     "Thwip!",
+     "Ağ atıldı!"
+    ],
+    "poz": "atis",
+    "birakma": 0.3,
+    "el": [
+     0.71,
+     0.567
+    ]
+   }
+  ]
  },
  "states": {
   "idle": {
@@ -876,6 +1034,177 @@
     1000
    ],
    "loop": true
+  },
+  "atis": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png"
+   ],
+   "durationsMs": [
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55
+   ],
+   "loop": false
+  },
+  "mermi-1": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png"
+   ],
+   "durationsMs": [
+    60,
+    60,
+    60,
+    60
+   ],
+   "loop": true
+  },
+  "efekt-1": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "efekt-2": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png"
+   ],
+   "durationsMs": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false
+  },
+  "efekt-3": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png",
+    "10.png",
+    "11.png"
+   ],
+   "durationsMs": [
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "loop": false
+  },
+  "mermi-4": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png"
+   ],
+   "durationsMs": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "loop": true
+  },
+  "efekt-4": {
+   "frames": [
+    "00.png",
+    "01.png",
+    "02.png",
+    "03.png",
+    "04.png",
+    "05.png",
+    "06.png",
+    "07.png",
+    "08.png",
+    "09.png"
+   ],
+   "durationsMs": [
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75,
+    75
+   ],
+   "loop": false
   },
   "tirman": {
    "frames": [
