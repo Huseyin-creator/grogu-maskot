@@ -283,22 +283,24 @@ class OrumcekHolland(Orumcek):
     siyah orgu dokulu yanlar, kollar ve uyluklar; ince kirmizi bel bandi; gumus kenarli uzun bacakli orumcek;
     kalin siyah cerceveli beyaz gozler."""
     kayit, kostum_adi = 'spiderman-holland', 'Tom Holland (film)'
-    KIR = ['#52080E', '#92101E', '#CE1A28', '#EE3036', '#FF7468']
+    KIR = ['#52080E', '#92101E', '#C81A26', '#E8303A', '#FF6E64']
     MAV = ['#050508', '#0C0C12', '#17171F', '#25252F', '#3A3A46']   # siyah orgu
-    ag = '#0C080C'
+    ag = '#6A0C16'          # fotograftaki gibi koyu kirmizi kabarik ag (siyah degil)
     kabarik = False
-    goz_olcek, goz_cerceve = 0.86, 1.8
-    orumcek_olcek = 0.8
-    ORUMCEK_BACAK = ((0.5, -1.4, 2.4, -4.6), (0.7, -0.6, 3.4, -2.0), (0.7, 0.5, 3.4, 2.2), (0.5, 1.2, 2.2, 4.8))
+    G, UST, ALT = 8.8, 10.6, 10.4   # filmdeki gibi daha kucuk, cenesi dar kafa
+    goz_olcek, goz_cerceve = 0.66, 1.3
+    orumcek_olcek = 0.85
+    # kisa, kirik bacakli kompakt orumcek (gumus kenarli)
+    ORUMCEK_BACAK = ((0.5, -1.2, 1.9, -3.0), (0.7, -0.5, 2.3, -1.2), (0.7, 0.4, 2.3, 1.4), (0.5, 1.0, 1.9, 3.2))
     orumcek_kenar = '#C8CED8'
-    panel_kenar, panel_oran, panel_egim = 0.0, 0.97, 0.05
+    panel_kenar, panel_oran, panel_egim = 0.35, 1.0, 0.045
     kemer = KIR
     doku = True
     ust_kol = alt_kol = MAV
     baldir = MAV
     el = kaval = ayak = KIR
     kol_halka = None
-    bacak_halka = (2.0, '#0C080C', True)
+    bacak_halka = (2.0, '#6A0C16', True)
 
 
 class DemirAdam(Karakter):
