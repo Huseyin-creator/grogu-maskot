@@ -198,12 +198,17 @@ class Orumcek(Karakter):
     uzuv = (3.4, 2.6, 2.1, 2.4, 2.0, 1.8, 2.3)
     bas_ustu = 38
     G, UST, ALT = 9.4, 11.0, 10.6  # kafa yari genislik, ust, alt
+    ORUMCEK_BACAK = ((0.6, -1.2, 3.0, -3.2), (0.7, -0.5, 3.6, -1.2), (0.7, 0.3, 3.4, 1.4), (0.6, 0.9, 2.6, 3.2))
     kayit = 'spiderman'      # kareler klasoru / menu kimligi (kostumler ayni cizimi farkli ayarla kullanir)
     kostum_adi = 'Klasik'
     kabarik = True           # ag hattinin parlak kenari (klasik: kabarik gumus-kirmizi)
     goz_olcek, goz_cerceve = 0.78, 1.15
     orumcek_olcek = 1.0
     panel_oran = 0.8
+    panel_egim = 0.025       # panel sinirinin asagi dogru iceri kayisi
+    kemer = None             # bel bandi rengi (None: koyu ag rengi)
+    orumcek_kenar = None     # gogus orumceginin kenar rengi
+    doku = False             # yan panellerde orgu dokusu
     panel_kenar = 0.45       # mavi panel ile kirmizi arasindaki siyah seridin kalinligi
 
     def ag_deseni(self, u, v, m, dilim, halkalar, kal=0.26):
@@ -243,25 +248,30 @@ class Orumcek(Karakter):
         # buyuk gogus orumcegi: govde, kafa, 8 bacak
         o = self.orumcek_olcek
         sx, sy = u / o, (v + 9.4) / o
-        if (sx / 0.95) ** 2 + (sy / 1.7) ** 2 < 1 or (sx / 0.7) ** 2 + ((sy + 2.0) / 0.75) ** 2 < 1:
-            return '#120A12'
-        for yn in (-1, 1):
-            for (x0, y0, x1, y1) in ((0.6, -1.2, 3.0, -3.2), (0.7, -0.5, 3.6, -1.2), (0.7, 0.3, 3.4, 1.4), (0.6, 0.9, 2.6, 3.2)):
-                ax, ay, bx, by = x0 * yn, y0, x1 * yn, y1
-                L = math.hypot(bx - ax, by - ay)
-                q = ((sx - ax) * (bx - ax) + (sy - ay) * (by - ay)) / (L * L)
-                if 0 <= q <= 1 and math.hypot(sx - ax - q * (bx - ax), sy - ay - q * (by - ay)) < 0.34:
-                    return '#120A12'
+        for kal, renk in ((0, '#120A12'), (0.5, self.orumcek_kenar)):
+            if renk is None:
+                continue
+            if (sx / (0.95 + kal)) ** 2 + (sy / (1.7 + kal)) ** 2 < 1 or (sx / (0.7 + kal)) ** 2 + ((sy + 2.0) / (0.75 + kal)) ** 2 < 1:
+                return renk
+            for yn in (-1, 1):
+                for (x0, y0, x1, y1) in self.ORUMCEK_BACAK:
+                    ax, ay, bx, by = x0 * yn, y0, x1 * yn, y1
+                    L = math.hypot(bx - ax, by - ay)
+                    q = ((sx - ax) * (bx - ax) + (sy - ay) * (by - ay)) / (L * L)
+                    if 0 <= q <= 1 and math.hypot(sx - ax - q * (bx - ax), sy - ay - q * (by - ay)) < 0.34 + kal * 0.45:
+                        return renk
         # mavi yan paneller (belde daralir), mavi kalca bandi yok: klasik kirmizi kemer ve mavi bacak ust
         w = govde_sekli(v, self.omuz, self.bel)
-        kenar = w * (self.panel_oran if v < -11 else self.panel_oran - (v + 11) * 0.025)
+        kenar = w * (self.panel_oran if v < -11 else self.panel_oran - (v + 11) * self.panel_egim)
         mavi = a > kenar and v < -1.2
         if mavi:
             if abs(a - kenar) < self.panel_kenar:
                 return '#0A0E22'
-            return ton(self.MAV, i)
+            return ton(self.MAV, i + (0.12 if self.doku and (int(u * 2.4) + int(v * 2.4)) % 2 else 0))
         if v > -1.2:
-            return ton(self.MAV, i) if v > -0.2 else self.ag
+            if v > -0.2:
+                return ton(self.MAV, i + (0.12 if self.doku and (int(u * 2.4) + int(v * 2.4)) % 2 else 0))
+            return ton(self.kemer, i) if self.kemer else self.ag
         c = self.ag_deseni(u, v, (0, -9.4), math.pi / 6, (3.0, 5.6, 8.2, 10.8, 13.4), 0.2)
         if c == 'hat':
             return ton(self.KIR, i + 0.22)
@@ -269,25 +279,26 @@ class Orumcek(Karakter):
 
 
 class OrumcekHolland(Orumcek):
-    """Tom Holland'in film kostumu: canli kirmizi ve koyu lacivert, ince siyah kabarik ag cizgileri,
-    paneller arasinda kalin siyah serit, buyuk kalin cerceveli ifadeli gozler, kucuk uzun bacakli gogus orumcegi."""
+    """Tom Holland (Far From Home) kostumu: kirmizi gogus, maske, eldiven ve botlar (siyah ag cizgili);
+    siyah orgu dokulu yanlar, kollar ve uyluklar; ince kirmizi bel bandi; gumus kenarli uzun bacakli orumcek;
+    kalin siyah cerceveli beyaz gozler."""
     kayit, kostum_adi = 'spiderman-holland', 'Tom Holland (film)'
     KIR = ['#52080E', '#92101E', '#CE1A28', '#EE3036', '#FF7468']
-    MAV = ['#081028', '#0E1C48', '#16307A', '#2248A8', '#4C74D4']
+    MAV = ['#050508', '#0C0C12', '#17171F', '#25252F', '#3A3A46']   # siyah orgu
     ag = '#0C080C'
     kabarik = False
-    goz_olcek, goz_cerceve = 0.86, 1.7
-    orumcek_olcek = 0.82
-    panel_kenar, panel_oran = 0.55, 0.66
-    ust_kol = KIR
+    goz_olcek, goz_cerceve = 0.86, 1.8
+    orumcek_olcek = 0.8
+    ORUMCEK_BACAK = ((0.5, -1.4, 2.4, -4.6), (0.7, -0.6, 3.4, -2.0), (0.7, 0.5, 3.4, 2.2), (0.5, 1.2, 2.2, 4.8))
+    orumcek_kenar = '#C8CED8'
+    panel_kenar, panel_oran, panel_egim = 0.0, 0.97, 0.05
+    kemer = KIR
+    doku = True
+    ust_kol = alt_kol = MAV
     baldir = MAV
-    alt_kol = el = kaval = ayak = KIR
-    kol_halka = bacak_halka = (2.0, '#0C080C', True)
-
-    def govde_boya(self, u, v, i):
-        c = super().govde_boya(u, v, i)
-        # yanlarda ve kalcada lacivert; kemer cizgisi siyah
-        return c
+    el = kaval = ayak = KIR
+    kol_halka = None
+    bacak_halka = (2.0, '#0C080C', True)
 
 
 class DemirAdam(Karakter):
