@@ -205,10 +205,10 @@
     {
       "id": "BLENDER-01",
       "title": "Blender denemesi: tek karakter (Spider-Man) 3D model, render, piksele cevirme",
-      "status": "todo",
+      "status": "in_progress",
       "priority": "high",
       "done_when": "Blender (/Applications/Blender.app, 5.3.1) ile arka planda Python betigiyle Spider-Man modeli ve en az 4 poz render edildi, piksele cevrildi; mevcut piksel cizimle yan yana karsilastirma sayfasi kullaniciya gosterildi ve kullanici karar verdi",
-      "evidence": "2026-12-29: kullanici Blender kurdu ve \"tek karakterle dene\" dedi."
+      "evidence": "2026-12-29: kullanici Blender kurdu ve \"tek karakterle dene\" dedi. 2026-12-29: blender/spiderman/model.py (CC0 Human Base Meshes govdesi, iskelet, kose rengiyle kostum, 5 poz) ve piksel.py yazildi; karsilastirma sayfalari karakterler/onizleme/blender-spiderman-*.png. Kullanici karari bekleniyor."
     }
   ]
 }
